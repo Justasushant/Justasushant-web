@@ -45,17 +45,35 @@ export const componentName = (slug) =>
 export const getComponent = (slug) => components.find((c) => c.slug === slug)
 
 // Exact source of each component, loaded on demand (see scripts/source-plugin.js)
-const tsxSources = import.meta.glob('./components/*.tsx', {
-  query: '?tsx-src',
-  import: 'default',
-})
-const jsxSources = import.meta.glob('./components/*.tsx', {
-  query: '?jsx-src',
-  import: 'default',
-})
+const tsxSources = import.meta.glob(
+  [
+    './components/*.tsx',
+    '!./components/heatwave.tsx',
+    '!./components/line-spiral.tsx',
+  ],
+  {
+    query: '?tsx-src',
+    import: 'default',
+  },
+)
+const jsxSources = import.meta.glob(
+  [
+    './components/*.tsx',
+    '!./components/heatwave.tsx',
+    '!./components/line-spiral.tsx',
+  ],
+  {
+    query: '?jsx-src',
+    import: 'default',
+  },
+)
 
 export const loadSource = (slug, lang) =>
-  (lang === 'tsx' ? tsxSources : jsxSources)[`./components/${slug}.tsx`]()
+  getComponent(slug)?.sourceUrl
+    ? Promise.resolve(
+        '// Source and installation: ' + getComponent(slug).sourceUrl,
+      )
+    : (lang === 'tsx' ? tsxSources : jsxSources)[`./components/${slug}.tsx`]()
 
 // The Usage tab: an import plus an example built from the current prop values
 export const usageSnippet = (item, values = defaultsOf(item.controls)) => {

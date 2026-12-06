@@ -6,7 +6,12 @@ import ControlsPanel from '../components/ControlsPanel.jsx'
 import LabSidebar from '../components/LabSidebar.jsx'
 import { Stage } from '../components/Preview.jsx'
 import Badge from '../components/Badge.jsx'
-import { components, getComponent, loadSource, usageSnippet } from '../registry/index.jsx'
+import {
+  components,
+  getComponent,
+  loadSource,
+  usageSnippet,
+} from '../registry/index.jsx'
 import { defaultsOf } from '../registry/controls.js'
 import { inspirationFor, inspirationNote } from '../data/inspirations.js'
 
@@ -58,8 +63,18 @@ export default function LabComponent() {
   )
 }
 
-function ComponentView({ item, lang, setLang, tab, setTab, codeHeight, setCodeHeight }) {
-  const [source, setSource] = useState(() => sourceCache.get(`${item.slug}.${lang}`) ?? '')
+function ComponentView({
+  item,
+  lang,
+  setLang,
+  tab,
+  setTab,
+  codeHeight,
+  setCodeHeight,
+}) {
+  const [source, setSource] = useState(
+    () => sourceCache.get(`${item.slug}.${lang}`) ?? '',
+  )
   const [copied, setCopied] = useState(false)
   const [fullscreen, setFullscreen] = useState(false)
   const [replay, setReplay] = useState(0)
@@ -103,8 +118,12 @@ function ComponentView({ item, lang, setLang, tab, setTab, codeHeight, setCodeHe
     return () => window.removeEventListener('keydown', onKey)
   }, [fullscreen])
 
-  const code = tab === 'usage' ? usageSnippet(item, values) : source
-  const fileName = tab === 'usage' ? `example.${lang}` : `components/ui/${item.slug}.${lang}`
+  const code =
+    tab === 'usage' || item.sourceUrl ? usageSnippet(item, values) : source
+  const fileName =
+    tab === 'usage' || item.sourceUrl
+      ? `example.${lang}`
+      : `components/ui/${item.slug}.${lang}`
 
   const copy = async () => {
     try {
@@ -122,7 +141,9 @@ function ComponentView({ item, lang, setLang, tab, setTab, codeHeight, setCodeHe
   const onDrag = (e) => {
     if (!drag.current) return
     const max = window.innerHeight - 300
-    setCodeHeight(Math.min(max, Math.max(120, drag.current.h + e.clientY - drag.current.y)))
+    setCodeHeight(
+      Math.min(max, Math.max(120, drag.current.h + e.clientY - drag.current.y)),
+    )
   }
   const endDrag = () => {
     drag.current = null
@@ -151,7 +172,9 @@ function ComponentView({ item, lang, setLang, tab, setTab, codeHeight, setCodeHe
                 to="/lab"
                 className="group inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-white/10 py-1.5 pl-2 pr-3 text-xs font-medium text-zinc-300 transition-colors hover:border-white/25 hover:bg-white/5 hover:text-white"
               >
-                <span className="transition-transform group-hover:-translate-x-0.5">←</span>
+                <span className="transition-transform group-hover:-translate-x-0.5">
+                  ←
+                </span>
                 Back
               </Link>
               <div className="min-w-0">
@@ -196,7 +219,9 @@ function ComponentView({ item, lang, setLang, tab, setTab, codeHeight, setCodeHe
 
           {/* Credit for where the look came from */}
           <p className="flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-white/10 bg-white/[0.02] px-4 py-2 text-xs text-zinc-400 sm:px-5">
-            <span className="font-mono uppercase tracking-widest text-zinc-500">Inspired by</span>
+            <span className="font-mono uppercase tracking-widest text-zinc-500">
+              {item.sourceUrl ? 'Built with' : 'Inspired by'}
+            </span>
             {inspirationFor(item.slug).url ? (
               <a
                 href={inspirationFor(item.slug).url}
@@ -207,10 +232,16 @@ function ComponentView({ item, lang, setLang, tab, setTab, codeHeight, setCodeHe
                 {inspirationFor(item.slug).name} ↗
               </a>
             ) : (
-              <span className="font-medium text-zinc-200">{inspirationFor(item.slug).name}</span>
+              <span className="font-medium text-zinc-200">
+                {inspirationFor(item.slug).name}
+              </span>
             )}
             <span className="text-zinc-600">·</span>
-            <span>{inspirationNote}</span>
+            <span>
+              {item.sourceUrl
+                ? 'Adapted from the original React Bits source. Rendering code by David Haz.'
+                : inspirationNote}
+            </span>
           </p>
 
           {/* Code panel */}
@@ -220,18 +251,41 @@ function ComponentView({ item, lang, setLang, tab, setTab, codeHeight, setCodeHe
           >
             <div className="flex flex-wrap items-center gap-2 border-b border-white/5 px-3 py-2">
               <div className="flex rounded-lg bg-[#1a0e08]/30 p-0.5">
-                <button onClick={() => setTab('usage')} className={segment(tab === 'usage')}>
+                <button
+                  onClick={() => setTab('usage')}
+                  className={segment(tab === 'usage')}
+                >
                   Usage
                 </button>
-                <button onClick={() => setTab('code')} className={segment(tab === 'code')}>
-                  Code
-                </button>
+                {item.sourceUrl ? (
+                  <a
+                    href={item.sourceUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className={segment(false)}
+                  >
+                    Source ↗
+                  </a>
+                ) : (
+                  <button
+                    onClick={() => setTab('code')}
+                    className={segment(tab === 'code')}
+                  >
+                    Code
+                  </button>
+                )}
               </div>
               <div className="flex rounded-lg bg-[#1a0e08]/30 p-0.5">
-                <button onClick={() => setLang('tsx')} className={segment(lang === 'tsx')}>
+                <button
+                  onClick={() => setLang('tsx')}
+                  className={segment(lang === 'tsx')}
+                >
                   TSX
                 </button>
-                <button onClick={() => setLang('jsx')} className={segment(lang === 'jsx')}>
+                <button
+                  onClick={() => setLang('jsx')}
+                  className={segment(lang === 'jsx')}
+                >
                   JSX
                 </button>
               </div>
@@ -245,17 +299,19 @@ function ComponentView({ item, lang, setLang, tab, setTab, codeHeight, setCodeHe
                 {copied ? '✓ Copied' : 'Copy'}
               </button>
             </div>
-            {tab === 'code' && (
+            {tab === 'code' && !item.sourceUrl && (
               <p className="border-b border-white/5 px-4 py-2 text-xs text-zinc-400">
-                Paste into <code className="text-accent">{fileName}</code>. Needs React and Tailwind
-                CSS v4. No other dependencies.
+                Paste into <code className="text-accent">{fileName}</code>.
+                Needs React and Tailwind CSS v4. No other dependencies.
               </p>
             )}
             <div className="scroll-thin min-h-0 flex-1 overflow-auto">
               {code ? (
                 <CodeBlock code={code} language={lang} />
               ) : (
-                <p className="p-4 font-mono text-xs text-zinc-500">Loading source…</p>
+                <p className="p-4 font-mono text-xs text-zinc-500">
+                  Loading source…
+                </p>
               )}
             </div>
           </section>
@@ -284,7 +340,11 @@ function ComponentView({ item, lang, setLang, tab, setTab, codeHeight, setCodeHe
               }
             >
               {/* Remount on every change so props that only apply on mount update too */}
-              <Stage key={`${replay}-${JSON.stringify(values)}`} item={item} props={values} />
+              <Stage
+                key={`${replay}-${JSON.stringify(values)}`}
+                item={item}
+                props={values}
+              />
               <div className="absolute right-3 top-3 z-20 flex gap-1.5">
                 <button
                   onClick={() => setReplay((n) => n + 1)}
