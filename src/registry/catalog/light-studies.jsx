@@ -1,50 +1,37 @@
-import GlassCoins from '../components/glass-coins.tsx'
-import AsciiStream from '../components/ascii-stream.tsx'
-import SpectralTiles from '../components/spectral-tiles.tsx'
+import Heatwave from '../components/heatwave.tsx'
+import LineSpiral from '../components/line-spiral.tsx'
 import StippleGradient from '../components/stipple-gradient.tsx'
 import DitherWave from '../components/dither-wave.tsx'
-import LiquidSwap from '../components/liquid-swap.tsx'
 import { color, num, jsx } from '../controls.js'
 import { bgUsage } from './shared.jsx'
 export default [
   {
-    slug: 'glass-coins',
-    name: 'Glass Coins',
+    slug: 'line-spiral',
+    name: 'Line Spiral',
     category: 'Backgrounds',
     fill: true,
-    description: 'Translucent tokens turn along a warm, undulating orbit.',
+    description:
+      'Fine filaments wind into depth. Move to shift the vanishing point; press to send a light ring.',
     controls: {
       color: color('Light colour', '#ff783d'),
       speed: num('Speed (0 = still)', 1, 0, 3, 0.1),
     },
-    demo: ({ props }) => <GlassCoins {...props} />,
-    usage: (p) => bgUsage(jsx('GlassCoins', p)),
+    demo: ({ props }) => <LineSpiral {...props} />,
+    usage: (p) => bgUsage(jsx('LineSpiral', p)),
   },
   {
-    slug: 'ascii-stream',
-    name: 'ASCII Stream',
+    slug: 'heatwave',
+    name: 'Heatwave',
     category: 'Backgrounds',
     fill: true,
-    description: 'Seven ribbons of glyphs travel through a copper signal.',
+    description:
+      'Copper arcs rise from a low horizon. Move to shift the source; press to send a heat pulse.',
     controls: {
       color: color('Light colour', '#ff783d'),
       speed: num('Speed (0 = still)', 1, 0, 3, 0.1),
     },
-    demo: ({ props }) => <AsciiStream {...props} />,
-    usage: (p) => bgUsage(jsx('AsciiStream', p)),
-  },
-  {
-    slug: 'spectral-tiles',
-    name: 'Spectral Tiles',
-    category: 'Backgrounds',
-    fill: true,
-    description: 'A tiled glass surface catches a slowly moving amber light.',
-    controls: {
-      color: color('Light colour', '#ff783d'),
-      speed: num('Speed (0 = still)', 1, 0, 3, 0.1),
-    },
-    demo: ({ props }) => <SpectralTiles {...props} />,
-    usage: (p) => bgUsage(jsx('SpectralTiles', p)),
+    demo: ({ props }) => <Heatwave {...props} />,
+    usage: (p) => bgUsage(jsx('Heatwave', p)),
   },
   {
     slug: 'stipple-gradient',
@@ -72,18 +59,5 @@ export default [
     },
     demo: ({ props }) => <DitherWave {...props} />,
     usage: (p) => bgUsage(jsx('DitherWave', p)),
-  },
-  {
-    slug: 'liquid-swap',
-    name: 'Liquid Swap',
-    category: 'Elements',
-    fill: true,
-    description: 'Local artwork changes through an expanding glass lens.',
-    controls: {
-      color: color('Light colour', '#ff783d'),
-      speed: num('Speed (0 = still)', 1, 0, 3, 0.1),
-    },
-    demo: ({ props }) => <LiquidSwap {...props} />,
-    usage: (p) => bgUsage(jsx('LiquidSwap', p)),
   },
 ]

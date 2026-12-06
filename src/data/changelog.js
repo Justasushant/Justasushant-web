@@ -3,12 +3,10 @@
 // and an "Updated" badge for one week after `updated`.
 
 const added = {
-  'glass-coins': '2026-12-06',
-  'ascii-stream': '2026-12-06',
-  'spectral-tiles': '2026-12-06',
+  heatwave: '2026-12-06',
+  'line-spiral': '2026-12-06',
   'stipple-gradient': '2026-12-06',
   'dither-wave': '2026-12-06',
-  'liquid-swap': '2026-12-06',
 
   'scroll-drum': '2026-11-08',
   'closing-scene': '2026-11-08',

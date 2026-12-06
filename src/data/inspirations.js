@@ -6,6 +6,14 @@ export const inspirationNote =
   'Only the look was borrowed. All the development work was done with AI.'
 
 const sites = {
+  heatwave: {
+    name: 'React Bits · Heatwave (free)',
+    url: 'https://reactbits.dev/backgrounds/heatwave',
+  },
+  linespiral: {
+    name: 'React Bits · Line Spiral (free)',
+    url: 'https://reactbits.dev/backgrounds/line-spiral',
+  },
   reactbitspro: {
     name: 'React Bits Pro · original interpretation',
     url: 'https://pro.reactbits.dev',
@@ -32,12 +40,10 @@ const sites = {
 }
 
 const bySlug = {
-  'glass-coins': 'reactbitspro',
-  'ascii-stream': 'reactbitspro',
-  'spectral-tiles': 'reactbitspro',
+  heatwave: 'heatwave',
+  'line-spiral': 'linespiral',
   'stipple-gradient': 'reactbitspro',
   'dither-wave': 'reactbitspro',
-  'liquid-swap': 'reactbitspro',
 
   // New in this drop
   'scroll-drum': 'taste',
