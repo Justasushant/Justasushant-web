@@ -27,10 +27,10 @@ export const CardContent = ({ title, text }) => (
   </>
 )
 
-const pageSections = `<section className="h-full bg-lime-300">Page one</section>
-<section className="h-full bg-zinc-900 text-white">Page two</section>
-<section className="h-full bg-violet-600 text-white">Page three</section>
-<section className="h-full bg-cyan-700 text-white">Page four</section>`
+const pageSections = `<section className="grid h-full place-items-center bg-[#f8f4ee] text-[#1a0e08] text-6xl font-semibold">PAGE 1</section>
+<section className="grid h-full place-items-center bg-[#e8500e] text-[#1a0e08] text-6xl font-semibold">PAGE 2</section>
+<section className="grid h-full place-items-center bg-[#233b35] text-[#f8f4ee] text-6xl font-semibold">PAGE 3</section>
+<section className="grid h-full place-items-center bg-[#29233b] text-[#f8f4ee] text-6xl font-semibold">PAGE 4</section>`
 
 export const pagesUsage = (name, props) => `<div className="h-screen">
 ${indent(jsx(name, props, pageSections), 2)}

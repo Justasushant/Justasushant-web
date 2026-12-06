@@ -38,7 +38,7 @@ const transition = (slug, name, Component, description, controls) => ({
       {...props}
       autoPlay={preview ? 2600 : props.autoPlay || undefined}
     >
-      {demoPagesFor(slug, name)}
+      {demoPagesFor()}
     </Component>
   ),
   usage: (p) =>
