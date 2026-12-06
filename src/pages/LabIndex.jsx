@@ -11,6 +11,13 @@ export default function LabIndex() {
   // The category lives in the URL (/lab?category=Templates) so the sidebar can link to it
   const [params, setParams] = useSearchParams()
   const category = params.get('category') || 'All'
+  const setCategory = (value) =>
+    setParams((prev) => {
+      const next = new URLSearchParams(prev)
+      if (value === 'All') next.delete('category')
+      else next.set('category', value)
+      return next
+    })
   // The search text lives in the URL too, so the sidebar's search box drives this page
   const query = params.get('q') || ''
   const setQuery = (value) =>
@@ -28,10 +35,15 @@ export default function LabIndex() {
   const matches = components.filter(
     (c) =>
       (category === 'All' || c.category === category) &&
-      (!q || `${c.name} ${c.description} ${c.category}`.toLowerCase().includes(q)),
+      (!q ||
+        `${c.name} ${c.description} ${c.category}`.toLowerCase().includes(q)),
   )
   const groups = allCategories
-    .map((cat) => ({ cat, items: matches.filter((c) => c.category === cat), soon: comingSoon.includes(cat) }))
+    .map((cat) => ({
+      cat,
+      items: matches.filter((c) => c.category === cat),
+      soon: comingSoon.includes(cat),
+    }))
     .filter((g) => g.items.length || (g.soon && category === 'All' && !q))
 
   return (
@@ -43,16 +55,20 @@ export default function LabIndex() {
         </aside>
 
         <main className="min-w-0 pb-24 pt-10 sm:pt-14">
-          <h1 className="text-[clamp(2.6rem,7vw,4.5rem)] leading-none tracking-[-0.04em]">The Lab</h1>
+          <h1 className="text-[clamp(2.6rem,7vw,4.5rem)] leading-none tracking-[-0.04em]">
+            The Lab
+          </h1>
           <p className="mt-4 max-w-xl text-lg text-zinc-400">
-            Page transitions, buttons, backgrounds, text effects, cards, loaders and more. Built
-            with React and Tailwind CSS, no extra libraries. Open any component to grab its code.
+            Page transitions, buttons, backgrounds, text effects, cards, loaders
+            and more. Built with React and Tailwind CSS, no extra libraries.
+            Open any component to grab its code.
           </p>
 
           <div className="mt-8 max-w-2xl">
             <p className="leading-relaxed text-zinc-300">{site.labNote}</p>
             <p className="mt-3 text-sm text-zinc-500">
-              Inspired by the work of {site.inspirations.slice(0, -1).join(', ')} and{' '}
+              Inspired by the work of{' '}
+              {site.inspirations.slice(0, -1).join(', ')} and{' '}
               {site.inspirations.at(-1)}. Go check them out.
             </p>
           </div>
@@ -68,12 +84,57 @@ export default function LabIndex() {
             />
           </label>
 
+          <div className="mt-4 space-y-3 lg:hidden">
+            <label className="flex items-center gap-3 text-sm">
+              <span>Category</span>
+              <select
+                aria-label="Filter by category"
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+                className="min-h-11 min-w-0 flex-1 rounded-xl border border-white/15 bg-zinc-950 px-3 text-white"
+              >
+                {['All', ...allCategories].map((cat) => (
+                  <option key={cat} value={cat}>
+                    {cat}
+                    {comingSoon.includes(cat)
+                      ? ' · coming soon'
+                      : ` (${cat === 'All' ? components.length : components.filter((c) => c.category === cat).length})`}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <details className="rounded-xl border border-white/10 p-3">
+              <summary className="min-h-8 cursor-pointer text-sm">
+                Browse all components
+              </summary>
+              <div className="mt-4 max-h-96 overflow-y-auto">
+                <LabSidebar />
+              </div>
+            </details>
+            <div className="flex items-center justify-between text-xs text-zinc-500">
+              <span role="status">
+                {matches.length}{' '}
+                {matches.length === 1 ? 'component' : 'components'}
+              </span>
+              {(query || category !== 'All') && (
+                <button
+                  className="min-h-11 px-2 text-accent"
+                  onClick={() => setParams({})}
+                >
+                  Clear filters
+                </button>
+              )}
+            </div>
+          </div>
+
           {comingSoon.includes(category) ? (
             <TemplatesSoon />
           ) : (
             <>
               {groups.length === 0 && (
-                <p className="py-24 text-center text-zinc-500">Nothing matches “{query}”.</p>
+                <p className="py-24 text-center text-zinc-500">
+                  Nothing matches “{query}”.
+                </p>
               )}
 
               {groups.map(({ cat, items, soon }) => (
@@ -90,7 +151,9 @@ export default function LabIndex() {
                       className="group mt-6 flex w-full items-center justify-between gap-4 rounded-2xl border border-dashed border-white/15 p-6 text-left transition-colors hover:border-amber-400/50"
                     >
                       <span>
-                        <span className="block text-lg font-medium text-white">Nothing here yet.</span>
+                        <span className="block text-lg font-medium text-white">
+                          Nothing here yet.
+                        </span>
                         <span className="text-sm text-zinc-400">
                           There is a very good reason. Several, actually.
                         </span>
@@ -102,7 +165,15 @@ export default function LabIndex() {
                   ) : (
                     <div className="mt-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
                       {items.map((item) => (
-                        <LabCard key={item.slug} item={item} height={cat === 'Cards' || cat === 'Templates' ? 'h-96' : 'h-56'} />
+                        <LabCard
+                          key={item.slug}
+                          item={item}
+                          height={
+                            cat === 'Cards' || cat === 'Templates'
+                              ? 'h-96'
+                              : 'h-56'
+                          }
+                        />
                       ))}
                     </div>
                   )}

@@ -24,7 +24,7 @@ const SHAPES: [number, number, number, number, 'ring' | 'dot' | 'plus'][] = [
 
 export default function ParallaxScroll({
   children,
-  showShapes = true,
+  showShapes = false,
   autoPlay,
   className = '',
 }: ParallaxScrollProps) {
@@ -36,16 +36,19 @@ export default function ParallaxScroll({
   useEffect(() => {
     const el = scrollRef.current
     if (!el) return
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)')
     let frame = 0
     const update = () => {
-      const h = el.clientHeight
+      const h = Math.max(1, el.clientHeight)
       const y = el.scrollTop
       // Page content lags behind the scroll and fades as it leaves
       contentRefs.current.forEach((node, i) => {
         if (!node) return
         const offset = y - i * h
-        node.style.transform = `translateY(${offset * 0.45}px) scale(${1 - Math.abs(offset) / h / 6})`
-        node.style.opacity = String(1 - Math.min(Math.abs(offset) / h, 1) * 0.9)
+        node.style.transform = reduced.matches
+          ? 'none'
+          : `translateY(${Math.max(-h, Math.min(h, offset)) * 0.16}px)`
+        node.style.opacity = '1'
       })
       // Shapes move at their own speed, so they feel like separate layers
       shapeRefs.current.forEach((node, i) => {
@@ -69,7 +72,12 @@ export default function ParallaxScroll({
     if (!autoPlay || !el) return
     const id = setInterval(() => {
       const atEnd = el.scrollTop + el.clientHeight >= el.scrollHeight - 2
-      el.scrollTo({ top: atEnd ? 0 : el.scrollTop + el.clientHeight, behavior: 'smooth' })
+      el.scrollTo({
+        top: atEnd ? 0 : el.scrollTop + el.clientHeight,
+        behavior: matchMedia('(prefers-reduced-motion: reduce)').matches
+          ? 'instant'
+          : 'smooth',
+      })
     }, autoPlay)
     return () => clearInterval(id)
   }, [autoPlay])
@@ -94,7 +102,10 @@ export default function ParallaxScroll({
         ))}
       </div>
       {showShapes && (
-        <div aria-hidden className="pointer-events-none absolute inset-0 mix-blend-difference">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 mix-blend-difference"
+        >
           {SHAPES.map(([left, top, size, , shape], i) => (
             <div
               key={i}
@@ -102,10 +113,19 @@ export default function ParallaxScroll({
                 shapeRefs.current[i] = node
               }}
               className="absolute"
-              style={{ left: `${left}%`, top: `${top * pages.length}%`, width: size, height: size }}
+              style={{
+                left: `${left}%`,
+                top: `${top * pages.length}%`,
+                width: size,
+                height: size,
+              }}
             >
-              {shape === 'ring' && <div className="size-full rounded-full border-2 border-white/80" />}
-              {shape === 'dot' && <div className="size-full rounded-full bg-white" />}
+              {shape === 'ring' && (
+                <div className="size-full rounded-full border-2 border-white/80" />
+              )}
+              {shape === 'dot' && (
+                <div className="size-full rounded-full bg-white" />
+              )}
               {shape === 'plus' && (
                 <div className="relative size-full">
                   <div className="absolute inset-x-0 top-1/2 h-0.5 -translate-y-1/2 bg-white" />

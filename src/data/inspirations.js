@@ -6,19 +6,39 @@ export const inspirationNote =
   'Only the look was borrowed. All the development work was done with AI.'
 
 const sites = {
-  aceternity: { name: 'Aceternity UI', url: 'https://ui.aceternity.com/components' },
+  reactbitspro: {
+    name: 'React Bits Pro · original interpretation',
+    url: 'https://pro.reactbits.dev',
+  },
+  aceternity: {
+    name: 'Aceternity UI',
+    url: 'https://ui.aceternity.com/components',
+  },
   magic: { name: 'Magic UI', url: 'https://magicui.design/docs/components' },
   reactbits: { name: 'React Bits', url: 'https://reactbits.dev' },
   skiper: { name: 'Skiper UI', url: 'https://skiper-ui.com' },
-  kimi: { name: 'Kimi K3.1 Pro blog', url: 'https://www.kimi.ai/blog/kimi-k3-1-pro' },
+  kimi: {
+    name: 'Kimi K3.1 Pro blog',
+    url: 'https://www.kimi.ai/blog/kimi-k3-1-pro',
+  },
   uiverse: { name: 'uiverse.io', url: 'https://uiverse.io' },
   shadcn: { name: 'shadcn/ui', url: 'https://ui.shadcn.com/docs/components' },
   taste: { name: 'Taste Skill', url: 'https://www.tasteskill.dev' },
   // No outside reference: the idea was made up for this Lab
-  original: { name: 'nothing in particular. An original for this Lab', url: null },
+  original: {
+    name: 'nothing in particular. An original for this Lab',
+    url: null,
+  },
 }
 
 const bySlug = {
+  'glass-coins': 'reactbitspro',
+  'ascii-stream': 'reactbitspro',
+  'spectral-tiles': 'reactbitspro',
+  'stipple-gradient': 'reactbitspro',
+  'dither-wave': 'reactbitspro',
+  'liquid-swap': 'reactbitspro',
+
   // New in this drop
   'scroll-drum': 'taste',
   'closing-scene': 'taste',

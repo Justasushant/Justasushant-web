@@ -26,17 +26,28 @@ export default function DiagonalSwitch({
   const { ref, index, go } = usePager(count, duration + 150, autoPlay)
 
   return (
-    <div ref={ref} tabIndex={0} className={`relative size-full touch-none overflow-hidden bg-black outline-none ${className}`}>
-      <style>{`@keyframes diagonal-switch-slash { 0% { opacity: 0; transform: translate(-50%, -50%) rotate(-45deg) translateY(-650%) } 12% { opacity: 1 } 88% { opacity: 1 } 100% { opacity: 0; transform: translate(-50%, -50%) rotate(-45deg) translateY(650%) } }`}</style>
+    <div
+      data-pager
+      ref={ref}
+      tabIndex={0}
+      className={`relative size-full touch-pan-x overflow-hidden bg-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-400 ${className}`}
+    >
+      <style>{`@media(prefers-reduced-motion:reduce){[data-pager] *{animation:none!important;transition:none!important}} @keyframes diagonal-switch-slash { 0% { opacity: 0; transform: translate(-50%, -50%) rotate(-45deg) translateY(-650%) } 12% { opacity: 1 } 88% { opacity: 1 } 100% { opacity: 0; transform: translate(-50%, -50%) rotate(-45deg) translateY(650%) } }`}</style>
       {pages.map((page, i) => (
         <div
           key={i}
+          aria-hidden={i > index}
+          inert={i !== index}
           className="absolute inset-0"
           style={{
             zIndex: i,
             // A triangle from the top-left corner that grows past the opposite corner
             clipPath:
-              i === 0 ? undefined : i <= index ? 'polygon(0 0, 220% 0, 0 220%)' : 'polygon(0 0, 0 0, 0 0)',
+              i === 0
+                ? undefined
+                : i <= index
+                  ? 'polygon(0 0, 220% 0, 0 220%)'
+                  : 'polygon(0 0, 0 0, 0 0)',
             transition: `clip-path ${duration}ms cubic-bezier(.7, 0, .2, 1)`,
           }}
         >
@@ -51,7 +62,9 @@ export default function DiagonalSwitch({
         style={{
           background: slashColor,
           opacity: 0,
-          animation: index ? `diagonal-switch-slash ${duration}ms cubic-bezier(.7, 0, .2, 1) forwards` : 'none',
+          animation: index
+            ? `diagonal-switch-slash ${duration}ms cubic-bezier(.7, 0, .2, 1) forwards`
+            : 'none',
         }}
       />
       <PageDots count={count} index={index} onSelect={go} />
@@ -75,6 +88,13 @@ function PageDots({
           key={i}
           aria-label={`Go to page ${i + 1}`}
           onClick={() => onSelect(i)}
+          aria-current={i === index ? 'step' : undefined}
+          style={{
+            minWidth: 24,
+            minHeight: 24,
+            border: '8px solid transparent',
+            backgroundClip: 'padding-box',
+          }}
           className={`w-1.5 rounded-full bg-white transition-all duration-500 ${
             i === index ? 'h-7' : 'h-1.5 opacity-50 hover:opacity-90'
           }`}
@@ -92,14 +112,22 @@ function usePager(count: number, cooldown: number, autoPlay?: number) {
   const [index, setIndex] = useState(0)
   const current = useRef(0)
   const locked = useRef(false)
+  const unlock = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  useEffect(() => () => clearTimeout(unlock.current), [])
 
   const go = useCallback(
     (next: number) => {
-      if (locked.current || next < 0 || next >= count || next === current.current) return
+      if (
+        locked.current ||
+        next < 0 ||
+        next >= count ||
+        next === current.current
+      )
+        return
       locked.current = true
       current.current = next
       setIndex(next)
-      setTimeout(() => {
+      unlock.current = setTimeout(() => {
         locked.current = false
       }, cooldown)
     },
@@ -113,17 +141,24 @@ function usePager(count: number, cooldown: number, autoPlay?: number) {
     let lastWheel = 0
     const step = (dir: number) => go(current.current + dir)
     const atEdge = (dir: number) =>
-      (dir < 0 && current.current === 0) || (dir > 0 && current.current === count - 1)
+      (dir < 0 && current.current === 0) ||
+      (dir > 0 && current.current === count - 1)
 
     const onWheel = (e: WheelEvent) => {
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return
       const dir = Math.sign(e.deltaY)
-      if (!dir || atEdge(dir)) return
-      e.preventDefault()
-      // Only react to a new gesture, not the long tail of trackpad momentum
+      if (!dir) return
       const now = performance.now()
-      const fresh = now - lastWheel > 200
+      const fresh = now - lastWheel > 220
       lastWheel = now
-      if (fresh || Math.abs(e.deltaY) > 40) step(dir)
+      // Swallow momentum until the gesture ends, including at the final page.
+      if (locked.current || !fresh) {
+        e.preventDefault()
+        return
+      }
+      if (atEdge(dir)) return
+      e.preventDefault()
+      step(dir)
     }
     const onTouchStart = (e: TouchEvent) => {
       touchY = e.touches[0].clientY
@@ -138,7 +173,7 @@ function usePager(count: number, cooldown: number, autoPlay?: number) {
         : ['ArrowUp', 'PageUp'].includes(e.key)
           ? -1
           : 0
-      if (!dir) return
+      if (!dir || atEdge(dir)) return
       e.preventDefault()
       step(dir)
     }
