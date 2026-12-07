@@ -1,4 +1,4 @@
-/* A paper portrait, with real DOM lettering behind an alpha cutout. */
+/* The portrait and orange masthead form one poster; navigation stays in the site header. */
 .portrait-hero {
   --portrait-x: 0px;
   --portrait-y: 0px;
@@ -23,7 +23,7 @@
   width: 100%;
   margin: 0;
   text-align: center;
-  font-size: 14px;
+  font-size: 13px;
   color: #756654;
 }
 .portrait-hero__name {
@@ -37,25 +37,15 @@
   font-weight: 850;
   letter-spacing: -0.075em;
   line-height: 0.95;
-  color: #2755b5;
+  color: var(--color-orange, #ff5b14);
   white-space: nowrap;
-}
-.portrait-hero__surname {
-  position: absolute;
-  top: 42%;
-  right: 8%;
-  font-family: var(--font-serif);
-  font-size: clamp(28px, 3.2vw, 50px);
-  font-style: italic;
-  transform: rotate(-7deg);
-  color: #2755b5;
 }
 .portrait-hero__portrait {
   position: absolute;
   z-index: 2;
-  bottom: 58px;
+  bottom: 132px;
   left: 50%;
-  width: min(55vw, calc(max(800px, 100svh) - 230px), 720px);
+  width: min(55vw, calc(max(800px, 100svh) - 300px), 720px);
   transform: translate(calc(-50% + var(--portrait-x)), var(--portrait-y));
   transition: transform 0.5s ease-out;
   pointer-events: none;
@@ -65,129 +55,61 @@
   width: 100%;
   height: auto;
 }
-.portrait-hero__link {
+.portrait-hero__caption {
   position: absolute;
   z-index: 3;
-  display: flex;
-  flex-direction: column;
-  min-height: 48px;
-  padding: 8px;
-  text-decoration: none;
-  color: #302219;
-}
-.portrait-hero__link-label {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-size: clamp(28px, 2.8vw, 43px);
-  line-height: 1.15;
-  white-space: nowrap;
-}
-.portrait-hero__link-mark {
-  display: inline-block;
-  margin-left: 9px;
-  font-family: var(--font-sans);
-  font-style: normal;
-  font-size: 19px;
-  transition: transform 0.2s;
-}
-.portrait-hero__link-note {
-  font-size: 12px;
-  color: #887463;
-  margin-top: 4px;
-}
-.portrait-hero__link:hover .portrait-hero__link-mark {
-  transform: translate(3px, -3px);
-}
-.portrait-hero__link:focus-visible {
-  outline: 2px solid #2755b5;
-  outline-offset: 6px;
-  border-radius: 4px;
-}
-.portrait-hero__link--about {
-  left: 16%;
-  top: 47%;
-  transform: rotate(-7deg);
-}
-.portrait-hero__link--lab {
-  right: 13%;
-  top: 51%;
-  transform: rotate(5deg);
-}
-.portrait-hero__link--work {
-  left: 9%;
-  top: 66%;
-  transform: rotate(-4deg);
-}
-.portrait-hero__link--contact {
-  right: 8%;
-  top: 72%;
-  transform: rotate(6deg);
-}
-.portrait-hero__arrow {
-  width: 105px;
-  height: 46px;
-  margin: 6px 0 0 35px;
-  color: #2755b5;
-  transition: transform 0.25s;
-}
-.portrait-hero__arrow--flip {
-  transform: scaleX(-1);
-  margin-left: -42px;
-}
-.portrait-hero__intro {
-  position: absolute;
-  z-index: 3;
-  left: 5%;
-  bottom: 100px;
-  font-size: 14px;
-  line-height: 1.65;
-  color: #6b5649;
-}
-.portrait-hero__intro span {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-size: 21px;
-  color: #302219;
-}
-.portrait-hero__company {
-  position: absolute;
-  z-index: 3;
-  right: 5%;
-  bottom: 106px;
-  font-size: 12px;
-  text-decoration: none;
-  color: #6b5649;
-}
-.portrait-hero__company strong {
-  font-weight: 650;
-  color: #302219;
-}
-.portrait-hero__footnote {
-  position: absolute;
-  z-index: 4;
   bottom: 0;
-  inset-inline: 0;
-  height: 58px;
-  padding: 0 5%;
+  inset-inline: 5%;
+  height: 132px;
   display: flex;
-  align-items: center;
   justify-content: space-between;
-  border-top: 1px solid #30221920;
+  align-items: center;
+  gap: 32px;
+  border-top: 1px solid #30221925;
   background: #f8f4ee;
-  font-size: 11px;
-  color: #8b786b;
 }
-.portrait-hero__footnote a {
+.portrait-hero__caption-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(26px, 2.6vw, 38px);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+.portrait-hero__caption-note {
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #796553;
+}
+.portrait-hero__caption-note a {
+  color: #302219;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.portrait-hero__cta {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  gap: 36px;
+  flex-shrink: 0;
+  padding: 0 23px;
+  border-radius: 12px;
+  background: #e8500e;
+  color: #fff6ef;
   text-decoration: none;
-  color: #5f4c3d;
+  font-size: 14px;
+  font-weight: 550;
+  transition:
+    background 0.2s,
+    transform 0.2s;
 }
-.portrait-hero__footnote a span {
-  margin-left: 15px;
+.portrait-hero__cta:hover {
+  background: #c2410c;
+  transform: translateY(-2px);
 }
-@media (min-width: 1600px) {
-  .portrait-hero__portrait {
-    width: min(calc(max(800px, 100svh) - 230px), 760px);
-  }
+.portrait-hero__cta:focus-visible {
+  outline: 2px solid #c2410c;
+  outline-offset: 5px;
 }
 @media (max-width: 900px) {
   .portrait-hero {
@@ -198,80 +120,41 @@
     top: 111px;
     font-size: 12px;
   }
-  .portrait-hero__name {
-    top: calc(min(max(760px, 100svh), 980px) - min(113vw, 550px) - 160px);
-    font-size: 19vw;
-    letter-spacing: -0.075em;
-  }
-  .portrait-hero__surname {
-    top: calc(min(max(760px, 100svh), 980px) - min(113vw, 550px) - 193px);
-    right: 7%;
-    font-size: 28px;
-  }
   .portrait-hero__portrait {
-    bottom: 174px;
+    bottom: 170px;
     width: min(113vw, 550px);
   }
-  .portrait-hero__shortcuts {
-    position: absolute;
-    z-index: 3;
-    inset-inline: 5%;
-    bottom: 98px;
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 4px;
-    border-bottom: 1px solid #30221920;
-    padding-bottom: 15px;
+  .portrait-hero__name {
+    top: calc(min(max(760px, 100svh), 980px) - min(113vw, 550px) - 156px);
+    font-size: 19vw;
   }
-  .portrait-hero__link {
-    position: static;
-    transform: none;
-    padding: 10px 0;
+  .portrait-hero__caption {
+    height: 170px;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
-  }
-  .portrait-hero__link-label {
-    font-size: 23px;
-  }
-  .portrait-hero__link-mark {
-    display: none;
-  }
-  .portrait-hero__arrow,
-  .portrait-hero__link-note {
-    display: none;
-  }
-  .portrait-hero__intro {
-    left: 5%;
-    right: 5%;
-    bottom: 67px;
+    gap: 15px;
     text-align: center;
+  }
+  .portrait-hero__caption-title {
+    font-size: 28px;
+  }
+  .portrait-hero__caption-note {
+    max-width: 340px;
     font-size: 11px;
-    margin: 0;
+    margin-top: 5px;
   }
-  .portrait-hero__intro br {
-    display: none;
-  }
-  .portrait-hero__intro span {
-    margin-left: 4px;
-    font-family: var(--font-sans);
-    font-size: 11px;
-    font-style: normal;
-    color: inherit;
-  }
-  .portrait-hero__company {
-    bottom: 43px;
-    inset-inline: 0;
-    text-align: center;
-    font-size: 11px;
-  }
-  .portrait-hero__footnote {
-    height: 30px;
-    font-size: 9px;
+  .portrait-hero__cta {
+    min-height: 44px;
+    font-size: 13px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
   .portrait-hero__portrait {
     transform: translateX(-50%);
+    transition: none;
+  }
+  .portrait-hero__cta {
     transition: none;
   }
 }
