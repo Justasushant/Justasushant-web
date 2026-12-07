@@ -1,11 +1,13 @@
-/* The portrait and orange masthead form one poster; navigation stays in the site header. */
+/* One viewport, a large orange masthead and a portrait with six eye-direction frames. */
 .portrait-hero {
   --portrait-x: 0px;
   --portrait-y: 0px;
+  --portrait-size: min(78vw, calc(100dvh - 90px), 1100px);
   position: relative;
   isolation: isolate;
-  height: max(800px, 100svh);
-  max-height: 1160px;
+  height: 100svh;
+  height: 100dvh;
+  width: 100%;
   overflow: hidden;
   background: #f8f4ee;
   color: #24170e;
@@ -19,7 +21,7 @@
 }
 .portrait-hero__hello {
   position: absolute;
-  top: 13%;
+  top: 90px;
   width: 100%;
   margin: 0;
   text-align: center;
@@ -33,9 +35,9 @@
   top: 20%;
   transform: translateX(-50%);
   margin: 0;
-  font-size: clamp(100px, 18.1vw, 280px);
+  font-size: clamp(90px, 20.5vw, 390px);
   font-weight: 850;
-  letter-spacing: -0.075em;
+  letter-spacing: -0.078em;
   line-height: 0.95;
   color: var(--color-orange, #ff5b14);
   white-space: nowrap;
@@ -43,11 +45,11 @@
 .portrait-hero__portrait {
   position: absolute;
   z-index: 2;
-  bottom: 132px;
+  bottom: -1px;
   left: 50%;
-  width: min(55vw, calc(max(800px, 100svh) - 300px), 720px);
+  width: var(--portrait-size);
   transform: translate(calc(-50% + var(--portrait-x)), var(--portrait-y));
-  transition: transform 0.5s ease-out;
+  transition: transform 0.35s ease-out;
   pointer-events: none;
 }
 .portrait-hero__portrait img {
@@ -55,98 +57,186 @@
   width: 100%;
   height: auto;
 }
-.portrait-hero__caption {
+.portrait-hero__gaze {
   position: absolute;
-  z-index: 3;
-  bottom: 0;
-  inset-inline: 5%;
-  height: 132px;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 70ms linear;
+  mask-image:
+    radial-gradient(ellipse 6% 3.7% at 48% 28.3%, #000 65%, transparent 100%),
+    radial-gradient(ellipse 5.6% 3.7% at 62% 33.1%, #000 65%, transparent 100%);
+}
+[data-gaze='left'] .portrait-hero__gaze--left,
+[data-gaze='right'] .portrait-hero__gaze--right,
+[data-gaze='up'] .portrait-hero__gaze--up,
+[data-gaze='down'] .portrait-hero__gaze--down,
+[data-gaze='up-left'] .portrait-hero__gaze--up-left,
+[data-gaze='up-right'] .portrait-hero__gaze--up-right {
+  opacity: 1;
+}
+.portrait-hero__actions {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  bottom: max(42px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
   display: flex;
-  justify-content: space-between;
+  gap: 6px;
+  padding: 7px;
+  border: 1px solid #ffffffb3;
+  border-radius: 24px;
+  background: #f8f4eee8;
+  box-shadow:
+    0 3px 4px #24170e0a,
+    0 18px 50px #0003,
+    inset 0 1px #fff;
+  backdrop-filter: blur(16px);
+}
+.portrait-hero__action {
+  position: relative;
+  isolation: isolate;
+  display: flex;
   align-items: center;
-  gap: 32px;
-  border-top: 1px solid #30221925;
-  background: #f8f4ee;
-}
-.portrait-hero__caption-title {
-  margin: 0;
-  font-family: var(--font-serif);
-  font-size: clamp(26px, 2.6vw, 38px);
-  line-height: 1.2;
-  letter-spacing: -0.02em;
-}
-.portrait-hero__caption-note {
-  margin: 8px 0 0;
-  font-size: 12px;
-  line-height: 1.6;
-  color: #796553;
-}
-.portrait-hero__caption-note a {
-  color: #302219;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.portrait-hero__cta {
-  display: inline-flex;
-  min-height: 48px;
-  align-items: center;
-  gap: 36px;
-  flex-shrink: 0;
-  padding: 0 23px;
-  border-radius: 12px;
-  background: #e8500e;
-  color: #fff6ef;
+  justify-content: center;
+  gap: 12px;
+  min-height: 60px;
+  padding: 0 20px;
+  border-radius: 17px;
   text-decoration: none;
   font-size: 14px;
   font-weight: 550;
+  white-space: nowrap;
+  overflow: hidden;
+  color: #302219;
   transition:
     background 0.2s,
+    box-shadow 0.2s,
     transform 0.2s;
 }
-.portrait-hero__cta:hover {
-  background: #c2410c;
-  transform: translateY(-2px);
+.portrait-hero__action--lab {
+  background: #e8500e;
+  color: #fff8ee;
+  box-shadow:
+    inset 0 1px #fff4,
+    0 2px 5px #e8500e30;
 }
-.portrait-hero__cta:focus-visible {
-  outline: 2px solid #c2410c;
-  outline-offset: 5px;
+.portrait-hero__action::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -100%;
+  background: radial-gradient(circle at 50% 100%, #fff5, transparent 48%);
+  opacity: 0;
+  transition:
+    opacity 0.25s,
+    transform 0.4s;
+  transform: translateY(15%);
+}
+.portrait-hero__action:hover::before {
+  opacity: 1;
+  transform: translateY(-10%);
+}
+.portrait-hero__action--projects:hover {
+  background: #efe4d7;
+}
+.portrait-hero__action-icon {
+  display: grid;
+  place-items: center;
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.portrait-hero__action:hover .portrait-hero__action-icon {
+  transform: rotate(-9deg) scale(1.12);
+}
+.portrait-hero__action-arrow {
+  margin-left: 10px;
+  transition: transform 0.2s;
+}
+.portrait-hero__action:hover .portrait-hero__action-arrow {
+  transform: translate(3px, -3px);
+}
+.portrait-hero__action:active {
+  transform: scale(0.97);
+}
+.portrait-hero__action:focus-visible {
+  outline: 2px solid #24170e;
+  outline-offset: -4px;
+}
+.portrait-hero__hint {
+  position: absolute;
+  z-index: 3;
+  bottom: 15px;
+  inset-inline: 0;
+  text-align: center;
+  color: #fff6efb3;
+  font-size: 10px;
 }
 @media (max-width: 900px) {
   .portrait-hero {
-    height: max(760px, 100svh);
-    max-height: 980px;
+    --portrait-size: min(150vw, calc(100dvh - 145px), 920px);
   }
   .portrait-hero__hello {
-    top: 111px;
+    top: 100px;
     font-size: 12px;
   }
-  .portrait-hero__portrait {
-    bottom: 170px;
-    width: min(113vw, 550px);
+  .portrait-hero__name {
+    top: calc(100dvh - var(--portrait-size) + 28px);
+    font-size: 21vw;
+  }
+  .portrait-hero__actions {
+    bottom: max(29px, calc(env(safe-area-inset-bottom) + 16px));
+    width: min(460px, calc(100% - 28px));
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    padding: 6px;
+    border-radius: 20px;
+  }
+  .portrait-hero__action {
+    min-height: 56px;
+    padding: 0 10px;
+    gap: 8px;
+    border-radius: 14px;
+    font-size: 12px;
+  }
+  .portrait-hero__action-arrow {
+    margin-left: 0;
+  }
+  .portrait-hero__hint {
+    bottom: 8px;
+    font-size: 9px;
+  }
+}
+@media (max-height: 560px) and (min-width: 901px) {
+  .portrait-hero__hello {
+    display: none;
   }
   .portrait-hero__name {
-    top: calc(min(max(760px, 100svh), 980px) - min(113vw, 550px) - 156px);
-    font-size: 19vw;
+    top: 18%;
+    font-size: 18vw;
   }
-  .portrait-hero__caption {
-    height: 170px;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 15px;
-    text-align: center;
+  .portrait-hero__actions {
+    bottom: 18px;
   }
-  .portrait-hero__caption-title {
-    font-size: 28px;
+  .portrait-hero__hint {
+    display: none;
   }
-  .portrait-hero__caption-note {
-    max-width: 340px;
-    font-size: 11px;
-    margin-top: 5px;
+}
+@media (max-height: 500px) and (max-width: 900px) {
+  .portrait-hero {
+    --portrait-size: calc(100dvh - 70px);
   }
-  .portrait-hero__cta {
-    min-height: 44px;
-    font-size: 13px;
+  .portrait-hero__hello {
+    display: none;
+  }
+  .portrait-hero__name {
+    top: 24%;
+    font-size: 18vw;
+  }
+  .portrait-hero__actions {
+    bottom: 14px;
+  }
+  .portrait-hero__hint {
+    display: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -154,7 +244,14 @@
     transform: translateX(-50%);
     transition: none;
   }
-  .portrait-hero__cta {
+  .portrait-hero__gaze {
+    display: none;
+  }
+  .portrait-hero__action,
+  .portrait-hero__action::before,
+  .portrait-hero__action-icon,
+  .portrait-hero__action-arrow {
     transition: none;
+    transform: none !important;
   }
 }
