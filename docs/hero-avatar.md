@@ -34,7 +34,7 @@ Runtime uses bilinear blending of the four nearest samples plus a short time-bas
 
 ### New edit prompt prefix
 
-Precise eye-only edit of the supplied transparent illustrated portrait. Keep exact 1254x1254 framing and all composition unchanged. Preserve the person's identity, exact hairstyle and every hair edge, head tilt, glasses and reflections, eyebrows, nose, smile, skin texture, neck, shirt, shoulders, and genuine transparent alpha background. This is a tightly registered frame in a gaze animation: change ONLY irises, pupils and the minimum necessary eyelid shape; do not move the head or alter expression. Both dark brown eyes must track the same target naturally. No new objects, no text, no background. Eye direction: 
+Precise eye-only edit of the supplied transparent illustrated portrait. Keep exact 1254x1254 framing and all composition unchanged. Preserve the person's identity, exact hairstyle and every hair edge, head tilt, glasses and reflections, eyebrows, nose, smile, skin texture, neck, shirt, shoulders, and genuine transparent alpha background. This is a tightly registered frame in a gaze animation: change ONLY irises, pupils and the minimum necessary eyelid shape; do not move the head or alter expression. Both dark brown eyes must track the same target naturally. No new objects, no text, no background. Eye direction:
 
 ### Direction prompts
 
@@ -47,4 +47,3 @@ Precise eye-only edit of the supplied transparent illustrated portrait. Keep exa
 - **down-left-soft**: a GENTLE downward glance about 10 degrees down and just 7 degrees toward the viewer's left. Both pupils parallel and coordinated, upper eyelids gently lowered, lower eyelids covering the lower iris edge. No cross-eyed stare and no extra exposed sclera.
 - **down-right-soft**: a GENTLE downward glance about 10 degrees down and just 7 degrees toward the viewer's right. Both pupils parallel and coordinated, upper eyelids gently lowered, lower eyelids covering the lower iris edge. No cross-eyed stare and no extra exposed sclera.
 - **down-right**: a GENTLE downward glance about 10 degrees down and 15 degrees toward the viewer's right. Both irises aim in the same screen direction, no crossing. Let the upper lids lower slightly and the lower lids partly cover the irises. No bulging or exaggerated eye whites.
-
