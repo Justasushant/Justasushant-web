@@ -60,19 +60,10 @@
 .portrait-hero__gaze {
   position: absolute;
   inset: 0;
-  opacity: 0;
-  transition: opacity 70ms linear;
+  opacity: var(--gaze-opacity, 0);
   mask-image:
     radial-gradient(ellipse 6% 3.7% at 48% 28.3%, #000 65%, transparent 100%),
     radial-gradient(ellipse 5.6% 3.7% at 62% 33.1%, #000 65%, transparent 100%);
-}
-[data-gaze='left'] .portrait-hero__gaze--left,
-[data-gaze='right'] .portrait-hero__gaze--right,
-[data-gaze='up'] .portrait-hero__gaze--up,
-[data-gaze='down'] .portrait-hero__gaze--down,
-[data-gaze='up-left'] .portrait-hero__gaze--up-left,
-[data-gaze='up-right'] .portrait-hero__gaze--up-right {
-  opacity: 1;
 }
 .portrait-hero__actions {
   position: absolute;

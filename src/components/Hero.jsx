@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { Link } from 'react-router'
 import './Hero.css'
 
-const gazeDirections = ['left', 'right', 'up', 'down', 'up-left', 'up-right']
+import { gazeDirections, gazeWeights } from './heroGaze.js'
 
 function ActionIcon({ projects = false }) {
   return (
@@ -39,68 +39,148 @@ export default function Hero() {
     const node = stage.current
     const motion = matchMedia('(prefers-reduced-motion: reduce)')
     const fine = matchMedia('(hover: hover) and (pointer: fine)')
+    const layers = new Map(
+      gazeDirections.map((name) => [
+        name,
+        node.querySelector(`[data-gaze-frame="${name}"]`),
+      ]),
+    )
     let frame = 0,
-      disposed = false
+      disposed = false,
+      previous = 0,
+      loading = false
     const ready = new Set()
-    // Fetch extra portraits only for a device that can use the cursor interaction.
-    if (fine.matches && !motion.matches)
-      gazeDirections.forEach((direction) => {
+    const target = { x: 0, y: 0 },
+      current = { x: 0, y: 0 }
+    const paint = () => {
+      const weights = gazeWeights(current.x, current.y)
+      let centerWeight = weights.get('center') || 0
+      for (const [name, weight] of weights)
+        if (name !== 'center' && !ready.has(name)) centerWeight += weight
+      let accumulated = centerWeight,
+        nearest = 'center',
+        largest = centerWeight
+      for (const name of gazeDirections) {
+        const weight = ready.has(name) ? weights.get(name) || 0 : 0
+        // Normalized source-over alpha gives the intended image weights without a second pair of eyes.
+        const alpha = weight > 0 ? weight / (accumulated + weight) : 0
+        layers.get(name).style.setProperty('--gaze-opacity', String(alpha))
+        accumulated += weight
+        if (weight > largest) {
+          largest = weight
+          nearest = name
+        }
+      }
+      node.dataset.gaze = nearest
+      node.dataset.gazeBlend = [...weights]
+        .filter(([, w]) => w > 0.001)
+        .map(([n, w]) => `${n}:${w.toFixed(3)}`)
+        .join(',')
+    }
+    const animate = (now) => {
+      frame = 0
+      const dt = previous ? Math.min(50, now - previous) : 16.7
+      previous = now
+      const follow = 1 - Math.exp(-dt / 70)
+      current.x += (target.x - current.x) * follow
+      current.y += (target.y - current.y) * follow
+      const moving =
+        Math.hypot(target.x - current.x, target.y - current.y) > 0.001
+      if (!moving) {
+        current.x = target.x
+        current.y = target.y
+        previous = 0
+      }
+      paint()
+      node.dataset.gazeAnimating = String(moving)
+      if (moving) frame = requestAnimationFrame(animate)
+    }
+    const wake = () => {
+      if (!frame && !disposed) frame = requestAnimationFrame(animate)
+    }
+    const preload = () => {
+      if (loading || !fine.matches || motion.matches) return
+      loading = true
+      gazeDirections.forEach((name) => {
         const image = new Image()
-        image.src = `/images/gaze/${direction}.webp`
+        image.src = `/images/gaze/${name}.webp`
         image
           .decode()
           .then(() => {
-            if (!disposed) ready.add(direction)
+            if (disposed) return
+            ready.add(name)
+            node.dataset.gazeReady = String(ready.size)
+            if (fine.matches && !motion.matches) wake()
           })
           .catch(() => {})
       })
+    }
     const reset = () => {
       cancelAnimationFrame(frame)
-      node.dataset.gaze = 'center'
+      frame = 0
+      previous = 0
+      target.x = target.y = current.x = current.y = 0
+      paint()
+      node.dataset.gazeAnimating = 'false'
       node.style.setProperty('--portrait-x', '0px')
       node.style.setProperty('--portrait-y', '0px')
+    }
+    const preferenceChange = () => {
+      reset()
+      preload()
     }
     const move = (event) => {
       if (motion.matches || !fine.matches || event.pointerType === 'touch')
         return
       const bounds = node.getBoundingClientRect()
-      const face = portrait.current.getBoundingClientRect()
-      // Position is measured from the eyes, rather than the center of the viewport.
-      const dx = event.clientX - (face.left + face.width * 0.55)
-      const dy = event.clientY - (face.top + face.height * 0.305)
-      const nx = dx / (face.width * 0.4),
-        ny = dy / (face.height * 0.32)
-      let direction = 'center'
-      if (Math.hypot(nx, ny) > 0.28) {
-        if (ny < -0.45)
-          direction = nx < -0.4 ? 'up-left' : nx > 0.4 ? 'up-right' : 'up'
-        else if (ny > 0.65 && Math.abs(nx) < 0.85) direction = 'down'
-        else direction = nx < 0 ? 'left' : 'right'
+      if (
+        event.clientX < bounds.left ||
+        event.clientX > bounds.right ||
+        event.clientY < bounds.top ||
+        event.clientY > bounds.bottom
+      ) {
+        reset()
+        return
       }
-      cancelAnimationFrame(frame)
-      frame = requestAnimationFrame(() => {
-        node.dataset.gaze = ready.has(direction) ? direction : 'center'
-        node.style.setProperty(
-          '--portrait-x',
-          `${((event.clientX - bounds.left - bounds.width / 2) / bounds.width) * 10}px`,
-        )
-        node.style.setProperty(
-          '--portrait-y',
-          `${((event.clientY - bounds.top - bounds.height / 2) / bounds.height) * 6}px`,
-        )
-      })
+      const face = portrait.current.getBoundingClientRect()
+      target.x = Math.max(
+        -1,
+        Math.min(
+          1,
+          (event.clientX - face.left - face.width * 0.55) / (face.width * 0.42),
+        ),
+      )
+      target.y = Math.max(
+        -1,
+        Math.min(
+          1,
+          (event.clientY - face.top - face.height * 0.305) /
+            (face.height * 0.34),
+        ),
+      )
+      if (Math.hypot(target.x, target.y) < 0.08) target.x = target.y = 0
+      node.style.setProperty(
+        '--portrait-x',
+        `${((event.clientX - bounds.left - bounds.width / 2) / bounds.width) * 10}px`,
+      )
+      node.style.setProperty(
+        '--portrait-y',
+        `${((event.clientY - bounds.top - bounds.height / 2) / bounds.height) * 6}px`,
+      )
+      wake()
     }
-    node.addEventListener('pointermove', move, { passive: true })
-    node.addEventListener('pointerleave', reset)
-    motion.addEventListener('change', reset)
-    fine.addEventListener('change', reset)
+    window.addEventListener('pointermove', move, { passive: true })
+    document.documentElement.addEventListener('pointerleave', reset)
+    motion.addEventListener('change', preferenceChange)
+    fine.addEventListener('change', preferenceChange)
+    preload()
     return () => {
       disposed = true
       cancelAnimationFrame(frame)
-      node.removeEventListener('pointermove', move)
-      node.removeEventListener('pointerleave', reset)
-      motion.removeEventListener('change', reset)
-      fine.removeEventListener('change', reset)
+      window.removeEventListener('pointermove', move)
+      document.documentElement.removeEventListener('pointerleave', reset)
+      motion.removeEventListener('change', preferenceChange)
+      fine.removeEventListener('change', preferenceChange)
     }
   }, [])
 
@@ -109,6 +189,8 @@ export default function Hero() {
       id="top"
       ref={stage}
       data-gaze="center"
+      data-gaze-frames="15"
+      data-gaze-animating="false"
       className="portrait-hero"
       aria-label="Sushant Sharma, frontend developer"
     >
@@ -137,7 +219,8 @@ export default function Hero() {
         {gazeDirections.map((direction) => (
           <picture
             key={direction}
-            className={`portrait-hero__gaze portrait-hero__gaze--${direction}`}
+            className="portrait-hero__gaze"
+            data-gaze-frame={direction}
             aria-hidden="true"
           >
             <source

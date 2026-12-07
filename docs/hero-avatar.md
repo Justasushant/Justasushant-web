@@ -24,3 +24,27 @@ Touch and reduced-motion devices retain the original portrait and do not request
 Edit ONLY the irises and pupils of both eyes in this exact transparent portrait. This is one frame of a cursor-following gaze sequence, so the canvas, head position, hair, glasses, brows, skin, nose, mouth, smile, neck, torso, black shirt, silhouette, texture and ALL pixels outside the eyes must stay perfectly aligned with the input. Do not rotate or move the head. Do not enlarge eyes or open mouth. Preserve natural realistic eye whites, dark brown irises and glasses reflections. Keep original 1254x1254 square framing, exact pose and genuine alpha transparency; no background, no text. Direction: both eyes are looking [DIRECTION]. Make the gaze direction unmistakable but anatomically natural. Keep the face otherwise completely unchanged.
 
 Direction substitutions: image-left (the viewer's left); image-right (the viewer's right); straight upward; straight downward; diagonally upward toward image-left; diagonally upward toward image-right.
+
+
+## Fifteen-frame smooth gaze update
+
+The active sequence is a 5 × 3 grid: five horizontal gaze positions at upper, middle and lower heights, including the original forward-facing portrait. Nine new eye-only edits were generated with the built-in image generation tool. All five lower views were regenerated with coordinated pupils and gently lowered eyelids; the old exaggerated downward frame is no longer used.
+
+Runtime uses bilinear blending of the four nearest samples plus a short time-based follow, and stops its animation loop when settled. Eye masks keep the rest of the portrait steady. Files are saved in `public/images/gaze/` and the original center is `public/images/sushant-avatar.webp`.
+
+### New edit prompt prefix
+
+Precise eye-only edit of the supplied transparent illustrated portrait. Keep exact 1254x1254 framing and all composition unchanged. Preserve the person's identity, exact hairstyle and every hair edge, head tilt, glasses and reflections, eyebrows, nose, smile, skin texture, neck, shirt, shoulders, and genuine transparent alpha background. This is a tightly registered frame in a gaze animation: change ONLY irises, pupils and the minimum necessary eyelid shape; do not move the head or alter expression. Both dark brown eyes must track the same target naturally. No new objects, no text, no background. Eye direction: 
+
+### Direction prompts
+
+- **up-left-soft**: a gentle upward glance with a SMALL shift toward the viewer's left, halfway between looking straight up and looking up-left.
+- **up-right-soft**: a gentle upward glance with a SMALL shift toward the viewer's right, halfway between looking straight up and looking up-right.
+- **left-soft**: a SMALL horizontal glance toward the viewer's left, halfway between the original forward gaze and a leftward glance.
+- **right-soft**: a SMALL horizontal glance toward the viewer's right, halfway between the original forward gaze and a rightward glance.
+- **down-v2**: a GENTLE downward glance, looking at something just below the camera, about 10 degrees down. BOTH upper eyelids lower slightly naturally along with the pupils. The lower lids partially cover the bottom of the irises. Keep the pupils parallel, with no inward convergence. No bulging eyes, no oversized white crescent above the irises, no wide-open eyes, no cartoon stare.
+- **down-left**: a GENTLE downward glance about 10 degrees down and 15 degrees toward the viewer's left. Both irises aim in the same screen direction, no crossing. Let the upper lids lower slightly and the lower lids partly cover the irises. No bulging or exaggerated eye whites.
+- **down-left-soft**: a GENTLE downward glance about 10 degrees down and just 7 degrees toward the viewer's left. Both pupils parallel and coordinated, upper eyelids gently lowered, lower eyelids covering the lower iris edge. No cross-eyed stare and no extra exposed sclera.
+- **down-right-soft**: a GENTLE downward glance about 10 degrees down and just 7 degrees toward the viewer's right. Both pupils parallel and coordinated, upper eyelids gently lowered, lower eyelids covering the lower iris edge. No cross-eyed stare and no extra exposed sclera.
+- **down-right**: a GENTLE downward glance about 10 degrees down and 15 degrees toward the viewer's right. Both irises aim in the same screen direction, no crossing. Let the upper lids lower slightly and the lower lids partly cover the irises. No bulging or exaggerated eye whites.
+
