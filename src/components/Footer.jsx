@@ -5,7 +5,7 @@ import { site } from '../data/site.js'
 export default function Footer() {
   return (
     <footer className="bg-[#140a05] text-[#fff6ef]/60">
-      <div className="mx-auto flex max-w-[1080px] flex-col gap-4 px-5 py-10 text-sm sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex w-full flex-col gap-4 px-4 py-10 text-sm sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-10">
         <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
           © {new Date().getFullYear()} {site.name} · {site.companyRole},
           <a href={site.companyUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 transition-colors hover:text-[#fff6ef]">
