@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import './Hero.css'
 
@@ -33,6 +33,7 @@ function ActionIcon({ projects = false }) {
 }
 
 export default function Hero() {
+  const [avatarReady, setAvatarReady] = useState(false)
   const hairId = `hair-${useId().replace(/[^a-zA-Z0-9]/g, '')}`
   const hairScale = useRef(null)
   const hairNoise = useRef(null)
@@ -40,6 +41,10 @@ export default function Hero() {
   const ruffle = useRef(null)
   const stage = useRef(null)
   const portrait = useRef(null)
+  useEffect(() => {
+    const image = hairBase.current
+    if (image?.complete && image.naturalWidth) image.decode().catch(() => {}).then(() => setAvatarReady(true))
+  }, [])
   useEffect(() => {
     const motion = matchMedia('(prefers-reduced-motion: reduce)')
     let raf = 0
@@ -233,6 +238,7 @@ export default function Hero() {
       id="top"
       ref={stage}
       data-gaze="center"
+      data-avatar-ready={avatarReady}
       data-gaze-frames="25"
       data-hair-active="false"
       data-gaze-animating="false"
@@ -319,8 +325,8 @@ export default function Hero() {
       </svg>
       <div className="portrait-hero__paper" aria-hidden="true" />
       <p className="portrait-hero__hello">Frontend Developer & UI Engineer</p>
-      <h1 className="portrait-hero__name">
-        SUSHANT<span className="sr-only"> Sharma</span>
+      <h1 className="portrait-hero__name" aria-label="Sushant Sharma">
+        <span aria-hidden="true">{[...'SUSHANT'].map((letter, index) => <span className="portrait-hero__letter" style={{ '--letter-delay': `${140 + index * 130}ms` }} key={index}>{letter}</span>)}</span>
       </h1>
       <div className="portrait-hero__portrait" ref={portrait}>
         <picture>
@@ -337,6 +343,7 @@ export default function Hero() {
             alt="Illustrated portrait of Sushant Sharma wearing clear glasses and a black shirt"
             fetchPriority="high"
             decoding="async"
+            onLoad={() => setAvatarReady(true)}
           />
         </picture>
         <button

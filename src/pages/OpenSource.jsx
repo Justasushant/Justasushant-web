@@ -27,7 +27,7 @@ function ModeToggle({ mode, onChange }) {
     </button>
   )
   return (
-    <div className="fixed right-3 top-[80px] z-50 flex rounded-full border border-white/15 bg-zinc-950/90 p-0.5 shadow-xl backdrop-blur sm:right-5">
+    <div className="fixed left-3 top-[80px] z-50 flex rounded-full border border-white/15 bg-zinc-950/90 p-0.5 shadow-xl backdrop-blur sm:left-5">
       {option('ui', 'UI', '◧')}
       {option('terminal', 'Terminal', '>_')}
     </div>

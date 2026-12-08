@@ -139,11 +139,25 @@ export default function OssTerminal({ onExit }) {
   const [askingHelp, setAskingHelp] = useState(false)
   const [history, setHistory] = useState([])
   const [historyIndex, setHistoryIndex] = useState(-1)
+  const draft = useRef('')
   const inputRef = useRef(null)
   const scrollRef = useRef(null)
 
-  const project = ossProjects.find((p) => p.name === cwd)
+  const project = ossProjects.find((p) => p.name === cwd?.split('/')[0])
   const path = cwd ? `~/open-source/${cwd}` : '~/open-source'
+  const entries = (dir = cwd) => {
+    if (!dir) return [...ossProjects.map(p => `${p.name}/`), 'about.txt']
+    const owner = ossProjects.find(p => p.name === dir.split('/')[0])
+    if (dir.endsWith('/src')) return ['index.jsx']
+    return owner?.preview ? ['README.md', 'src/', 'package.json'] : ['README.md', '.gitkeep']
+  }
+  const resolve = (target) => {
+    const absolute = target === '~' || target === '/' || target.startsWith('~/') || target.startsWith(HOME)
+    const clean = target.replace(new RegExp(`^${HOME}/?`), '').replace(/^~\/?(?:open-source\/?)?/, '').replace(/^\//, '')
+    const parts = absolute ? [] : (cwd || '').split('/').filter(Boolean)
+    for (const part of clean.split('/')) { if (part === '..') parts.pop(); else if (part && part !== '.') parts.push(part) }
+    return parts.join('/') || null
+  }
 
   // Stay pinned to the newest line, also while the preview panel resizes the terminal
   useEffect(() => {
@@ -170,7 +184,7 @@ export default function OssTerminal({ onExit }) {
   const listProjects = (long) => {
     if (cwd) {
       return print(
-        out(project.preview ? 'README.md   src/   package.json' : 'README.md   .gitkeep', 'out'),
+        out(entries().join('   '), 'out'),
       )
     }
     if (long) {
@@ -221,30 +235,24 @@ export default function OssTerminal({ onExit }) {
       return showTopic(topic)
     }
 
-    const [cmd, ...args] = line.split(/\s+/)
+    const tokens = line.match(/"[^"\n]*"|'[^'\n]*'|[^\s]+/g) || []
+    const [cmd, ...args] = tokens.map(token => token.replace(/^(["'])(.*)\1$/, '$2'))
     const arg = args.join(' ')
 
     switch (cmd.toLowerCase()) {
       case 'help': {
         const topic = topicNames.find((t) => arg && t.startsWith(arg.toLowerCase()))
         if (topic) return showTopic(topic)
-        setAskingHelp(true)
+        setAskingHelp(false)
         return print(
-          out('What do you need help with?', 'accent'),
+          out('Commands · Tab completes names · ↑/↓ history · Ctrl+C cancel · Ctrl+L clear', 'accent'),
           {
             kind: 'node',
             node: (
-              <Table
-                rows={[
-                  ['1  projects', 'view and preview projects'],
-                  ['2  navigation', 'move around the site'],
-                  ['3  contact', 'reach Sushant'],
-                  ['4  fun', 'things you probably should not type'],
-                ]}
-              />
+              <Table rows={Object.values(helpTopics).flat()} />
             ),
           },
-          out('Type a number or a name (q to cancel).', 'muted'),
+          out('This is a browser terminal with virtual project files. It cannot run system commands.', 'muted'),
         )
       }
       case 'ls':
@@ -267,29 +275,28 @@ export default function OssTerminal({ onExit }) {
           ),
         })
       case 'cd': {
-        if (!arg || arg === '~' || arg === '..' || arg === '/') {
+        if (!arg) {
           setCwd(null)
           return
         }
-        const name = arg.replace(/\/$/, '')
-        const target = ossProjects.find((p) => p.name === name)
-        if (!target) return print(out(`cd: no such project: ${arg}. Try ls.`, 'err'))
-        setCwd(target.name)
-        return print(
-          out(
-            target.preview
-              ? `Opening ${target.name}… preview is up top.`
-              : `Opening ${target.name}… it is empty. Sushant is busy.`,
-            target.preview ? 'accent' : 'warn',
-          ),
-        )
+        const name = resolve(arg)
+        const target = ossProjects.find(p => p.name === name?.split('/')[0])
+        if (name && (!target || (name !== target.name && !(name === `${target.name}/src` && target.preview)))) return print(out(`cd: ${arg}: no such directory`, 'err'))
+        setCwd(name)
+        return
       }
-      case 'cat':
-        if (arg === 'about.txt' && !cwd) {
+      case 'cat': {
+        const file = resolve(arg)
+        if (file === 'about.txt') {
           return print(out(site.labNote))
         }
-        if (/readme/i.test(arg) && project) return print(out(project.description))
+        const owner = ossProjects.find(p => p.name === file?.split('/')[0])
+        if (file === `${owner?.name}/README.md`) return print(out(owner.description))
+        if (file === `${owner?.name}/package.json` && owner?.preview) return print(out(JSON.stringify({name:owner.name,private:true,scripts:{dev:'vite',build:'vite build'}},null,2)))
+        if (file === `${owner?.name}/src/index.jsx` && owner?.preview) return print(out('// Virtual project preview. Use open lab or open home to visit the site.'))
+        if (file === `${owner?.name}/.gitkeep` && !owner?.preview) return
         return print(out(`cat: ${arg || '(nothing)'}: no such file`, 'err'))
+      }
       case 'pwd':
         return print(out(cwd ? `${HOME}/${cwd}` : HOME))
       case 'whoami':
@@ -302,7 +309,7 @@ export default function OssTerminal({ onExit }) {
       case 'echo':
         return print(out(arg))
       case 'history':
-        return print(...history.map((h, i) => out(`${String(i + 1).padStart(4)}  ${h}`, 'muted')))
+        return print(...[...history, line].map((h, i) => out(`${String(i + 1).padStart(4)}  ${h}`, 'muted')))
       case 'clear':
         return setLines([])
       case 'open': {
@@ -348,25 +355,31 @@ export default function OssTerminal({ onExit }) {
     if (rest.length === 0) {
       const match = commandNames.filter((c) => c.startsWith(cmd))
       if (match.length === 1) setInput(`${match[0]} `)
+      else if (match.length > 1) print(out(match.join('   '), 'muted'))
       return
     }
     const partial = rest.join(' ')
-    const pool = cmd === 'cd' ? ossProjects.map((p) => p.name) : cmd === 'help' ? topicNames : cmd === 'open' ? ['lab', 'home', 'contact', 'work'] : []
+    const pool = cmd === 'cd' ? entries().filter(p => p.endsWith('/')) : cmd === 'cat' ? entries().filter(p => !p.endsWith('/')) : cmd === 'help' ? topicNames : cmd === 'open' ? ['lab', 'home', 'contact', 'work'] : []
     const match = pool.filter((p) => p.startsWith(partial))
     if (match.length === 1) setInput(`${cmd} ${match[0]}`)
+    else if (match.length > 1) print(out(match.join('   '), 'muted'))
   }
 
   const onKeyDown = (e) => {
+    if (e.nativeEvent.isComposing) return
     if (e.key === 'Enter') {
+      e.preventDefault()
       run(input)
       if (input.trim()) setHistory((h) => [...h, input.trim()])
       setHistoryIndex(-1)
       setInput('')
-    } else if (e.key === 'Tab') {
+      draft.current = ''
+    } else if (e.key === 'Tab' && !e.shiftKey) {
       e.preventDefault()
       complete()
     } else if (e.key === 'ArrowUp' && history.length) {
       e.preventDefault()
+      if (historyIndex < 0) draft.current = input
       const next = historyIndex < 0 ? history.length - 1 : Math.max(0, historyIndex - 1)
       setHistoryIndex(next)
       setInput(history[next])
@@ -374,7 +387,13 @@ export default function OssTerminal({ onExit }) {
       e.preventDefault()
       const next = historyIndex + 1
       setHistoryIndex(next >= history.length ? -1 : next)
-      setInput(next >= history.length ? '' : history[next])
+      setInput(next >= history.length ? draft.current : history[next])
+    } else if (e.key.toLowerCase() === 'c' && e.ctrlKey && window.getSelection()?.isCollapsed) {
+      e.preventDefault()
+      print({ kind: 'in', text: `${input}^C`, path })
+      setInput(''); setAskingHelp(false); setHistoryIndex(-1); draft.current = ''
+    } else if (e.key.toLowerCase() === 'u' && e.ctrlKey) {
+      e.preventDefault(); setInput('')
     } else if (e.key === 'l' && e.ctrlKey) {
       e.preventDefault()
       setLines([])
@@ -390,7 +409,7 @@ export default function OssTerminal({ onExit }) {
   }
 
   return (
-    <div className="ink-stage fixed inset-x-0 bottom-0 top-[76px] z-40 flex flex-col bg-[#140a05] font-mono accent-orange text-[13px] leading-relaxed sm:text-sm">
+    <div className="oss-terminal ink-stage fixed inset-x-0 bottom-0 top-[132px] z-40 flex flex-col bg-[#140a05] font-mono accent-orange text-[13px] leading-relaxed sm:text-sm">
       {/* Project preview slides in from the top when you cd into a project */}
       <div
         className="relative shrink-0 overflow-hidden border-b border-white/10 bg-zinc-950 transition-[height] duration-500 ease-[cubic-bezier(.65,0,.35,1)]"
@@ -405,7 +424,7 @@ export default function OssTerminal({ onExit }) {
                   {project.preview ? '● live' : '● busy'}
                 </span>
               </span>
-              <button onClick={() => setCwd(null)} className="text-zinc-500 hover:text-white">
+              <button onClick={() => { setCwd(resolve('..')); inputRef.current?.focus() }} className="text-zinc-500 hover:text-white">
                 ✕ cd ..
               </button>
             </div>
@@ -458,7 +477,7 @@ export default function OssTerminal({ onExit }) {
             </p>
           )
         })}
-        <label className="flex items-center">
+        <label className="terminal-prompt flex items-center">
           {askingHelp ? (
             <span className="shrink-0 text-[#ffb27a]">help? › </span>
           ) : (
@@ -477,6 +496,8 @@ export default function OssTerminal({ onExit }) {
             spellCheck={false}
             autoComplete="off"
             autoCapitalize="off"
+            autoCorrect="off"
+            enterKeyHint="send"
             aria-label="Terminal input"
             className="min-w-0 flex-1 bg-transparent text-zinc-100 caret-accent outline-none"
           />

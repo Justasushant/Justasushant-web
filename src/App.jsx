@@ -7,6 +7,7 @@ import OpenSource from './pages/OpenSource.jsx'
 import NotFound from './pages/NotFound.jsx'
 import { metaFor } from './seo/meta.js'
 import { applyHead } from './seo/head.js'
+import MusicPlayer from './components/MusicPlayer.jsx'
 
 export default function App() {
   const { pathname, hash } = useLocation()
@@ -22,12 +23,12 @@ export default function App() {
   }, [pathname])
 
   return (
-    <Routes>
+    <><MusicPlayer /><Routes>
       <Route path="/" element={<Home />} />
       <Route path="/lab" element={<LabIndex />} />
       <Route path="/lab/:slug" element={<LabComponent />} />
       <Route path="/open-source" element={<OpenSource />} />
       <Route path="*" element={<NotFound />} />
-    </Routes>
+    </Routes></>
   )
 }
