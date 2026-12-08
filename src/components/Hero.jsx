@@ -421,7 +421,7 @@ export default function Hero() {
             />
           </picture>
         ))}
-        <img className="portrait-hero__dizzy-face" src="/images/sushant-dizzy-natural.webp" width="1100" height="1100" alt="" aria-hidden="true" decoding="async" onLoad={() => { dizzyArtReady.current = true }} />
+        <img className="portrait-hero__dizzy-face" src="/images/sushant-dizzy-spirals-v2.webp" width="1100" height="1100" alt="" aria-hidden="true" decoding="async" onLoad={() => { dizzyArtReady.current = true }} />
         <DizzyPortrait />
         </div>
       </div>
