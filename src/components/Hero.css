@@ -1,4 +1,14 @@
 /* One viewport, an orange masthead and 25 synchronized eye-direction frames. */
+.portrait-hero__dizzy{position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none;transition:opacity .18s ease-out}
+.portrait-hero[data-dizzy=true] .portrait-hero__dizzy{opacity:1}
+.portrait-hero[data-dizzy=true] .portrait-hero__gaze{visibility:hidden}
+.dizzy-spiral{transform-origin:0 0;animation:dizzy-eye-turn 1.4s linear infinite;animation-play-state:paused}
+.dizzy-spiral--1{animation-direction:reverse}
+.dizzy-star{offset-path:path('M 805 90 C 805 120 709 145 590 145 C 471 145 375 120 375 90 C 375 60 471 35 590 35 C 709 35 805 60 805 90 Z');offset-rotate:0deg;animation:dizzy-star-orbit 2.1s linear infinite;animation-delay:var(--star-delay);animation-play-state:paused}
+.portrait-hero[data-dizzy=true] .dizzy-spiral,.portrait-hero[data-dizzy=true] .dizzy-star{animation-play-state:running}
+@keyframes dizzy-eye-turn{to{transform:rotate(360deg)}}
+@keyframes dizzy-star-orbit{to{offset-distance:100%}}
+@media(prefers-reduced-motion:reduce){.portrait-hero__dizzy{display:none}.dizzy-spiral,.dizzy-star{animation:none}}
 .portrait-hero {
   --portrait-x: 0px;
   --portrait-y: 0px;

@@ -111,8 +111,7 @@ function OpenSourceUI({ mode, setMode }) {
         <div aria-hidden className="absolute inset-0" style={{ background: 'radial-gradient(ellipse 60% 40% at 85% 0%, rgba(255,122,46,0.22), transparent 70%)' }} />
 
         <section className="relative mx-auto px-4 pb-24 pt-32 sm:px-6 lg:px-10 2xl:px-16 sm:pt-40">
-          <div className="page-intro-character">
-          <img className="page-character" src="/images/character-opensource.webp" alt="Sushant looking a little embarrassed" width="300" height="360" />
+          <div>
           <p className="inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-400/10 px-3 py-1.5 font-mono text-xs text-amber-300">
             <span className="size-2 animate-pulse rounded-full bg-amber-400" />
             Status: coming soon™ (indefinitely)

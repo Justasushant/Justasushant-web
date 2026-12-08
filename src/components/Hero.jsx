@@ -3,6 +3,8 @@ import { Link } from 'react-router'
 import './Hero.css'
 
 import { gazeDirections, gazeWeights } from './heroGaze.js'
+import DizzyPortrait from './DizzyPortrait.jsx'
+import { createDizzyGesture } from './dizzyGesture.js'
 
 function ActionIcon({ projects = false }) {
   return (
@@ -34,6 +36,7 @@ function ActionIcon({ projects = false }) {
 
 export default function Hero() {
   const [avatarReady, setAvatarReady] = useState(false)
+  const [dizzy, setDizzy] = useState(false)
   const hairId = `hair-${useId().replace(/[^a-zA-Z0-9]/g, '')}`
   const hairScale = useRef(null)
   const hairNoise = useRef(null)
@@ -88,6 +91,14 @@ export default function Hero() {
     const node = stage.current
     const motion = matchMedia('(prefers-reduced-motion: reduce)')
     const fine = matchMedia('(hover: hover) and (pointer: fine)')
+    const gesture = createDizzyGesture()
+    let dizzyUntil = 0, cooldownUntil = 0, recoverTimer = 0
+    const recover = () => {
+      clearTimeout(recoverTimer)
+      dizzyUntil = 0
+      gesture.reset()
+      setDizzy(false)
+    }
     const layers = new Map(
       gazeDirections.map((name) => [
         name,
@@ -165,6 +176,7 @@ export default function Hero() {
       })
     }
     const reset = () => {
+      gesture.reset()
       cancelAnimationFrame(frame)
       frame = 0
       previous = 0
@@ -175,6 +187,7 @@ export default function Hero() {
       node.style.setProperty('--portrait-y', '0px')
     }
     const preferenceChange = () => {
+      recover()
       reset()
       preload()
     }
@@ -192,6 +205,8 @@ export default function Hero() {
         return
       }
       const face = portrait.current.getBoundingClientRect()
+      const now = performance.now()
+      if (now < dizzyUntil) return
       target.x = Math.max(
         -1,
         Math.min(
@@ -208,6 +223,17 @@ export default function Hero() {
         ),
       )
       if (Math.hypot(target.x, target.y) < 0.08) target.x = target.y = 0
+      // Only agitation around the head counts. Far-away cursor motion remains ordinary gaze tracking.
+      const nearHead = event.clientX > face.left + face.width * .12 && event.clientX < face.left + face.width * .93 && event.clientY > face.top && event.clientY < face.top + face.height * .64
+      if (!nearHead) gesture.reset()
+      else if (now > cooldownUntil && gesture.sample(target.x, target.y, now)) {
+        reset()
+        dizzyUntil = now + 3600
+        cooldownUntil = now + 7200
+        setDizzy(true)
+        recoverTimer = window.setTimeout(recover, 3600)
+        return
+      }
       node.style.setProperty(
         '--portrait-x',
         `${((event.clientX - bounds.left - bounds.width / 2) / bounds.width) * 10}px`,
@@ -225,6 +251,7 @@ export default function Hero() {
     preload()
     return () => {
       disposed = true
+      clearTimeout(recoverTimer)
       cancelAnimationFrame(frame)
       window.removeEventListener('pointermove', move)
       document.documentElement.removeEventListener('pointerleave', reset)
@@ -239,6 +266,7 @@ export default function Hero() {
       ref={stage}
       data-gaze="center"
       data-avatar-ready={avatarReady}
+      data-dizzy={dizzy}
       data-gaze-frames="25"
       data-hair-active="false"
       data-gaze-animating="false"
@@ -376,6 +404,7 @@ export default function Hero() {
             />
           </picture>
         ))}
+        <DizzyPortrait />
       </div>
       <div className="portrait-hero__actions" aria-label="Explore my work">
         <Link

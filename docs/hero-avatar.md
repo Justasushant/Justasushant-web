@@ -70,3 +70,8 @@ Direction substitutions:
 - **low-center**: a very gentle 5-degree downward glance, upper eyelids lowered naturally by a tiny amount and lower eyelids slightly covering the iris edge combined with straight ahead horizontally.
 - **low-right-soft**: a very gentle 5-degree downward glance, upper eyelids lowered naturally by a tiny amount and lower eyelids slightly covering the iris edge combined with 7 degrees toward image-right.
 - **low-right**: a very gentle 5-degree downward glance, upper eyelids lowered naturally by a tiny amount and lower eyelids slightly covering the iris edge combined with 15 degrees toward image-right.
+
+## Dizzy cursor interaction
+
+Rapid, substantial gaze changes near the head within a 2.2-second window trigger a 3.6-second dizzy expression. A 7.2-second cooldown from activation prevents immediate retriggering. Spiral eyes and orbiting stars are drawn as an SVG overlay, preserving the original portrait and its glasses alignment. Normal gaze is suspended during the reaction and restored afterward. Fine-pointer devices only; disabled for reduced motion. Gesture detection lives in src/components/dizzyGesture.js.
+

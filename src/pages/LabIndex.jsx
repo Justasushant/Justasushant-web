@@ -55,8 +55,7 @@ export default function LabIndex() {
         </aside>
 
         <main className="min-w-0 pb-24 pt-10 sm:pt-14">
-          <div className="page-intro-character">
-          <img className="page-character" src="/images/character-lab.webp" alt="" width="300" height="360" />
+          <div>
           <h1 className="text-[clamp(2.6rem,7vw,4.5rem)] leading-none tracking-[-0.04em]">
             The Lab
           </h1>
