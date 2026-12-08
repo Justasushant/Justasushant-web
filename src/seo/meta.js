@@ -105,7 +105,6 @@ const homeMeta = () => ({
     text: site.tagline,
     links: [
       ['UI component Lab', '/lab'],
-      ['Open source', '/open-source'],
     ],
   },
 })
@@ -246,7 +245,6 @@ const openSourceMeta = () => ({
     },
     breadcrumbs([
       ['Home', '/'],
-      ['Open source', '/open-source'],
     ]),
   ],
   noscript: {
@@ -272,7 +270,7 @@ export function metaFor(pathname) {
   const path = pathname.replace(/\/+$/, '') || '/'
   if (path === '/') return homeMeta()
   if (path === '/lab') return labMeta()
-  if (path === '/open-source') return openSourceMeta()
+  if (path === '/open-source') return homeMeta()
   // A template's full-page view shares its Lab page's metadata (and canonical URL)
   const match = path.match(/^\/lab\/([\w-]+)$/) || path.match(/^\/templates\/([\w-]+)$/)
   const item = match && getComponent(match[1])
@@ -281,7 +279,7 @@ export function metaFor(pathname) {
 
 // Every page that should be in the sitemap
 export function allPages() {
-  return [homeMeta(), labMeta(), ...components.map(componentMeta), openSourceMeta()]
+  return [homeMeta(), labMeta(), ...components.map(componentMeta)]
 }
 
 export const baseSchema = [website, person, organization]

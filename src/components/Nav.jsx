@@ -5,13 +5,11 @@ import { MobileMusicControl } from './MusicPlayer.jsx'
 
 const links = [
   ['Lab', '/lab'],
-  ['Open Source', '/open-source'],
 ]
 
 // Everything in the mobile menu, in order
 const menuLinks = [
   ['Lab', '/lab', 'components'],
-  ['Open Source', '/open-source', 'coming soon'],
   ['Contact', '/#contact', 'say hello'],
 ]
 

@@ -6,7 +6,7 @@ import { escapeHtml as e } from './head.js'
 
 const link = (label, path) => `<a href="${e(path)}">${e(label)}</a>`
 const card = item => `<article><h3>${link(item.name, `/lab/${item.slug}`)}</h3><p>${e(item.description)}</p></article>`
-const nav = `<nav aria-label="Main navigation">${link(site.name, '/')}<div>${link('About', '/#about')}${link('Lab', '/lab')}${link('Open Source', '/open-source')}${link('Contact', '/#contact')}</div></nav>`
+const nav = `<nav aria-label="Main navigation">${link(site.name, '/')}<div>${link('About', '/#about')}${link('Lab', '/lab')}${link('Contact', '/#contact')}</div></nav>`
 
 // Visible, equivalent page content in the initial response. React enhances/replaces
 // this markup after loading; no user-agent detection or crawler-only content.

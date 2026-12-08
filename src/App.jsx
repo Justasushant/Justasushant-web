@@ -1,9 +1,8 @@
 import { useEffect } from 'react'
-import { Route, Routes, useLocation } from 'react-router'
+import { Navigate, Route, Routes, useLocation } from 'react-router'
 import Home from './pages/Home.jsx'
 import LabIndex from './pages/LabIndex.jsx'
 import LabComponent from './pages/LabComponent.jsx'
-import OpenSource from './pages/OpenSource.jsx'
 import NotFound from './pages/NotFound.jsx'
 import { metaFor } from './seo/meta.js'
 import { applyHead } from './seo/head.js'
@@ -30,7 +29,7 @@ export default function App() {
         <Route index element={<LabIndex />} />
         <Route path=":slug" element={<LabComponent />} />
       </Route>
-      <Route path="/open-source" element={<OpenSource />} />
+      <Route path="/open-source" element={<Navigate to="/" replace />} />
       <Route path="*" element={<NotFound />} />
     </Routes></MusicPlayer>
   )
