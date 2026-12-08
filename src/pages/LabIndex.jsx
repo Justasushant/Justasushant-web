@@ -1,5 +1,4 @@
 import { useSearchParams } from 'react-router'
-import Nav from '../components/Nav.jsx'
 import Footer from '../components/Footer.jsx'
 import LabCard from '../components/LabCard.jsx'
 import LabSidebar from '../components/LabSidebar.jsx'
@@ -48,13 +47,9 @@ export default function LabIndex() {
 
   return (
     <>
-      <Nav />
-      <div className="mx-auto px-4 pt-16 sm:px-6 lg:px-10 2xl:px-16 lg:grid lg:grid-cols-[210px_1fr] lg:gap-10">
-        <aside className="scroll-thin sticky top-16 hidden h-[calc(100dvh-4rem)] overflow-y-auto py-10 lg:block">
-          <LabSidebar />
-        </aside>
+      <div>
 
-        <main className="min-w-0 pb-24 pt-10 sm:pt-14">
+        <main className="min-w-0 pb-24">
           <div>
           <h1 className="text-[clamp(2.6rem,7vw,4.5rem)] leading-none tracking-[-0.04em]">
             The Lab

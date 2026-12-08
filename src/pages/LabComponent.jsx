@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router'
-import Nav from '../components/Nav.jsx'
 import CodeBlock from '../components/CodeBlock.jsx'
 import ControlsPanel from '../components/ControlsPanel.jsx'
 import LabSidebar from '../components/LabSidebar.jsx'
@@ -72,9 +71,8 @@ function ComponentView({ item }) {
     } catch { setStatus('Copy failed. Select the code and copy it manually.') }
   }
 
-  return <div className="lab-document"><Nav solid />
-    <div className="lab-document__layout">
-      <aside className="lab-document__sidebar"><LabSidebar /></aside>
+  return <div className="lab-document">
+    <div>
       <main className="lab-document__main">
         <header className="lab-document__heading">
           <Link to="/lab" className="detail-button">← Back to Lab</Link>

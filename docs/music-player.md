@@ -1,7 +1,11 @@
 # Background music
 
-The fixed top-right selector loads an official Spotify embed only after interaction. It starts with Cowpoke - Slowed and also offers Dimensions - slowed, Impostor Syndrome - Best Part Slowed, Sailor Song (Slowed + Reverb), Golden Brown - Slowed Down Version, and Beanie - Slowed. Metadata was checked through the Spotify plugin on 8 December 2026; IDs and source links are in `src/data/music.js`.
+The top-right music-note button opens a custom keyboard-accessible track picker. Champagne Coast (Intense) - Piano Version by Egemen Piano is the default. Other choices are Dimensions (original instrumental score), and piano versions of Impostor Syndrome, Sailor Song, Golden Brown and Beanie. Spotify catalog metadata, artwork and source links are in `src/data/music.js`.
 
-The player remains mounted across internal navigation and when its controls are collapsed. Stop music removes the embed. No audio files are downloaded, hosted, slowed, or republished by this site. Spotify controls play/pause, licensing, region availability and whether a listener gets a preview or full playback. This is not a guarantee of uninterrupted full-track background playback or of rights to use the recordings outside Spotify's embed.
+Spotify's official iFrame API loads on arrival and attempts playback after the embed is ready. Audible autoplay is subject to browser and Spotify restrictions; the visible embed and site play/pause button allow manual playback. No playback is attempted inside the embedded portfolio preview in terminal mode. The player stays mounted across internal navigation and while the panel is collapsed; changing tracks destroys the old controller before loading the next one.
 
-Reference: https://developer.spotify.com/documentation/embeds/tutorials/creating-an-embed
+The user chose the official Spotify player with device-level volume after discussing the lack of a set-volume method in the embed API. No fake volume slider is provided. No recordings are downloaded, extracted, hosted or republished. Full playback versus previews and regional availability are controlled by Spotify.
+
+References:
+- https://developer.spotify.com/documentation/embeds/references/iframe-api
+- https://developer.spotify.com/documentation/embeds/tutorials/creating-an-embed
