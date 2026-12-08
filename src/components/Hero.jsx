@@ -36,6 +36,8 @@ function ActionIcon({ projects = false }) {
 
 export default function Hero() {
   const [avatarReady, setAvatarReady] = useState(false)
+  const [nameReady, setNameReady] = useState(false)
+  const [portraitSettled, setPortraitSettled] = useState(false)
   const [dizzy, setDizzy] = useState(false)
   const hairId = `hair-${useId().replace(/[^a-zA-Z0-9]/g, '')}`
   const hairScale = useRef(null)
@@ -44,6 +46,13 @@ export default function Hero() {
   const ruffle = useRef(null)
   const stage = useRef(null)
   const portrait = useRef(null)
+  useEffect(() => {
+    const motion = matchMedia('(prefers-reduced-motion: reduce)')
+    const skipEntrance = () => { if (motion.matches) { setNameReady(true); setPortraitSettled(true) } }
+    skipEntrance()
+    motion.addEventListener('change', skipEntrance)
+    return () => motion.removeEventListener('change', skipEntrance)
+  }, [])
   useEffect(() => {
     const image = hairBase.current
     if (image?.complete && image.naturalWidth) image.decode().catch(() => {}).then(() => setAvatarReady(true))
@@ -192,6 +201,7 @@ export default function Hero() {
       preload()
     }
     const move = (event) => {
+      if (node.dataset.portraitSettled !== 'true') return
       if (motion.matches || !fine.matches || event.pointerType === 'touch')
         return
       const bounds = node.getBoundingClientRect()
@@ -268,6 +278,9 @@ export default function Hero() {
       ref={stage}
       data-gaze="center"
       data-avatar-ready={avatarReady}
+      data-name-ready={nameReady}
+      data-portrait-enter={avatarReady && nameReady}
+      data-portrait-settled={portraitSettled}
       data-dizzy={dizzy}
       data-gaze-frames="25"
       data-hair-active="false"
@@ -356,9 +369,9 @@ export default function Hero() {
       <div className="portrait-hero__paper" aria-hidden="true" />
       <p className="portrait-hero__hello">Frontend Developer & UI Engineer</p>
       <h1 className="portrait-hero__name" aria-label="Sushant Sharma">
-        <span aria-hidden="true">{[...'SUSHANT'].map((letter, index) => <span className="portrait-hero__letter" style={{ '--letter-delay': `${140 + index * 130}ms` }} key={index}>{letter}</span>)}</span>
+        <span aria-hidden="true">{[...'SUSHANT'].map((letter, index) => <span className="portrait-hero__letter" style={{ '--letter-delay': `${90 + index * 65}ms` }} onAnimationEnd={index === 6 ? event => { if (event.animationName === 'hero-name-letter') setNameReady(true) } : undefined} key={index}>{letter}</span>)}</span>
       </h1>
-      <div className="portrait-hero__portrait" ref={portrait}>
+      <div className="portrait-hero__portrait" ref={portrait} onAnimationEnd={event => { if (event.target === event.currentTarget && event.animationName === 'hero-portrait-enter') setPortraitSettled(true) }}>
         <picture>
           <source
             media="(max-width: 640px)"

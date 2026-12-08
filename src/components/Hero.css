@@ -64,11 +64,11 @@
   transition: transform 0.35s ease-out;
   pointer-events: none;
 }
-.portrait-hero__letter{opacity:0;animation:hero-type-letter 1ms steps(1,end) forwards;animation-delay:var(--letter-delay)}
-@keyframes hero-type-letter{to{opacity:1}}
-.portrait-hero__portrait{opacity:0;translate:0 28px;transition:transform .35s ease-out,opacity .85s ease-out,translate .85s cubic-bezier(.2,.7,.2,1)}
-.portrait-hero[data-avatar-ready=true] .portrait-hero__portrait{opacity:1;translate:0 0;animation:hero-portrait-enter .9s cubic-bezier(.2,.7,.2,1) both}
-@keyframes hero-portrait-enter{from{opacity:0;translate:0 28px}to{opacity:1;translate:0 0}}
+.portrait-hero__letter{display:inline-block;opacity:0;animation:hero-name-letter .6s cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--letter-delay)}
+@keyframes hero-name-letter{from{opacity:0;transform:translateY(.16em)}to{opacity:1;transform:translateY(0)}}
+.portrait-hero__portrait{opacity:0;translate:0 110%;transition:transform .35s ease-out}
+.portrait-hero[data-portrait-enter=true] .portrait-hero__portrait{opacity:1;translate:0 0;animation:hero-portrait-enter 1.1s cubic-bezier(.16,.8,.2,1) both}
+@keyframes hero-portrait-enter{from{translate:0 110%}to{translate:0 0}}
 @media(prefers-reduced-motion:reduce){.portrait-hero__letter{opacity:1;animation:none}.portrait-hero__portrait{translate:none!important;transition:none!important;animation:none!important}}
 .portrait-hero__portrait img {
   display: block;
