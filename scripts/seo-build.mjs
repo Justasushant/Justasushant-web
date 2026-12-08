@@ -34,8 +34,7 @@ try {
   const pageHtml = (meta) =>
     template
       .replace(/<!-- seo -->[\s\S]*?<!-- \/seo -->/, renderHead(meta))
-      .replace('<div id="root"></div>', `<div id="root">${renderStaticContent(meta)}</div>`)
-      .replace('<!-- seo:noscript -->', '<noscript><p class="seo-notice">Interactive demos and customization require JavaScript. Page content, usage examples and navigation remain available above.</p></noscript>')
+      .replace('<!-- seo:noscript -->', `<noscript>${renderStaticContent(meta)}<p class="seo-notice">Interactive demos and customization require JavaScript.</p></noscript>`)
 
   const pages = allPages()
   const warnings = []

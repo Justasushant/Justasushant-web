@@ -10,16 +10,8 @@
     <meta name="theme-color" content="#f8f4ee" />
     <meta name="color-scheme" content="light" />
     <meta name="format-detection" content="telephone=no" />
-    <script>
-      // Keep the readable fallback for no-JS visits, without flashing it before React.
-      document.documentElement.classList.add('app-booting')
-      window.__appBootTimeout = setTimeout(() => {
-        document.documentElement.classList.remove('app-booting')
-      }, 8000)
-    </script>
     <style>
       html, body { background: #f8f4ee; }
-      .app-booting .seo-document { visibility: hidden; }
     </style>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192" />
