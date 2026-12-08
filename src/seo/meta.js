@@ -7,7 +7,7 @@ import { categories, components, getComponent } from '../registry/index.jsx'
 // Set VITE_SITE_URL (e.g. in .env) if the site moves to another domain
 export const SITE_URL = (import.meta.env?.VITE_SITE_URL || 'https://sushant.coneiz.com').replace(/\/+$/, '')
 export const SITE_NAME = `${site.name} · UI Lab`
-export const OG_IMAGE = '/og-image.png?v=3'
+export const OG_IMAGE = '/og-sushant-orange-v4.png'
 
 const count = components.length
 
@@ -55,15 +55,18 @@ const person = {
   jobTitle: site.role,
   email: `mailto:${site.email}`,
   url: absoluteUrl('/'),
+  image: absoluteUrl('/images/sushant-avatar.webp'),
   worksFor: { '@id': `${SITE_URL}/#organization` },
   knowsAbout: ['React', 'Tailwind CSS', 'TypeScript', 'JavaScript', 'UI design', 'Web animation'],
-  sameAs: site.socials.filter((s) => s.url).map((s) => s.url),
+  sameAs: [...site.socials.filter(s => s.url).map(s => s.url), ...site.instagram.map(profile => profile.url), site.discord],
 }
 
 const organization = {
   '@type': 'Organization',
   '@id': `${SITE_URL}/#organization`,
   name: site.company,
+  url: site.companyUrl,
+  logo: absoluteUrl(site.companyLogo),
   founder: { '@id': `${SITE_URL}/#person` },
 }
 
@@ -88,15 +91,15 @@ const breadcrumbs = (trail) => ({
 
 const homeMeta = () => ({
   path: '/',
-  title: `${site.name}: Frontend Developer & React UI Component Lab`,
+  title: `${site.name} — Frontend Developer & UI Lab`,
   description: clip(
-    `${site.name}, frontend developer and co-founder of ${site.company}. Browse ${count} free React and Tailwind CSS UI components with live demos and TSX/JSX code.`,
+    `${site.name}, frontend developer and co-founder of ${site.company}. Explore his work and ${count} curated React and Tailwind UI experiments.`,
   ),
   keywords: [...baseKeywords, 'portfolio', 'React portfolio', 'web developer India'],
   type: 'profile',
   priority: 1,
   changefreq: 'weekly',
-  jsonLd: [website, person, organization, { '@type': 'ProfilePage', url: absoluteUrl('/'), mainEntity: { '@id': person['@id'] } }],
+  jsonLd: [website, person, organization, { '@type': 'ProfilePage', '@id': `${SITE_URL}/#profile`, url: absoluteUrl('/'), name: site.name, isPartOf: { '@id': website['@id'] }, mainEntity: { '@id': person['@id'] } }],
   noscript: {
     heading: `${site.name}, frontend developer`,
     text: site.tagline,
@@ -164,11 +167,15 @@ const componentMeta = (item) => {
     title: long.length <= 70 ? long : `${item.name}: Free React ${noun} component`,
     // Use the longest second sentence that still fits in a search snippet
     description: clip(
-      [
+      (item.sourceUrl ? [
+        'A React + Tailwind CSS live demo with editable props and official source installation instructions.',
+        'React + Tailwind live demo and official source installation.',
+        'React demo and setup instructions.',
+      ] : [
         `A free React + Tailwind CSS ${noun} with a live demo, editable props and copy-paste TSX or JSX code.`,
         `Free React + Tailwind ${noun} with a live demo and TSX/JSX code.`,
         `Free React ${noun}, TSX and JSX.`,
-      ]
+      ])
         .map((suffix) => `${item.description} ${suffix}`)
         .find((text) => text.length <= 158) ?? item.description,
     ),
@@ -186,26 +193,29 @@ const componentMeta = (item) => {
       'copy paste UI components',
       site.name,
     ],
-    type: 'article',
+    type: 'website',
     priority: 0.7,
     changefreq: 'monthly',
     jsonLd: [
       {
         '@type': 'SoftwareSourceCode',
+        '@id': `${absoluteUrl(`/lab/${item.slug}`)}#source`,
         name: item.name,
         description: item.description,
         url: absoluteUrl(`/lab/${item.slug}`),
+        mainEntityOfPage: absoluteUrl(`/lab/${item.slug}`),
         programmingLanguage: ['TypeScript', 'JavaScript'],
         runtimePlatform: 'React',
         keywords: `${item.category}, React, Tailwind CSS, TSX, JSX`,
         isAccessibleForFree: true,
-        author: { '@id': person['@id'] },
+        author: item.sourceUrl ? { '@type': 'Person', name: 'David Haz' } : { '@id': person['@id'] },
+        publisher: { '@id': person['@id'] },
+        ...(item.sourceUrl ? { isBasedOn: item.sourceUrl } : {}),
         isPartOf: { '@id': website['@id'] },
       },
       breadcrumbs([
         ['Home', '/'],
         ['Lab', '/lab'],
-        [item.category, `/lab?category=${encodeURIComponent(item.category)}`],
         [item.name, `/lab/${item.slug}`],
       ]),
     ],
@@ -221,7 +231,7 @@ const openSourceMeta = () => ({
   path: '/open-source',
   title: `Open Source (Coming Soon) | ${site.name}`,
   description: clip(
-    `${site.name}'s open-source projects are coming soon. He is busy remixing other people's components. Try the terminal mode, or grab free React components from the Lab.`,
+    `${site.name}'s independent open-source projects are still in progress. Explore the browser terminal or visit the Lab for live React UI experiments.`,
   ),
   keywords: [...baseKeywords, 'open source', 'GitHub projects', 'React open source'],
   type: 'website',
@@ -273,3 +283,5 @@ export function metaFor(pathname) {
 export function allPages() {
   return [homeMeta(), labMeta(), ...components.map(componentMeta), openSourceMeta()]
 }
+
+export const baseSchema = [website, person, organization]

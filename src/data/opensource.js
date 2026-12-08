@@ -32,7 +32,7 @@ export const ossProjects = [
   },
   {
     name: 'project-03',
-    description: 'An AI-powered experiment where good UI meets a language model.',
+    description: 'An interface experiment I am still working on.',
     status: 'busy',
     preview: null,
   },

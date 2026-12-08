@@ -44,6 +44,7 @@ export default function Hero() {
   const hairNoise = useRef(null)
   const hairBase = useRef(null)
   const ruffle = useRef(null)
+  const dizzyArtReady = useRef(false)
   const stage = useRef(null)
   const portrait = useRef(null)
   useEffect(() => {
@@ -238,7 +239,7 @@ export default function Hero() {
       const orbitY = (event.clientY - face.top - face.height * .305) / face.height
       const nearHead = Math.hypot(orbitX / .85, orbitY / .65) < 1
       if (!nearHead) gesture.reset()
-      else if (now > cooldownUntil && gesture.sample(orbitX, orbitY, now)) {
+      else if (dizzyArtReady.current && now > cooldownUntil && gesture.sample(orbitX, orbitY, now)) {
         reset()
         dizzyUntil = now + 3600
         cooldownUntil = now + 7200
@@ -372,6 +373,7 @@ export default function Hero() {
         <span aria-hidden="true">{[...'SUSHANT'].map((letter, index) => <span className="portrait-hero__letter" style={{ '--letter-delay': `${90 + index * 65}ms` }} onAnimationEnd={index === 6 ? event => { if (event.animationName === 'hero-name-letter') setNameReady(true) } : undefined} key={index}>{letter}</span>)}</span>
       </h1>
       <div className="portrait-hero__portrait" ref={portrait} onAnimationEnd={event => { if (event.target === event.currentTarget && event.animationName === 'hero-portrait-enter') setPortraitSettled(true) }}>
+        <div className="portrait-hero__figure">
         <picture>
           <source
             media="(max-width: 640px)"
@@ -419,8 +421,9 @@ export default function Hero() {
             />
           </picture>
         ))}
-        <img className="portrait-hero__dizzy-mouth" src="/images/sushant-dizzy-mouth.webp" width="1100" height="1100" alt="" aria-hidden="true" decoding="async" />
+        <img className="portrait-hero__dizzy-face" src="/images/sushant-dizzy-natural.webp" width="1100" height="1100" alt="" aria-hidden="true" decoding="async" onLoad={() => { dizzyArtReady.current = true }} />
         <DizzyPortrait />
+        </div>
       </div>
       <div className="portrait-hero__actions" aria-label="Explore my work">
         <Link

@@ -38,14 +38,14 @@ export const site = {
   about: [
     "I’m Sushant Sharma, an 18-year-old frontend developer and co-founder of CONEIZ Enterprises. I’m also pursuing an online BCA at Manipal University Jaipur.",
     "I started learning frontend in class 8. By class 9, I’d made my first anime-watching website. It was basic, and I don’t have it anymore, but it got me interested in making things people could actually use.",
-    "In class 10, I built Anime Sensei, a multiplayer Discord game in Python, using ChatGPT throughout. Anime characters appeared as people chatted, with rarities from common to legendary. Players could collect and train them, complete daily quests, choose roles like ninja or merchant, and fight turn-based battles with an in-game currency system.",
-    "I started AI-assisted freelancing in 2025, while I was in class 11. Now I work on frontend projects at CONEIZ alongside my degree. The Lab is where I keep experimenting with interfaces and sharing the results.",
+    "In class 10, I built Anime Sensei, a multiplayer Discord game in Python. Anime characters appeared as people chatted, with rarities from common to legendary. Players could collect and train them, complete daily quests, choose roles like ninja or merchant, and fight turn-based battles with an in-game currency system.",
+    "I started freelancing in 2025, while I was in class 11. Now I work on frontend projects at CONEIZ alongside my degree. The Lab is where I keep experimenting with interfaces and sharing the results.",
   ],
   // Shown at the top of the Lab, so nobody mistakes curation for invention
   labNote:
-    "Not everything here is my original idea. I collect the best components I find across the internet, take inspiration from them, rebuild and fine-tune them with the help of AI, and present them to you here, free to copy. Stay tuned, there's more every week.",
+    "Not everything here is my original idea. I collect the best components I find across the internet, take inspiration from them, rebuild and fine-tune them, and present them to you here, free to copy. Stay tuned, there's more every week.",
   inspirations: ['Aceternity UI', 'Magic UI', 'React Bits', 'Skiper UI', 'uiverse.io', 'shadcn/ui'],
-  stack: ['React', 'JavaScript', 'TypeScript', 'Tailwind CSS', 'HTML & CSS', 'Canvas', 'Vite', 'Git', 'AI-assisted Python'],
+  stack: ['React', 'JavaScript', 'TypeScript', 'Tailwind CSS', 'HTML & CSS', 'Canvas', 'Vite', 'Git', 'Python', 'Replit', 'ChatGPT', 'Claude', 'Antigravity', 'VS Code', 'GitHub', 'Copilot', 'Firebase', 'MongoDB', 'MySQL', 'PostgreSQL'],
   now: [
     'Adding a few new components to the Lab every week',
     'Building products at CONEIZ Enterprises',
@@ -79,7 +79,7 @@ export const projects = [
   },
   {
     title: 'Project 03',
-    hint: 'An AI-powered experiment',
+    hint: 'An interface experiment',
     description: 'Where good UI meets a language model.',
     tags: ['React', 'AI'],
     status: 'soon',

@@ -23,8 +23,8 @@ export default function Home() {
       <Nav />
       <main>
         <Hero />
-        <LabShowcase />
         <About />
+        <LabShowcase />
         <Contact />
         <ClosingSection />
       </main>

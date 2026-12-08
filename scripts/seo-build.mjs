@@ -23,7 +23,8 @@ const vite = await createServer({
 
 try {
   const { SITE_URL, absoluteUrl, allPages, notFoundMeta } = await vite.ssrLoadModule('/src/seo/meta.js')
-  const { renderHead, renderNoscript } = await vite.ssrLoadModule('/src/seo/head.js')
+  const { renderHead } = await vite.ssrLoadModule('/src/seo/head.js')
+  const { renderStaticContent } = await vite.ssrLoadModule('/src/seo/content.js')
 
   const template = await readFile(path.join(dist, 'index.html'), 'utf8')
   if (!template.includes('<!-- seo -->') || !template.includes('<!-- seo:noscript -->')) {
@@ -33,7 +34,8 @@ try {
   const pageHtml = (meta) =>
     template
       .replace(/<!-- seo -->[\s\S]*?<!-- \/seo -->/, renderHead(meta))
-      .replace('<!-- seo:noscript -->', renderNoscript(meta))
+      .replace('<div id="root"></div>', `<div id="root">${renderStaticContent(meta)}</div>`)
+      .replace('<!-- seo:noscript -->', '<noscript><p class="seo-notice">Interactive demos and customization require JavaScript. Page content, usage examples and navigation remain available above.</p></noscript>')
 
   const pages = allPages()
   const warnings = []

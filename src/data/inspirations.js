@@ -3,7 +3,7 @@
 // changing the site key next to the slug.
 
 export const inspirationNote =
-  'Only the look was borrowed. All the development work was done with AI.'
+  'Adapted from the credited reference and fine-tuned for this Lab.'
 
 const sites = {
   heatwave: {

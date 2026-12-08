@@ -2,7 +2,8 @@ import Reveal from './Reveal.jsx'
 import Section from './Section.jsx'
 import ConeizLogo from './ConeizLogo.jsx'
 import { site } from '../data/site.js'
-import GamesGallery from './GamesGallery.jsx'
+import TechStack from './TechStack.jsx'
+import { games } from '../data/games.js'
 
 export default function About() {
   return (
@@ -23,7 +24,7 @@ export default function About() {
               <span className="block text-sm text-zinc-400">{site.companyBlurb}</span>
             </span>
           </a>
-          <GamesGallery />
+          <p className="about-games">I also like video games. I’ve played {games.map(game => game.name).join(', ')}, and more. Assassin’s Creed is my favourite franchise.</p>
         </Reveal>
         <Reveal delay={100} className="space-y-9 md:col-span-2">
           <div>
@@ -38,13 +39,7 @@ export default function About() {
           </div>
           <div>
             <h3 className="text-base">Skills & tools</h3>
-            <p className="mt-3 flex flex-wrap gap-2">
-              {site.stack.map((tool) => (
-                <span key={tool} className="rounded-full bg-[#fff] px-3 py-1 text-sm shadow-[0_0_0_1px_rgba(20,10,5,0.07)]">
-                  {tool}
-                </span>
-              ))}
-            </p>
+            <TechStack />
           </div>
         </Reveal>
       </div>

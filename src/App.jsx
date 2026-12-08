@@ -24,7 +24,7 @@ export default function App() {
   }, [pathname])
 
   return (
-    <><MusicPlayer /><Routes>
+    <MusicPlayer><Routes>
       <Route path="/" element={<Home />} />
       <Route path="/lab" element={<LabLayout />}>
         <Route index element={<LabIndex />} />
@@ -32,6 +32,6 @@ export default function App() {
       </Route>
       <Route path="/open-source" element={<OpenSource />} />
       <Route path="*" element={<NotFound />} />
-    </Routes></>
+    </Routes></MusicPlayer>
   )
 }
