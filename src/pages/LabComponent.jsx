@@ -4,410 +4,115 @@ import Nav from '../components/Nav.jsx'
 import CodeBlock from '../components/CodeBlock.jsx'
 import ControlsPanel from '../components/ControlsPanel.jsx'
 import LabSidebar from '../components/LabSidebar.jsx'
+import Modal from '../components/Modal.jsx'
 import { Stage } from '../components/Preview.jsx'
-import Badge from '../components/Badge.jsx'
-import {
-  components,
-  getComponent,
-  loadSource,
-  usageSnippet,
-} from '../registry/index.jsx'
+import { components, getComponent, loadSource, usageSnippet, componentName } from '../registry/index.jsx'
 import { defaultsOf } from '../registry/controls.js'
-import { inspirationFor, inspirationNote } from '../data/inspirations.js'
-
-const sourceCache = new Map()
-
-function readPref(key, fallback) {
-  try {
-    return localStorage.getItem(key) || fallback
-  } catch {
-    return fallback
-  }
-}
-
-function writePref(key, value) {
-  try {
-    localStorage.setItem(key, value)
-  } catch {}
-}
+import { inspirationFor } from '../data/inspirations.js'
+import './LabComponent.css'
 
 export default function LabComponent() {
   const { slug } = useParams()
   const item = getComponent(slug)
-
-  // Preferences that should survive switching between components
-  const [lang, setLang] = useState(() => readPref('lab-lang', 'tsx'))
-  const [tab, setTab] = useState('usage')
-  const [codeHeight, setCodeHeight] = useState(() =>
-    Math.round(Math.max(220, window.innerHeight * 0.36)),
-  )
-
-  if (!item) return <Navigate to="/lab" replace />
-
-  const changeLang = (value) => {
-    setLang(value)
-    writePref('lab-lang', value)
-  }
-
-  return (
-    <ComponentView
-      key={item.slug}
-      item={item}
-      lang={lang}
-      setLang={changeLang}
-      tab={tab}
-      setTab={setTab}
-      codeHeight={codeHeight}
-      setCodeHeight={setCodeHeight}
-    />
-  )
+  return item ? <ComponentView key={slug} item={item} /> : <Navigate to="/lab" replace />
 }
 
-function ComponentView({
-  item,
-  lang,
-  setLang,
-  tab,
-  setTab,
-  codeHeight,
-  setCodeHeight,
-}) {
-  const [source, setSource] = useState(
-    () => sourceCache.get(`${item.slug}.${lang}`) ?? '',
-  )
-  const [copied, setCopied] = useState(false)
-  const [fullscreen, setFullscreen] = useState(false)
-  const [replay, setReplay] = useState(0)
-  const [drawer, setDrawer] = useState(false)
-  const drag = useRef(null)
-
-  // Live prop values from the Customize panel
+function ComponentView({ item }) {
   const defaults = useMemo(() => defaultsOf(item.controls), [item])
   const [values, setValues] = useState(defaults)
-  const [showControls, setShowControls] = useState(true)
-  const hasControls = Object.keys(item.controls ?? {}).length > 0
-  const changed = JSON.stringify(values) !== JSON.stringify(defaults)
-
-  const changeValue = (key, value) => {
-    setValues((v) => ({ ...v, [key]: value }))
-    // Show the code that matches what you just changed
-    setTab('usage')
-  }
-
+  const [lang, setLang] = useState(() => { try { return localStorage.getItem('lab-lang') || 'tsx' } catch { return 'tsx' } })
+  const [tab, setTab] = useState('usage')
+  const [source, setSource] = useState('')
+  const [error, setError] = useState('')
+  const [status, setStatus] = useState('')
+  const [replay, setReplay] = useState(0)
+  const [fullscreen, setFullscreen] = useState(false)
+  const [drawer, setDrawer] = useState(false)
+  const copyMenu = useRef(null)
   const index = components.indexOf(item)
-  const prev = components[(index - 1 + components.length) % components.length]
+  const previous = components[(index - 1 + components.length) % components.length]
   const next = components[(index + 1) % components.length]
+  const credit = inspirationFor(item.slug)
+  const usage = usageSnippet(item, values)
+  const filename = tab === 'usage' ? `example.${lang}` : `${item.slug}.${lang}`
+  const install = `npx shadcn@latest add @react-bits/${componentName(item.slug)}-${lang === 'tsx' ? 'TS' : 'JS'}-TW`
 
   useEffect(() => {
-    const key = `${item.slug}.${lang}`
-    if (sourceCache.has(key)) return setSource(sourceCache.get(key))
-    let cancelled = false
-    loadSource(item.slug, lang).then((code) => {
-      sourceCache.set(key, code)
-      if (!cancelled) setSource(code)
-    })
-    return () => {
-      cancelled = true
-    }
-  }, [item.slug, lang])
+    let active = true
+    setSource(''); setError('')
+    if (!item.sourceUrl) loadSource(item.slug, lang).then(code => { if (active) setSource(code) }).catch(() => { if (active) setError('Source could not load. Please refresh and try again.') })
+    try { localStorage.setItem('lab-lang', lang) } catch {}
+    return () => { active = false }
+  }, [item, lang])
 
   useEffect(() => {
     if (!fullscreen) return
-    const onKey = (e) => e.key === 'Escape' && setFullscreen(false)
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    const old = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const close = event => { if (event.key === 'Escape') setFullscreen(false) }
+    window.addEventListener('keydown', close)
+    return () => { document.body.style.overflow = old; window.removeEventListener('keydown', close) }
   }, [fullscreen])
 
-  const code =
-    tab === 'usage' || item.sourceUrl ? usageSnippet(item, values) : source
-  const fileName =
-    tab === 'usage' || item.sourceUrl
-      ? `example.${lang}`
-      : `components/ui/${item.slug}.${lang}`
-
-  const copy = async () => {
+  async function copy(asPrompt = false) {
     try {
-      await navigator.clipboard.writeText(code)
-    } catch {}
-    setCopied(true)
-    setTimeout(() => setCopied(false), 1500)
+      let fullSource = source
+      if (!item.sourceUrl && !fullSource) fullSource = await loadSource(item.slug, lang)
+      const code = tab === 'usage' ? usage : fullSource
+      const prompt = [
+        `Add the ${item.name} component to my React project. Inspect the existing project first and adapt this component to its design tokens and layout. Preserve accessibility, responsive behavior, and reduced-motion preferences.`,
+        'The example uses React and Tailwind CSS v4. Check the code for any additional setup. Keep the component in its own file and fix import paths for my project.',
+        item.sourceUrl ? `Get the original component from ${item.sourceUrl}. Follow its license and installation instructions. Registry command: ${install}` : `Create components/ui/${item.slug}.${lang} using this complete source:\n\n\`\`\`${lang}\n${fullSource}\n\`\`\``,
+        `Use these current customized props:\n\n\`\`\`${lang}\n${usage}\n\`\`\``,
+        'Integrate it where appropriate, explain the files changed, and verify the result locally on desktop and mobile.'
+      ].join('\n\n')
+      await navigator.clipboard.writeText(asPrompt ? prompt : code)
+      setStatus(asPrompt ? 'AI prompt copied' : 'Code copied')
+      if (copyMenu.current) copyMenu.current.open = false
+    } catch { setStatus('Copy failed. Select the code and copy it manually.') }
   }
 
-  // Drag the bar between code and preview to resize them
-  const startDrag = (e) => {
-    drag.current = { y: e.clientY, h: codeHeight }
-    e.currentTarget.setPointerCapture(e.pointerId)
-  }
-  const onDrag = (e) => {
-    if (!drag.current) return
-    const max = window.innerHeight - 300
-    setCodeHeight(
-      Math.min(max, Math.max(120, drag.current.h + e.clientY - drag.current.y)),
-    )
-  }
-  const endDrag = () => {
-    drag.current = null
-  }
+  return <div className="lab-document"><Nav solid />
+    <div className="lab-document__layout">
+      <aside className="lab-document__sidebar"><LabSidebar /></aside>
+      <main className="lab-document__main">
+        <header className="lab-document__heading">
+          <Link to="/lab" className="detail-button">← Back to Lab</Link>
+          <div className="lab-document__navigation"><button className="detail-button lg:hidden" onClick={() => setDrawer(true)}>All components</button><Link className="detail-button" to={`/lab/${previous.slug}`} aria-label={`Previous: ${previous.name}`}>←</Link><Link className="detail-button" to={`/lab/${next.slug}`} aria-label={`Next: ${next.name}`}>→</Link></div>
+          <p className="lab-document__category">Lab / {item.category}</p><h1>{item.name}</h1><p>{item.description}</p>
+          <p className="lab-document__credit">{item.sourceUrl ? 'Built with ' : 'Inspired by '}<a href={credit.url} target="_blank" rel="noreferrer">{credit.name} ↗</a>{item.sourceUrl && ' · Adapted from David Haz’s original React Bits source.'}</p>
+        </header>
 
-  const segment = (active) =>
-    `rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
-      active ? 'bg-white/10 text-white' : 'text-zinc-500 hover:text-zinc-200'
-    }`
-
-  return (
-    <div className="flex min-h-dvh flex-col pt-16 lg:h-dvh lg:overflow-hidden">
-      <Nav solid />
-
-      <div className="flex min-h-0 flex-1">
-        {/* Sidebar */}
-        <aside className="scroll-thin hidden w-60 shrink-0 overflow-y-auto border-r border-white/10 px-3 py-6 lg:block">
-          <LabSidebar />
-        </aside>
-
-        <main className="flex min-w-0 flex-1 flex-col">
-          {/* Title bar */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-4 py-3 sm:px-5">
-            <div className="flex min-w-0 items-center gap-3">
-              <Link
-                to="/lab"
-                className="group inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-white/10 py-1.5 pl-2 pr-3 text-xs font-medium text-zinc-300 transition-colors hover:border-white/25 hover:bg-white/5 hover:text-white"
-              >
-                <span className="transition-transform group-hover:-translate-x-0.5">
-                  ←
-                </span>
-                Back
-              </Link>
-              <div className="min-w-0">
-                <p className="font-mono text-[11px] text-zinc-500">
-                  <Link to="/lab" className="hover:text-white">
-                    Lab
-                  </Link>{' '}
-                  / {item.category}
-                </p>
-                <h1 className="mt-0.5 truncate text-lg tracking-tight">
-                  {item.name}
-                  <Badge slug={item.slug} className="ml-2 align-middle" />
-                  <span className="ml-3 hidden text-sm font-normal text-zinc-400 md:inline">
-                    {item.description}
-                  </span>
-                </h1>
-              </div>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <button
-                onClick={() => setDrawer(true)}
-                className="rounded-lg border border-white/10 px-3 py-1.5 text-xs text-zinc-300 hover:bg-white/5 lg:hidden"
-              >
-                All components
-              </button>
-              <Link
-                to={`/lab/${prev.slug}`}
-                title={`Previous: ${prev.name}`}
-                className="grid size-8 place-items-center rounded-lg border border-white/10 text-zinc-400 hover:bg-white/5 hover:text-white"
-              >
-                ←
-              </Link>
-              <Link
-                to={`/lab/${next.slug}`}
-                title={`Next: ${next.name}`}
-                className="grid size-8 place-items-center rounded-lg border border-white/10 text-zinc-400 hover:bg-white/5 hover:text-white"
-              >
-                →
-              </Link>
-            </div>
+        <section className="detail-section" aria-labelledby="preview-title"><h2 id="preview-title">Preview</h2>
+          <div className={fullscreen ? 'lab-detail-preview lab-detail-preview--fullscreen' : 'lab-detail-preview'}>
+            <Stage key={`${replay}-${JSON.stringify(values)}`} item={item} props={values} />
+            <div className="preview-tools"><button onClick={() => setReplay(value => value + 1)}>↻ Replay</button>{item.fullPage && <Link to={item.fullPage}>Open full page ↗</Link>}<button onClick={() => setFullscreen(!fullscreen)}>{fullscreen ? 'Exit fullscreen (Esc)' : 'Fullscreen ↗'}</button></div>
           </div>
+        </section>
 
-          {/* Credit for where the look came from */}
-          <p className="flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-white/10 bg-white/[0.02] px-4 py-2 text-xs text-zinc-400 sm:px-5">
-            <span className="font-mono uppercase tracking-widest text-zinc-500">
-              {item.sourceUrl ? 'Built with' : 'Inspired by'}
-            </span>
-            {inspirationFor(item.slug).url ? (
-              <a
-                href={inspirationFor(item.slug).url}
-                target="_blank"
-                rel="noreferrer"
-                className="font-medium text-accent underline decoration-accent/30 underline-offset-2 hover:decoration-accent"
-              >
-                {inspirationFor(item.slug).name} ↗
-              </a>
-            ) : (
-              <span className="font-medium text-zinc-200">
-                {inspirationFor(item.slug).name}
-              </span>
-            )}
-            <span className="text-zinc-600">·</span>
-            <span>
-              {item.sourceUrl
-                ? 'Adapted from the original React Bits source. Rendering code by David Haz.'
-                : inspirationNote}
-            </span>
-          </p>
+        <section className="detail-section" aria-labelledby="customize-title"><h2 id="customize-title">Customize</h2>
+          {Object.keys(item.controls ?? {}).length ? <div className="detail-controls"><ControlsPanel layout="grid" controls={item.controls} values={values} changed={JSON.stringify(values) !== JSON.stringify(defaults)} onChange={(key, value) => { setValues(old => ({ ...old, [key]: value })); setTab('usage') }} onReset={() => setValues(defaults)} /></div> : <p>This component is ready to use. Edit its source to make further changes.</p>}
+        </section>
 
-          {/* Code panel */}
-          <section
-            className="ink-stage flex max-h-[60vh] min-h-0 flex-col bg-[#1e2127] text-zinc-100 accent-orange lg:h-[var(--code-h)] lg:max-h-none"
-            style={{ '--code-h': `${codeHeight}px` }}
-          >
-            <div className="flex flex-wrap items-center gap-2 border-b border-white/5 px-3 py-2">
-              <div className="flex rounded-lg bg-[#1a0e08]/30 p-0.5">
-                <button
-                  onClick={() => setTab('usage')}
-                  className={segment(tab === 'usage')}
-                >
-                  Usage
-                </button>
-                {item.sourceUrl ? (
-                  <a
-                    href={item.sourceUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className={segment(false)}
-                  >
-                    Source ↗
-                  </a>
-                ) : (
-                  <button
-                    onClick={() => setTab('code')}
-                    className={segment(tab === 'code')}
-                  >
-                    Code
-                  </button>
-                )}
-              </div>
-              <div className="flex rounded-lg bg-[#1a0e08]/30 p-0.5">
-                <button
-                  onClick={() => setLang('tsx')}
-                  className={segment(lang === 'tsx')}
-                >
-                  TSX
-                </button>
-                <button
-                  onClick={() => setLang('jsx')}
-                  className={segment(lang === 'jsx')}
-                >
-                  JSX
-                </button>
-              </div>
-              <span className="hidden truncate font-mono text-xs text-zinc-500 sm:inline">
-                {fileName}
-              </span>
-              <button
-                onClick={copy}
-                className="ml-auto rounded-lg border border-white/10 px-3 py-1 text-xs font-medium text-zinc-300 transition-colors hover:bg-white/5"
-              >
-                {copied ? '✓ Copied' : 'Copy'}
-              </button>
+        <section className="detail-section" aria-labelledby="code-title"><h2 id="code-title">Code</h2>
+          <div className="detail-code ink-stage">
+            <div className="detail-code__toolbar"><div className="detail-tabs"><button aria-pressed={tab === 'usage'} onClick={() => setTab('usage')}>Usage</button>{item.sourceUrl ? <a href={item.sourceUrl} target="_blank" rel="noreferrer">Source ↗</a> : <button aria-pressed={tab === 'code'} onClick={() => setTab('code')}>Code</button>}</div>
+              <div className="detail-tabs">{['tsx','jsx'].map(value => <button key={value} aria-pressed={lang === value} onClick={() => setLang(value)}>{value.toUpperCase()}</button>)}</div>
+              <div className="detail-copy"><button onClick={() => copy()}>Copy</button><details ref={copyMenu}><summary aria-label="More copy options">⌄</summary><div><button onClick={() => copy(true)}>Copy prompt for AI</button></div></details></div>
             </div>
-            {tab === 'code' && !item.sourceUrl && (
-              <p className="border-b border-white/5 px-4 py-2 text-xs text-zinc-400">
-                Paste into <code className="text-accent">{fileName}</code>.
-                Needs React and Tailwind CSS v4. No other dependencies.
-              </p>
-            )}
-            <div className="scroll-thin min-h-0 flex-1 overflow-auto">
-              {code ? (
-                <CodeBlock code={code} language={lang} />
-              ) : (
-                <p className="p-4 font-mono text-xs text-zinc-500">
-                  Loading source…
-                </p>
-              )}
-            </div>
-          </section>
-
-          {/* Resize handle */}
-          <div
-            role="separator"
-            aria-orientation="horizontal"
-            aria-label="Resize code panel"
-            onPointerDown={startDrag}
-            onPointerMove={onDrag}
-            onPointerUp={endDrag}
-            onPointerCancel={endDrag}
-            className="group hidden h-2.5 shrink-0 cursor-row-resize items-center justify-center border-y border-white/10 bg-zinc-900 lg:flex"
-          >
-            <span className="h-0.5 w-10 rounded-full bg-zinc-600 transition-colors group-hover:bg-accent" />
+            <div className="detail-code__filename">{filename}<span aria-live="polite">{status}</span></div>
+            <div className="detail-code__scroll" tabIndex="0" aria-label="Scrollable component code">{tab === 'usage' || source ? <CodeBlock code={tab === 'usage' ? usage : source} language={lang} /> : <p className="p-5">{error || 'Loading source…'}</p>}</div>
           </div>
+        </section>
 
-          {/* Preview, with the Customize panel on its right */}
-          <div className="flex min-h-0 flex-col lg:flex-1 lg:flex-row">
-            <section
-              className={
-                fullscreen
-                  ? 'fixed inset-0 z-[70] bg-zinc-950'
-                  : 'relative h-[70vh] min-h-0 lg:h-auto lg:min-w-0 lg:flex-1'
-              }
-            >
-              {/* Remount on every change so props that only apply on mount update too */}
-              <Stage
-                key={`${replay}-${JSON.stringify(values)}`}
-                item={item}
-                props={values}
-              />
-              <div className="absolute right-3 top-3 z-20 flex gap-1.5">
-                <button
-                  onClick={() => setReplay((n) => n + 1)}
-                  className="rounded-lg border border-white/10 bg-zinc-900/80 px-3 py-1.5 text-xs text-zinc-300 backdrop-blur hover:text-white"
-                >
-                  ↻ Replay
-                </button>
-                {hasControls && !fullscreen && (
-                  <button
-                    onClick={() => setShowControls(!showControls)}
-                    className={`rounded-lg border px-3 py-1.5 text-xs backdrop-blur ${
-                      showControls
-                        ? 'border-accent/40 bg-accent/10 text-accent'
-                        : 'border-white/10 bg-zinc-900/80 text-zinc-300 hover:text-white'
-                    }`}
-                  >
-                    Customize
-                  </button>
-                )}
-                {item.fullPage && (
-                  <Link
-                    to={item.fullPage}
-                    className="rounded-lg border border-white/10 bg-zinc-900/80 px-3 py-1.5 text-xs text-zinc-300 backdrop-blur hover:text-white"
-                  >
-                    Open full page ↗
-                  </Link>
-                )}
-                <button
-                  onClick={() => setFullscreen(!fullscreen)}
-                  className="rounded-lg border border-white/10 bg-zinc-900/80 px-3 py-1.5 text-xs text-zinc-300 backdrop-blur hover:text-white"
-                >
-                  {fullscreen ? '✕ Exit (Esc)' : '⤢ Fullscreen'}
-                </button>
-              </div>
-            </section>
-            {hasControls && showControls && !fullscreen && (
-              <aside className="border-t border-white/10 bg-zinc-950 lg:w-72 lg:shrink-0 lg:border-l lg:border-t-0">
-                <ControlsPanel
-                  controls={item.controls}
-                  values={values}
-                  changed={changed}
-                  onChange={changeValue}
-                  onReset={() => setValues(defaults)}
-                />
-              </aside>
-            )}
-          </div>
-        </main>
-      </div>
-
-      {/* Mobile component list */}
-      {drawer && (
-        <div className="fixed inset-0 z-[80] lg:hidden">
-          <button
-            aria-label="Close"
-            onClick={() => setDrawer(false)}
-            className="absolute inset-0 bg-[#1a0e08]/60 backdrop-blur-sm"
-          />
-          <div className="scroll-thin absolute inset-y-0 left-0 w-72 max-w-[85vw] overflow-y-auto border-r border-white/10 bg-zinc-950 px-3 py-6">
-            <LabSidebar onNavigate={() => setDrawer(false)} />
-          </div>
-        </div>
-      )}
+        <section className="detail-section detail-steps" aria-labelledby="setup-title"><h2 id="setup-title">How to use it</h2><ol>
+          <li><h3>Prepare your project</h3><p>Use a React project with Tailwind CSS v4 configured. Check your existing setup before adding dependencies.</p></li>
+          <li><h3>{item.sourceUrl ? 'Install the original component' : 'Add the component file'}</h3>{item.sourceUrl ? <><p>Follow the <a href={item.sourceUrl} target="_blank" rel="noreferrer">official source and license ↗</a>, including its dependencies.</p><code>{install}</code></> : <p>Choose TSX or JSX, open the Code tab, and save the source as <code>components/ui/{item.slug}.{lang}</code>. Keep any included styles with the component.</p>}</li>
+          <li><h3>Import it and use your props</h3><p>Copy the Usage example into your page. Update the import path to match your project. Customization changes are included in that example. Give backgrounds a container with an explicit height.</p></li>
+          <li><h3>Working with an AI assistant?</h3><p>Open the dropdown next to Copy and choose “Copy prompt for AI”. It includes the current usage, setup instructions, and the complete component code—or the official source link for upstream components.</p></li>
+        </ol></section>
+      </main>
     </div>
-  )
+    {drawer && <Modal title="Browse components" onClose={() => setDrawer(false)}><LabSidebar onNavigate={() => setDrawer(false)} /></Modal>}
+  </div>
 }

@@ -2,10 +2,11 @@ import Reveal from './Reveal.jsx'
 import Section from './Section.jsx'
 import ConeizLogo from './ConeizLogo.jsx'
 import { site } from '../data/site.js'
+import GamesGallery from './GamesGallery.jsx'
 
 export default function About() {
   return (
-    <Section id="about" label="About" title="A frontend developer who keeps a Lab.">
+    <Section id="about" label="About" title="A little about me.">
       <div className="grid gap-12 md:grid-cols-5">
         <Reveal className="space-y-5 md:col-span-3">
           {site.about.map((paragraph) => (
@@ -25,15 +26,17 @@ export default function About() {
         </Reveal>
         <Reveal delay={100} className="space-y-9 md:col-span-2">
           <div>
-            <h3 className="text-base">Now</h3>
-            <ul className="mt-3 space-y-2 text-zinc-400">
-              {site.now.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
+            <h3 className="text-base">Education</h3>
+            <p className="mt-3 text-xl tracking-tight">{site.education.degree}</p>
+            <p className="mt-1 text-zinc-400">{site.education.institution}</p>
+            <p className="mt-2 text-sm text-accent">{site.education.status}</p>
           </div>
           <div>
-            <h3 className="text-base">Stack</h3>
+            <h3 className="text-base">Outside work</h3>
+            <p className="mt-3 leading-relaxed text-zinc-400">I listen to music, play badminton, and spend a fair amount of time playing video games. I’ve watched over 70 anime, too.</p>
+          </div>
+          <div>
+            <h3 className="text-base">Skills & tools</h3>
             <p className="mt-3 flex flex-wrap gap-2">
               {site.stack.map((tool) => (
                 <span key={tool} className="rounded-full bg-[#fff] px-3 py-1 text-sm shadow-[0_0_0_1px_rgba(20,10,5,0.07)]">
@@ -44,6 +47,7 @@ export default function About() {
           </div>
         </Reveal>
       </div>
+      <GamesGallery />
     </Section>
   )
 }

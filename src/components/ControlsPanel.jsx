@@ -15,6 +15,7 @@ function Swatch({ value, onChange, title }) {
     >
       <input
         type="color"
+        aria-label={title || 'Choose color'}
         value={isHex(value) ? value : '#000000'}
         onChange={(e) => onChange(e.target.value)}
         className="absolute inset-0 cursor-pointer opacity-0"
@@ -31,6 +32,7 @@ function NumberControl({ control, value, onChange }) {
         <span className={labelClass}>{control.label}</span>
         <input
           type="number"
+          aria-label={control.label}
           value={value}
           min={min}
           max={max}
@@ -44,6 +46,7 @@ function NumberControl({ control, value, onChange }) {
       </div>
       <input
         type="range"
+        aria-label={`${control.label} slider`}
         value={value}
         min={min}
         max={max}
@@ -62,6 +65,7 @@ function ColorControl({ control, value, onChange }) {
       <div className="mt-2 flex items-center gap-2">
         <Swatch value={value} onChange={onChange} />
         <input
+          aria-label={control.label}
           value={value}
           onChange={(e) => onChange(e.target.value)}
           spellCheck={false}
@@ -230,7 +234,7 @@ const widgets = {
   lines: LinesControl,
 }
 
-export default function ControlsPanel({ controls, values, changed, onChange, onReset }) {
+export default function ControlsPanel({ controls, values, changed, onChange, onReset, layout = 'stack' }) {
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div className="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-3">
@@ -246,7 +250,7 @@ export default function ControlsPanel({ controls, values, changed, onChange, onR
           ↺ Reset
         </button>
       </div>
-      <div className="scroll-thin min-h-0 flex-1 space-y-5 overflow-y-auto p-4">
+      <div className={layout === 'grid' ? 'grid gap-6 p-5 sm:grid-cols-2 xl:grid-cols-3' : 'scroll-thin min-h-0 flex-1 space-y-5 overflow-y-auto p-4'}>
         {Object.entries(controls).map(([key, control]) => {
           const Widget = widgets[control.type]
           return (
@@ -260,7 +264,7 @@ export default function ControlsPanel({ controls, values, changed, onChange, onR
         })}
       </div>
       <p className="border-t border-white/10 px-4 py-3 text-[11px] leading-relaxed text-zinc-500">
-        Changes show up live in the preview and in the Usage code above.
+        Changes update the preview and the usage example.
       </p>
     </div>
   )

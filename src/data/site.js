@@ -10,7 +10,7 @@ export const site = {
   companyUrl: 'https://coneiz.com',
   // One or two lines about the company, shown in the About section
   companyBlurb:
-    'The company I co-founded. We build software and digital products, and a lot of what I learn there ends up in the Lab.',
+    'The company I co-founded, where I work on frontend development.',
   tagline:
     'I build websites, and I sweat the small parts that make them nice to use. The best UI I come across, I rebuild and put in the Lab for anyone to copy.',
 
@@ -26,25 +26,35 @@ export const site = {
     { label: 'LinkedIn', url: '' },
     { label: 'X / Twitter', url: '' },
   ],
+  discord: 'https://discord.com/users/1054399503052050512',
+  instagram: [
+    { label: 'Personal', handle: 'justasushant', url: 'https://instagram.com/justasushant' },
+    { label: 'Secondary', handle: 'sushant.coneiz', url: 'https://instagram.com/sushant.coneiz' },
+  ],
+  // Current age confirmed on 8 December 2026. The full birth date stays out of the public site.
+  age: 18,
+  education: { degree: 'Bachelor of Computer Applications', short: 'BCA', institution: 'Manipal University Jaipur', status: 'Currently pursuing' },
 
   about: [
-    "I'm Sushant, a frontend developer and co-founder of CONEIZ Enterprises. I care about the small stuff: how a hover eases in, how heavy a headline feels, how long a page takes before it feels ready.",
-    "The Lab is my workbench, and I'll be honest about what's on it: I collect the best components I come across on the internet, take inspiration from them, rebuild and fine-tune them with the help of AI, and present them here for you. It isn't all my original work. It's curated and polished by me. Stay tuned, it keeps growing.",
+    "I’m Sushant Sharma, an 18-year-old frontend developer and co-founder of CONEIZ Enterprises. I’m also pursuing a BCA at Manipal University Jaipur.",
+    "I started learning frontend in class 8. By class 9, I’d made my first anime-watching website. It was basic, and I don’t have it anymore, but it got me interested in making things people could actually use.",
+    "In class 10, I built Anime Sensei, a multiplayer Discord game in Python, using ChatGPT throughout. Anime characters appeared as people chatted, with rarities from common to legendary. Players could collect and train them, complete daily quests, choose roles like ninja or merchant, and fight turn-based battles with an in-game currency system.",
+    "I started AI-assisted freelancing in 2025, while I was in class 11. Now I work on frontend projects at CONEIZ alongside my degree. The Lab is where I keep experimenting with interfaces and sharing the results.",
   ],
   // Shown at the top of the Lab, so nobody mistakes curation for invention
   labNote:
     "Not everything here is my original idea. I collect the best components I find across the internet, take inspiration from them, rebuild and fine-tune them with the help of AI, and present them to you here, free to copy. Stay tuned, there's more every week.",
   inspirations: ['Aceternity UI', 'Magic UI', 'React Bits', 'Skiper UI', 'uiverse.io', 'shadcn/ui'],
-  stack: ['React', 'JavaScript', 'TypeScript', 'Tailwind CSS', 'HTML & CSS', 'Canvas', 'Vite', 'Git'],
+  stack: ['React', 'JavaScript', 'TypeScript', 'Tailwind CSS', 'HTML & CSS', 'Canvas', 'Vite', 'Git', 'AI-assisted Python'],
   now: [
     'Adding a few new components to the Lab every week',
     'Building products at CONEIZ Enterprises',
-    'Shipping my first public projects',
+    'Pursuing a BCA at Manipal University Jaipur',
   ],
 }
 
 // Components shown on the home page (the rest live in the Lab)
-export const featured = ['flow-field', 'mosaic-switch', 'scroll-drum', 'spider-sense-text']
+export const featured = ['line-spiral', 'dither-wave', 'heatwave', 'comic-button', 'folder-card', 'flow-field', 'mosaic-switch', 'spider-sense-text']
 
 // status: 'soon' shows the "Updating soon" card.
 // When a project ships, set status: 'live' and fill in the links + image.
