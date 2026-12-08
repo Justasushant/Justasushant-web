@@ -8,9 +8,12 @@ function Game({ game }) {
 
 export default function GamesGallery() {
   const [open, setOpen] = useState(false)
+  const [query, setQuery] = useState('')
+  const visible = games.filter(game => game.name.toLowerCase().includes(query.trim().toLowerCase()))
+  const preview = [242050,33230,12120,'Minecraft',814380,2215430].map(key => games.find(game => game.id === key || game.name === key)).filter(Boolean)
   return <section className="games-shelf" aria-labelledby="games-heading">
-    <div className="games-shelf__heading"><div><h3 id="games-heading">Away from the keyboard. Sometimes.</h3><p>Assassin’s Creed is my favourite franchise. A few others I’ve spent time with:</p></div><button className="ink-btn ghost" onClick={() => setOpen(true)}>View more games <span aria-hidden="true">↗</span></button></div>
-    <div className="games-preview">{games.slice(0,6).map(game => <Game key={game.name} game={game} />)}</div>
-    {open && <Modal title="Games I’ve played" wide onClose={() => setOpen(false)}><p className="games-gallery-note">{games.length} games from my list, and there are more. Assassin’s Creed is the one I keep coming back to.</p><div className="games-gallery">{games.map(game => <Game key={game.name} game={game} />)}</div><p className="games-gallery-credit">Game artwork and wordmarks belong to their respective publishers.</p></Modal>}
+    <div className="games-shelf__heading"><div><h3 id="games-heading">Games I’ve played</h3><p>Assassin’s Creed is my favourite franchise.</p></div><button className="games-view-all" onClick={() => { setQuery(''); setOpen(true) }}>View all {games.length} <span aria-hidden="true">↗</span></button></div>
+    <div className="games-preview">{preview.map(game => <Game key={game.name} game={game} />)}</div>
+    {open && <Modal title="Games I’ve played" wide onClose={() => setOpen(false)}><div className="games-library-toolbar"><label><span className="sr-only">Search games</span><input type="search" placeholder="Find a game…" value={query} onChange={event => setQuery(event.target.value)} /></label><span aria-live="polite">{visible.length} games</span></div><div className="games-gallery">{visible.map(game => <Game key={game.name} game={game} />)}</div>{!visible.length && <p className="games-library-empty">No games match that search.</p>}<p className="games-gallery-credit">Game artwork and wordmarks belong to their respective publishers.</p></Modal>}
   </section>
 }

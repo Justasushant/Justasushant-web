@@ -23,6 +23,7 @@ export default function About() {
               <span className="block text-sm text-zinc-400">{site.companyBlurb}</span>
             </span>
           </a>
+          <GamesGallery />
         </Reveal>
         <Reveal delay={100} className="space-y-9 md:col-span-2">
           <div>
@@ -47,7 +48,6 @@ export default function About() {
           </div>
         </Reveal>
       </div>
-      <GamesGallery />
     </Section>
   )
 }

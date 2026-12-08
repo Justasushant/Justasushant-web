@@ -33,10 +33,10 @@ export const site = {
   ],
   // Current age confirmed on 8 December 2026. The full birth date stays out of the public site.
   age: 18,
-  education: { degree: 'Bachelor of Computer Applications', short: 'BCA', institution: 'Manipal University Jaipur', status: 'Currently pursuing' },
+  education: { degree: 'Bachelor of Computer Applications (Online)', short: 'BCA', institution: 'Manipal University Jaipur', status: 'Currently pursuing' },
 
   about: [
-    "I’m Sushant Sharma, an 18-year-old frontend developer and co-founder of CONEIZ Enterprises. I’m also pursuing a BCA at Manipal University Jaipur.",
+    "I’m Sushant Sharma, an 18-year-old frontend developer and co-founder of CONEIZ Enterprises. I’m also pursuing an online BCA at Manipal University Jaipur.",
     "I started learning frontend in class 8. By class 9, I’d made my first anime-watching website. It was basic, and I don’t have it anymore, but it got me interested in making things people could actually use.",
     "In class 10, I built Anime Sensei, a multiplayer Discord game in Python, using ChatGPT throughout. Anime characters appeared as people chatted, with rarities from common to legendary. Players could collect and train them, complete daily quests, choose roles like ninja or merchant, and fight turn-based battles with an in-game currency system.",
     "I started AI-assisted freelancing in 2025, while I was in class 11. Now I work on frontend projects at CONEIZ alongside my degree. The Lab is where I keep experimenting with interfaces and sharing the results.",

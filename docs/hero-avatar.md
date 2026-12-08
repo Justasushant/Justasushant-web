@@ -75,3 +75,6 @@ Direction substitutions:
 
 Rapid, substantial gaze changes near the head within a 2.2-second window trigger a 3.6-second dizzy expression. A 7.2-second cooldown from activation prevents immediate retriggering. Spiral eyes and orbiting stars are drawn as an SVG overlay, preserving the original portrait and its glasses alignment. Normal gaze is suspended during the reaction and restored afterward. Fine-pointer devices only; disabled for reduced motion. Gesture detection lives in src/components/dizzyGesture.js.
 
+
+The gesture detector now measures signed rotation of the raw cursor vector around the face: about three continuous circles within two seconds. The wider orbit area accepts circles around the whole head. Slow circles, back-and-forth movement and jitter do not trigger it. A generated, softly masked wobbly mouth replaces the smile while dizzy (see dizzy-mouth.md).
+

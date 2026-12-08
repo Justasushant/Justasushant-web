@@ -224,9 +224,11 @@ export default function Hero() {
       )
       if (Math.hypot(target.x, target.y) < 0.08) target.x = target.y = 0
       // Only agitation around the head counts. Far-away cursor motion remains ordinary gaze tracking.
-      const nearHead = event.clientX > face.left + face.width * .12 && event.clientX < face.left + face.width * .93 && event.clientY > face.top && event.clientY < face.top + face.height * .64
+      const orbitX = (event.clientX - face.left - face.width * .55) / face.width
+      const orbitY = (event.clientY - face.top - face.height * .305) / face.height
+      const nearHead = Math.hypot(orbitX / .85, orbitY / .65) < 1
       if (!nearHead) gesture.reset()
-      else if (now > cooldownUntil && gesture.sample(target.x, target.y, now)) {
+      else if (now > cooldownUntil && gesture.sample(orbitX, orbitY, now)) {
         reset()
         dizzyUntil = now + 3600
         cooldownUntil = now + 7200
@@ -404,6 +406,7 @@ export default function Hero() {
             />
           </picture>
         ))}
+        <img className="portrait-hero__dizzy-mouth" src="/images/sushant-dizzy-mouth.webp" width="1100" height="1100" alt="" aria-hidden="true" decoding="async" />
         <DizzyPortrait />
       </div>
       <div className="portrait-hero__actions" aria-label="Explore my work">
