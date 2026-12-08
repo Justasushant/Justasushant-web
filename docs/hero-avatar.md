@@ -47,3 +47,26 @@ Precise eye-only edit of the supplied transparent illustrated portrait. Keep exa
 - **down-left-soft**: a GENTLE downward glance about 10 degrees down and just 7 degrees toward the viewer's left. Both pupils parallel and coordinated, upper eyelids gently lowered, lower eyelids covering the lower iris edge. No cross-eyed stare and no extra exposed sclera.
 - **down-right-soft**: a GENTLE downward glance about 10 degrees down and just 7 degrees toward the viewer's right. Both pupils parallel and coordinated, upper eyelids gently lowered, lower eyelids covering the lower iris edge. No cross-eyed stare and no extra exposed sclera.
 - **down-right**: a GENTLE downward glance about 10 degrees down and 15 degrees toward the viewer's right. Both irises aim in the same screen direction, no crossing. Let the upper lids lower slightly and the lower lids partly cover the irises. No bulging or exaggerated eye whites.
+
+
+## Twenty-five-frame gaze and hair interaction
+
+Ten more intermediate eye images were generated with the built-in image tool, bringing the active sequence to a 5-by-5 grid (24 directional assets plus the original center). New files: `public/images/gaze/high-{left,left-soft,center,right-soft,right}.webp` and `public/images/gaze/low-{left,left-soft,center,right-soft,right}.webp`.
+
+The gaze uses normalized blending and a short time-based follow. Click, tap or keyboard-activate the hair to run a 1.5-second localized wave. The hair mask is `public/images/hair-wave-mask.svg`; it preserves the rest of the portrait. The displacement filter is removed after settling, and reduced motion disables the wave.
+
+### New generation prompt
+
+Eye-only edit of this EXACT transparent illustrated portrait. Preserve exact 1254x1254 framing, position, silhouette, head angle, hair, clear glasses, brows, face, smile, shirt, skin texture and all non-eye pixels. For an animation in-between frame, change ONLY pupils, irises and a minimal natural eyelid adjustment. Both dark brown pupils point to the SAME target, remain parallel with no inward convergence. Retain believable iris size. No wide eyes, no bulging, no exaggerated eye whites, no cartoon stare, no head rotation, no expression change. Transparent alpha background, no text. Gaze:
+
+Direction substitutions:
+- **high-left**: a very gentle 5-degree upward glance combined with 15 degrees toward image-left.
+- **high-left-soft**: a very gentle 5-degree upward glance combined with 7 degrees toward image-left.
+- **high-center**: a very gentle 5-degree upward glance combined with straight ahead horizontally.
+- **high-right-soft**: a very gentle 5-degree upward glance combined with 7 degrees toward image-right.
+- **high-right**: a very gentle 5-degree upward glance combined with 15 degrees toward image-right.
+- **low-left**: a very gentle 5-degree downward glance, upper eyelids lowered naturally by a tiny amount and lower eyelids slightly covering the iris edge combined with 15 degrees toward image-left.
+- **low-left-soft**: a very gentle 5-degree downward glance, upper eyelids lowered naturally by a tiny amount and lower eyelids slightly covering the iris edge combined with 7 degrees toward image-left.
+- **low-center**: a very gentle 5-degree downward glance, upper eyelids lowered naturally by a tiny amount and lower eyelids slightly covering the iris edge combined with straight ahead horizontally.
+- **low-right-soft**: a very gentle 5-degree downward glance, upper eyelids lowered naturally by a tiny amount and lower eyelids slightly covering the iris edge combined with 7 degrees toward image-right.
+- **low-right**: a very gentle 5-degree downward glance, upper eyelids lowered naturally by a tiny amount and lower eyelids slightly covering the iris edge combined with 15 degrees toward image-right.

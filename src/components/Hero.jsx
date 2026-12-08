@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useId, useRef } from 'react'
 import { Link } from 'react-router'
 import './Hero.css'
 
@@ -33,8 +33,52 @@ function ActionIcon({ projects = false }) {
 }
 
 export default function Hero() {
+  const hairId = `hair-${useId().replace(/[^a-zA-Z0-9]/g, '')}`
+  const hairScale = useRef(null)
+  const hairNoise = useRef(null)
+  const hairBase = useRef(null)
+  const ruffle = useRef(null)
   const stage = useRef(null)
   const portrait = useRef(null)
+  useEffect(() => {
+    const motion = matchMedia('(prefers-reduced-motion: reduce)')
+    let raf = 0
+    const stop = () => {
+      cancelAnimationFrame(raf)
+      raf = 0
+      hairScale.current?.setAttribute('scale', '0')
+      if (hairBase.current) hairBase.current.style.filter = 'none'
+      if (stage.current) stage.current.dataset.hairActive = 'false'
+    }
+    ruffle.current = () => {
+      stop()
+      if (motion.matches) return
+      hairBase.current.style.filter = `url(#${hairId})`
+      const start = performance.now()
+      stage.current.dataset.hairActive = 'true'
+      const wave = (now) => {
+        const t = (now - start) / 1500
+        if (t >= 1) {
+          stop()
+          return
+        }
+        const envelope = Math.sin(Math.PI * t) * Math.exp(-t * 0.9)
+        hairScale.current?.setAttribute('scale', String(envelope * 20))
+        hairNoise.current?.setAttribute(
+          'baseFrequency',
+          `${0.014 + Math.sin(t * 8) * 0.003} ${0.023 + Math.cos(t * 10) * 0.005}`,
+        )
+        raf = requestAnimationFrame(wave)
+      }
+      raf = requestAnimationFrame(wave)
+    }
+    motion.addEventListener('change', stop)
+    return () => {
+      stop()
+      ruffle.current = null
+      motion.removeEventListener('change', stop)
+    }
+  }, [hairId])
   useEffect(() => {
     const node = stage.current
     const motion = matchMedia('(prefers-reduced-motion: reduce)')
@@ -189,11 +233,90 @@ export default function Hero() {
       id="top"
       ref={stage}
       data-gaze="center"
-      data-gaze-frames="15"
+      data-gaze-frames="25"
+      data-hair-active="false"
       data-gaze-animating="false"
       className="portrait-hero"
       aria-label="Sushant Sharma, frontend developer"
     >
+      <svg
+        aria-hidden="true"
+        className="portrait-hero__filters"
+        width="0"
+        height="0"
+      >
+        <defs>
+          <filter
+            id={hairId}
+            x="-3%"
+            y="-3%"
+            width="106%"
+            height="106%"
+            colorInterpolationFilters="sRGB"
+          >
+            <feTurbulence
+              ref={hairNoise}
+              type="fractalNoise"
+              baseFrequency=".014 .028"
+              numOctaves="2"
+              seed="8"
+              result="noise"
+            />
+            <feImage
+              href="/images/hair-wave-mask.svg"
+              x="0"
+              y="0"
+              width="100%"
+              height="100%"
+              preserveAspectRatio="none"
+              result="hairMask"
+            />
+            <feComposite
+              in="noise"
+              in2="hairMask"
+              operator="in"
+              result="localNoise"
+            />
+            <feFlood floodColor="#808080" result="neutral" />
+            <feComposite
+              in="localNoise"
+              in2="neutral"
+              operator="over"
+              result="hairMap"
+            />
+            <feDisplacementMap
+              ref={hairScale}
+              in="SourceGraphic"
+              in2="hairMap"
+              scale="0"
+              xChannelSelector="R"
+              yChannelSelector="G"
+              result="displaced"
+            />
+            <feComposite
+              in="displaced"
+              in2="hairMask"
+              operator="in"
+              result="warpedHair"
+            />
+            <feComposite
+              in="SourceGraphic"
+              in2="hairMask"
+              operator="out"
+              result="stillPortrait"
+            />
+            <feComposite
+              in="warpedHair"
+              in2="stillPortrait"
+              operator="arithmetic"
+              k1="0"
+              k2="1"
+              k3="1"
+              k4="0"
+            />
+          </filter>
+        </defs>
+      </svg>
       <div className="portrait-hero__paper" aria-hidden="true" />
       <p className="portrait-hero__hello">Frontend Developer & UI Engineer</p>
       <h1 className="portrait-hero__name">
@@ -207,6 +330,7 @@ export default function Hero() {
           />
           <img
             className="portrait-hero__base"
+            ref={hairBase}
             src="/images/sushant-avatar.webp"
             width="1100"
             height="1100"
@@ -215,6 +339,15 @@ export default function Hero() {
             decoding="async"
           />
         </picture>
+        <button
+          type="button"
+          className="portrait-hero__hair-hit"
+          aria-label="Ruffle my hair"
+          title="Give my hair a little ruffle"
+          onClick={() => ruffle.current?.()}
+        >
+          <span className="portrait-hero__hair-label">ruffle my hair</span>
+        </button>
         {/* Mask to the eyes: generated art cannot shift the hair, face or body between states. */}
         {gazeDirections.map((direction) => (
           <picture

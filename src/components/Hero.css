@@ -1,4 +1,4 @@
-/* One viewport, a large orange masthead and a portrait with six eye-direction frames. */
+/* One viewport, an orange masthead and 25 synchronized eye-direction frames. */
 .portrait-hero {
   --portrait-x: 0px;
   --portrait-y: 0px;
@@ -64,6 +64,56 @@
   mask-image:
     radial-gradient(ellipse 6% 3.7% at 48% 28.3%, #000 65%, transparent 100%),
     radial-gradient(ellipse 5.6% 3.7% at 62% 33.1%, #000 65%, transparent 100%);
+}
+.portrait-hero__filters {
+  position: absolute;
+  pointer-events: none;
+}
+.portrait-hero__hair-hit {
+  position: absolute;
+  z-index: 3;
+  left: 34%;
+  top: 4%;
+  width: 41%;
+  height: 22%;
+  padding: 0;
+  border: 0;
+  border-radius: 48%;
+  background: transparent;
+  pointer-events: auto;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.portrait-hero__hair-hit:focus-visible {
+  outline: 2px dashed #e8500e;
+  outline-offset: 5px;
+}
+.portrait-hero__hair-label {
+  position: absolute;
+  top: 40%;
+  left: 100%;
+  margin-left: 16px;
+  padding: 7px 12px;
+  border-radius: 20px;
+  background: #f8f4eef2;
+  color: #6b5649;
+  font-size: 11px;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateX(-5px);
+  transition:
+    opacity 0.18s,
+    transform 0.18s;
+}
+.portrait-hero__hair-hit:hover .portrait-hero__hair-label,
+.portrait-hero__hair-hit:focus-visible .portrait-hero__hair-label {
+  opacity: 1;
+  transform: none;
+}
+@media (hover: none) {
+  .portrait-hero__hair-label {
+    display: none;
+  }
 }
 .portrait-hero__actions {
   position: absolute;
