@@ -82,6 +82,7 @@ class Tracker : ApplicationContext {
 }
 static class Program {
     [STAThread] static void Main(string[] args) {
+        System.Net.ServicePointManager.SecurityProtocol = System.Net.SecurityProtocolType.Tls12;
         if(args.Length > 0 && args[0] == "--self-test") {
             if(Rules.App("Codex") != "Codex" || Rules.App("claude") != "Claude" || Rules.App("Antigravity") != "Antigravity" || Rules.App("chrome") != null || Rules.Status(false,false,300,"Claude") != "afk" || Rules.Status(false,true,0,"Codex") != "away" || Rules.Status(true,false,0,"Codex") != "offline" || Rules.Status(false,false,0,"Codex") != "working" || Rules.Status(false,false,0,null) != "online") Environment.Exit(1);
             return;
