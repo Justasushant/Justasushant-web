@@ -1,5 +1,3 @@
-import { techStack } from '../data/techStack.js'
-
 export default function TechStack() {
-  return <div className="tech-stack">{techStack.map(group => <div key={group.title}><p className="tech-stack__label">{group.title}</p><ul>{group.items.map(([name,id]) => <li key={id}><span className="tech-stack__icon"><img src={`/icons/stack/${id}.svg`} width="26" height="26" alt="" loading="lazy"/></span><span>{name}</span></li>)}</ul></div>)}</div>
+  return <ul className="skills-icons" aria-label="Skills">{[['React','react'],['Next.js','nextdotjs'],['Vue','vuedotjs'],['Python','python']].map(([name,id]) => <li key={id}><span className="skills-icons__item" tabIndex={0} role="img" aria-label={name}><img src={`/icons/stack/${id}.svg`} width="32" height="32" alt="" loading="lazy"/><span className="skills-icons__tooltip" aria-hidden="true">{name}</span></span></li>)}</ul>
 }

@@ -6,7 +6,6 @@ import LabComponent from './pages/LabComponent.jsx'
 import NotFound from './pages/NotFound.jsx'
 import { metaFor } from './seo/meta.js'
 import { applyHead } from './seo/head.js'
-import MusicPlayer from './components/MusicPlayer.jsx'
 import LabLayout from './components/LabLayout.jsx'
 
 export default function App() {
@@ -23,7 +22,7 @@ export default function App() {
   }, [pathname])
 
   return (
-    <MusicPlayer><Routes>
+    <Routes>
       <Route path="/" element={<Home />} />
       <Route path="/lab" element={<LabLayout />}>
         <Route index element={<LabIndex />} />
@@ -31,6 +30,6 @@ export default function App() {
       </Route>
       <Route path="/open-source" element={<Navigate to="/" replace />} />
       <Route path="*" element={<NotFound />} />
-    </Routes></MusicPlayer>
+    </Routes>
   )
 }

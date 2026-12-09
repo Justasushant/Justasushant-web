@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router'
 import { site } from '../data/site.js'
-import { MobileMusicControl } from './MusicPlayer.jsx'
 
 const links = [
   ['Lab', '/lab'],
@@ -91,7 +90,6 @@ export default function Nav() {
                 <span className="text-sm text-zinc-500">{note}</span>
               </Link>
             ))}
-            <MobileMusicControl onOpen={() => setOpen(false)}/>
           </nav>
           <div className="mt-8 space-y-2 text-sm">
             <a href={`mailto:${site.email}`} className="block text-zinc-300">

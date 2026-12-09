@@ -45,7 +45,7 @@ export const site = {
   labNote:
     "Not everything here is my original idea. I collect the best components I find across the internet, take inspiration from them, rebuild and fine-tune them, and present them to you here, free to copy. Stay tuned, there's more every week.",
   inspirations: ['Aceternity UI', 'Magic UI', 'React Bits', 'Skiper UI', 'uiverse.io', 'shadcn/ui'],
-  stack: ['React', 'JavaScript', 'TypeScript', 'Tailwind CSS', 'HTML & CSS', 'Canvas', 'Vite', 'Git', 'Python', 'Replit', 'ChatGPT', 'Claude', 'Antigravity', 'VS Code', 'GitHub', 'Copilot', 'Firebase', 'MongoDB', 'MySQL', 'PostgreSQL'],
+  stack: ['React', 'Next.js', 'Vue', 'Python'],
   now: [
     'Adding a few new components to the Lab every week',
     'Building products at CONEIZ Enterprises',

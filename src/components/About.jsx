@@ -3,13 +3,14 @@ import Section from './Section.jsx'
 import ConeizLogo from './ConeizLogo.jsx'
 import { site } from '../data/site.js'
 import TechStack from './TechStack.jsx'
-import GamesGallery from './GamesGallery.jsx'
+import ActivityStatus from './ActivityStatus.jsx'
 
 export default function About() {
   return (
     <Section id="about" label="About" title="A little about me.">
       <div className="grid gap-12 md:grid-cols-5">
         <Reveal className="space-y-5 md:col-span-3">
+          <ActivityStatus />
           {site.about.map((paragraph) => (
             <p key={paragraph} className="max-w-prose text-lg leading-relaxed text-zinc-300">
               {paragraph}
@@ -24,7 +25,6 @@ export default function About() {
               <span className="block text-sm text-zinc-400">{site.companyBlurb}</span>
             </span>
           </a>
-          <GamesGallery />
         </Reveal>
         <Reveal delay={100} className="space-y-9 md:col-span-2">
           <div>
@@ -38,7 +38,7 @@ export default function About() {
             <p className="mt-3 leading-relaxed text-zinc-400">I listen to music, play badminton, and spend a fair amount of time playing video games. I’ve watched over 70 anime, too.</p>
           </div>
           <div>
-            <h3 className="text-base">Skills & tools</h3>
+            <h3 className="text-base">Skills</h3>
             <TechStack />
           </div>
         </Reveal>
