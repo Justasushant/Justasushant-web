@@ -1,4 +1,5 @@
 import { timingSafeEqual } from 'node:crypto'
+import { publicSong, SPOTIFY_KEY } from '../server/spotify-record.js'
 
 export const APPS = new Set(['Codex', 'Claude', 'Antigravity', 'VS Code'])
 export const STATES = new Set(['online', 'working', 'afk', 'away', 'offline'])
@@ -50,9 +51,10 @@ export function createHandler({ env = process.env, request = fetch } = {}) {
     }
     if (req.method !== 'GET') { res.setHeader('Allow', 'GET, POST'); return res.status(405).json({ error: 'Method not allowed' }) }
     try {
-      const value = await redis(['GET', key])
+      const [value, spotify] = await redis(['MGET', key, SPOTIFY_KEY])
+      const activity = publicActivity(value ? JSON.parse(value) : null)
       res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=10, must-revalidate')
-      return res.status(200).json(publicActivity(value ? JSON.parse(value) : null))
+      return res.status(200).json({ ...activity, song: activity.status !== 'offline' && spotify ? publicSong(JSON.parse(spotify)) : null })
     } catch { return res.status(503).json({ error: 'Activity service unavailable' }) }
   }
 }

@@ -1,39 +1,10 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import { Link } from 'react-router'
 import './Hero.css'
 
 import { gazeDirections, gazeWeights } from './heroGaze.js'
 import DizzyPortrait from './DizzyPortrait.jsx'
 import ActivityStatus from './ActivityStatus.jsx'
 import { createDizzyGesture } from './dizzyGesture.js'
-
-function ActionIcon({ projects = false }) {
-  return (
-    <svg
-      aria-hidden="true"
-      width="20"
-      height="20"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.6"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      {projects ? (
-        <>
-          <rect x="3" y="4" width="18" height="16" rx="3" />
-          <path d="M3 9h18M8 9v11" />
-        </>
-      ) : (
-        <>
-          <path d="M9 3h6M10 3v6l-6 10a1.4 1.4 0 0 0 1.2 2h13.6a1.4 1.4 0 0 0 1.2-2L14 9V3M8 14h8" />
-          <path d="m10 17 1 1m3-2 1 1" />
-        </>
-      )}
-    </svg>
-  )
-}
 
 export default function Hero() {
   const [avatarReady, setAvatarReady] = useState(false)
@@ -370,7 +341,6 @@ export default function Hero() {
       </svg>
       <div className="portrait-hero__paper" aria-hidden="true" />
       <p className="portrait-hero__hello">Frontend Developer & UI Engineer</p>
-      <div className="portrait-hero__activity"><ActivityStatus /></div>
       <h1 className="portrait-hero__name" aria-label="Sushant Sharma">
         <span aria-hidden="true">{[...'SUSHANT'].map((letter, index) => <span className="portrait-hero__letter" style={{ '--letter-delay': `${90 + index * 65}ms` }} onAnimationEnd={index === 6 ? event => { if (event.animationName === 'hero-name-letter') setNameReady(true) } : undefined} key={index}>{letter}</span>)}</span>
       </h1>
@@ -427,32 +397,7 @@ export default function Hero() {
         <DizzyPortrait />
         </div>
       </div>
-      <div className="portrait-hero__actions" aria-label="Explore my work">
-        <Link
-          to="/lab"
-          className="portrait-hero__action portrait-hero__action--lab"
-        >
-          <span className="portrait-hero__action-icon">
-            <ActionIcon />
-          </span>
-          <span>Explore the Lab</span>
-          <span className="portrait-hero__action-arrow" aria-hidden="true">
-            ↗
-          </span>
-        </Link>
-        <Link
-          to="/open-source"
-          className="portrait-hero__action portrait-hero__action--projects"
-        >
-          <span className="portrait-hero__action-icon">
-            <ActionIcon projects />
-          </span>
-          <span>View Projects</span>
-          <span className="portrait-hero__action-arrow" aria-hidden="true">
-            ↗
-          </span>
-        </Link>
-      </div>
+      <ActivityStatus />
       <span className="portrait-hero__hint" aria-hidden="true">
         A little curiosity goes a long way.
       </span>

@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "Sushant — Spotify Now Playing",
+  "description": "Shares only the Spotify Web Player's current song, artist and cover with your portfolio. No playback or other-tab access.",
+  "version": "1.0.0",
+  "permissions": ["storage"],
+  "host_permissions": ["https://sushant.coneiz.com/*"],
+  "background": { "service_worker": "background.js", "type": "module" },
+  "action": { "default_popup": "popup.html", "default_title": "Spotify sharing" },
+  "content_scripts": [{ "matches": ["https://open.spotify.com/*"], "js": ["reader.js", "content.js"], "run_at": "document_idle" }]
+}
