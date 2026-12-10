@@ -19,3 +19,5 @@ Upstash free plan, Mumbai region, auto-upgrade disabled. No paid resource was se
 ## Checks
 
 `node scripts/check-activity.mjs` checks authorization, app allowlist, privacy, expiry and Redis TTL. Run the compiled executable with `--self-test` for native state-rule checks. Also run the production build, SEO checks and responsive browser verification.
+
+Codex package detection: the Microsoft Store Codex desktop UI uses ChatGPT.exe in the OpenAI.Codex package. Only that exact package prefix maps to Codex; the ordinary ChatGPT app is not mislabeled. Paths are inspected locally for identification and never uploaded. Status now appears inside the hero.

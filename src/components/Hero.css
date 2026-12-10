@@ -317,3 +317,5 @@
     transform: none !important;
   }
 }
+
+.portrait-hero__activity{position:absolute;left:24px;bottom:30px;z-index:5;padding:10px 14px;border:1px solid #ded6cd;border-radius:12px;background:#f8f4eeed;backdrop-filter:blur(12px)}.portrait-hero__activity .activity-status{font-size:12px}.portrait-hero__activity .activity-status__caption{display:none}@media(max-width:900px){.portrait-hero__activity{left:50%;transform:translateX(-50%);bottom:108px;padding:8px 12px;white-space:nowrap}.portrait-hero__activity .activity-status{font-size:11px}}@media(max-height:500px){.portrait-hero__activity{left:16px;bottom:auto;top:85px;transform:none}}

@@ -3,14 +3,12 @@ import Section from './Section.jsx'
 import ConeizLogo from './ConeizLogo.jsx'
 import { site } from '../data/site.js'
 import TechStack from './TechStack.jsx'
-import ActivityStatus from './ActivityStatus.jsx'
 
 export default function About() {
   return (
     <Section id="about" label="About" title="A little about me.">
       <div className="grid gap-12 md:grid-cols-5">
         <Reveal className="space-y-5 md:col-span-3">
-          <ActivityStatus />
           {site.about.map((paragraph) => (
             <p key={paragraph} className="max-w-prose text-lg leading-relaxed text-zinc-300">
               {paragraph}

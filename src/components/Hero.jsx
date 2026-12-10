@@ -4,6 +4,7 @@ import './Hero.css'
 
 import { gazeDirections, gazeWeights } from './heroGaze.js'
 import DizzyPortrait from './DizzyPortrait.jsx'
+import ActivityStatus from './ActivityStatus.jsx'
 import { createDizzyGesture } from './dizzyGesture.js'
 
 function ActionIcon({ projects = false }) {
@@ -369,6 +370,7 @@ export default function Hero() {
       </svg>
       <div className="portrait-hero__paper" aria-hidden="true" />
       <p className="portrait-hero__hello">Frontend Developer & UI Engineer</p>
+      <div className="portrait-hero__activity"><ActivityStatus /></div>
       <h1 className="portrait-hero__name" aria-label="Sushant Sharma">
         <span aria-hidden="true">{[...'SUSHANT'].map((letter, index) => <span className="portrait-hero__letter" style={{ '--letter-delay': `${90 + index * 65}ms` }} onAnimationEnd={index === 6 ? event => { if (event.animationName === 'hero-name-letter') setNameReady(true) } : undefined} key={index}>{letter}</span>)}</span>
       </h1>
