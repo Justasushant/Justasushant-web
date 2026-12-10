@@ -28,7 +28,7 @@ try{
  await page.locator('.hero-spotify').hover();await page.waitForTimeout(450)
  assert.equal(await page.locator('.hero-presence').evaluate(e=>e.getBoundingClientRect().height),height)
  assert.equal(await page.locator('body').evaluate(e=>getComputedStyle(e).scrollbarWidth),'none')
- assert((await page.locator('body').evaluate(e=>getComputedStyle(e).cursor)).includes('/cursors/default.svg'))
+ assert(!(await page.locator('body').evaluate(e=>getComputedStyle(e).cursor)).includes('/cursors/'))
  await page.getByRole('button',{name:'Message Sushant directly'}).click()
  await page.getByPlaceholder('What should I call you?').fill('Browser test visitor')
  await page.getByLabel('Your message',{exact:true}).fill('<b>This stays plain text</b>')

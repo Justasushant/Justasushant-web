@@ -4,7 +4,7 @@ import './DirectChat.css'
 const storageKey='sushant-direct-chat-v1'
 function restored(){try{return JSON.parse(localStorage.getItem(storageKey))}catch{return null}}
 function newSession(name){const bytes=crypto.getRandomValues(new Uint8Array(32));return {id:crypto.randomUUID(),token:btoa(String.fromCharCode(...bytes)).replaceAll('+','-').replaceAll('/','_').replaceAll('=',''),name,started:false,seen:0}}
-function Avatar(){return <span className="direct-chat__avatar"><img src="/images/sushant-avatar-mobile.webp" width="48" height="48" alt="Sushant"/></span>}
+function Avatar(){return <span className="direct-chat__avatar"><img src="/images/sushant-chat-doodle.webp" width="48" height="48" alt="Sushant"/></span>}
 
 export default function DirectChat(){
   const [open,setOpen]=useState(false),[session,setSession]=useState(restored),[messages,setMessages]=useState([]),[name,setName]=useState(''),[draft,setDraft]=useState(''),[sending,setSending]=useState(false),[error,setError]=useState(''),[unread,setUnread]=useState(0)
@@ -32,6 +32,14 @@ export default function DirectChat(){
   },[session?.id,session?.started,open])
   useEffect(()=>{end.current?.scrollIntoView({block:'nearest'});if(open)setUnread(0)},[messages.at(-1)?.id,open])
   useEffect(()=>{if(open)input.current?.focus()},[open])
+  useEffect(()=>{
+    if(!open||!matchMedia('(max-width:600px)').matches)return
+    const previous=document.body.style.overflow
+    document.body.style.overflow='hidden'
+    const update=()=>{const view=window.visualViewport;if(panel.current&&view){panel.current.style.setProperty('--chat-viewport-height',`${view.height}px`);panel.current.style.setProperty('--chat-keyboard-offset',`${Math.max(0,innerHeight-view.height-view.offsetTop)}px`)}}
+    update();window.visualViewport?.addEventListener('resize',update)
+    return()=>{document.body.style.overflow=previous;window.visualViewport?.removeEventListener('resize',update)}
+  },[open])
   function close(){if(session&&messages.length)save({...session,seen:messages.at(-1).seq});setOpen(false);toggle.current?.focus()}
   async function send(event){
     event.preventDefault();const text=draft.trim();if(!text||sending)return
@@ -46,8 +54,10 @@ export default function DirectChat(){
     }catch(cause){setError(cause.name==='TimeoutError'?'Could not confirm delivery. Retry to send safely.':cause.message||'Message not sent. Please retry.')}
     finally{setSending(false);input.current?.focus()}
   }
-  return <div className="direct-chat">
+  return <div className="direct-chat" data-open={open}>
+    {open&&<button type="button" className="direct-chat__backdrop" aria-label="Close message sheet" onClick={close}/>}
     {open&&<section id="direct-chat-panel" ref={panel} className="direct-chat__panel" role="dialog" aria-label="Message Sushant" onKeyDown={event=>{if(event.key==='Escape')close()}}>
+      <div className="direct-chat__handle" aria-hidden="true"/>
       <header><Avatar/><div><h2>Message Sushant</h2><p>It’s me. No bot in between.</p></div><button type="button" className="direct-chat__close" aria-label="Close chat" onClick={close}>×</button></header>
       <div className="direct-chat__messages" role="log" aria-label="Conversation" aria-live="polite" aria-relevant="additions text">
         {!messages.length&&<div className="direct-chat__welcome"><p>Hey, what’s on your mind?</p><span>Ask a question, share an idea, or just say hi. I’ll reply here when I’m at my desk.</span></div>}
