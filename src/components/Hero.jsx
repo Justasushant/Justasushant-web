@@ -9,6 +9,8 @@ import { createDizzyGesture } from './dizzyGesture.js'
 export default function Hero() {
   const [avatarReady, setAvatarReady] = useState(false)
   const [nameReady, setNameReady] = useState(false)
+  const [fontReady, setFontReady] = useState(false)
+  const [fontFailed, setFontFailed] = useState(false)
   const [portraitSettled, setPortraitSettled] = useState(false)
   const [dizzy, setDizzy] = useState(false)
   const hairId = `hair-${useId().replace(/[^a-zA-Z0-9]/g, '')}`
@@ -19,6 +21,13 @@ export default function Hero() {
   const dizzyArtReady = useRef(false)
   const stage = useRef(null)
   const portrait = useRef(null)
+  useEffect(() => {
+    let disposed=false
+    document.fonts.load('850 100px "Sushant Hero"', 'SUSHANT').then(fonts => {
+      if(!disposed){setFontFailed(fonts.length===0);setFontReady(true)}
+    }).catch(()=>{if(!disposed){setFontFailed(true);setFontReady(true)}})
+    return()=>{disposed=true}
+  }, [])
   useEffect(() => {
     const motion = matchMedia('(prefers-reduced-motion: reduce)')
     const skipEntrance = () => { if (motion.matches) { setNameReady(true); setPortraitSettled(true) } }
@@ -252,7 +261,9 @@ export default function Hero() {
       data-gaze="center"
       data-avatar-ready={avatarReady}
       data-name-ready={nameReady}
-      data-portrait-enter={avatarReady && nameReady}
+      data-font-ready={fontReady}
+      data-font-failed={fontFailed}
+      data-portrait-enter={avatarReady && nameReady && fontReady}
       data-portrait-settled={portraitSettled}
       data-dizzy={dizzy}
       data-gaze-frames="25"

@@ -10,6 +10,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Web.Script.Serialization;
 using System.Windows.Forms;
+using System.Collections.Generic;
 using Microsoft.Win32;
 
 static class Native {
@@ -41,6 +42,13 @@ class Tracker : ApplicationContext {
     bool paused, sending, exiting;
     string last = "";
     DateTime sent = DateTime.MinValue;
+    ChatService chat;
+    ChatInbox inbox;
+    bool pollingInbox;
+    DateTime nextInboxPoll=DateTime.MinValue;
+    string notificationThread;
+    Dictionary<string,int> notified=new Dictionary<string,int>();
+    readonly string notificationFile=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"notifications.json");
     public Tracker() {
         var config = json.Deserialize<Config>(File.ReadAllText(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "config.json")));
         var uri = new Uri(config.endpoint);
@@ -48,6 +56,10 @@ class Tracker : ApplicationContext {
         endpoint = config.endpoint;
         token = Encoding.UTF8.GetString(ProtectedData.Unprotect(Convert.FromBase64String(config.protectedToken), null, DataProtectionScope.CurrentUser));
         var menu = new ContextMenuStrip();
+        chat=new ChatService(client,endpoint,token);
+        try{if(File.Exists(notificationFile))notified=json.Deserialize<Dictionary<string,int>>(File.ReadAllText(notificationFile));}catch{}
+        menu.Items.Add("Website inbox", null, async(s,e)=>await OpenInbox());
+        menu.Items.Add(new ToolStripSeparator());
         var pause = new ToolStripMenuItem("Pause sharing / appear offline") { CheckOnClick = true };
         pause.CheckedChanged += async (s,e) => { paused = pause.Checked; last = ""; await Publish(); };
         menu.Items.Add(pause);
@@ -57,9 +69,22 @@ class Tracker : ApplicationContext {
         menu.Items.Add("Open portfolio", null, (s,e) => Process.Start("https://sushant.coneiz.com/#top"));
         menu.Items.Add("Quit", null, async (s,e) => { exiting = true; paused = true; timer.Stop(); last = ""; for(int i=0; sending && i<20; i++) await Task.Delay(100); await Publish(); icon.Visible = false; ExitThread(); });
         icon = new NotifyIcon { Icon = SystemIcons.Application, Text = "Portfolio activity — connecting", ContextMenuStrip = menu, Visible = true };
+        icon.DoubleClick+=async(s,e)=>await OpenInbox();
+        icon.BalloonTipClicked+=async(s,e)=>{await OpenInbox();if(inbox!=null&&notificationThread!=null)inbox.SelectThread(notificationThread);};
         timer.Interval = 5000;
-        timer.Tick += async (s,e) => { if (!exiting) await Publish(); };
+        timer.Tick += async (s,e) => { if (!exiting) { var update=Publish();await PollInbox();await update; } };
         timer.Start();
+    }
+    async Task OpenInbox(){if(inbox==null||inbox.IsDisposed)inbox=new ChatInbox(chat);inbox.Show();if(inbox.WindowState==FormWindowState.Minimized)inbox.WindowState=FormWindowState.Normal;inbox.Activate();await PollInbox(true);}
+    async Task PollInbox(bool force=false){
+        if(pollingInbox||(!force&&DateTime.UtcNow<nextInboxPoll))return;pollingInbox=true;nextInboxPoll=DateTime.UtcNow.AddSeconds(10);
+        try{
+            var threads=await chat.Threads();int count=0;string first=null;
+            foreach(var thread in threads){int seen;notified.TryGetValue(thread.id,out seen);if(thread.lastVisitorSeq>thread.lastReadSeq&&thread.lastVisitorSeq>seen){count++;if(first==null)first=thread.id;}notified[thread.id]=Math.Max(seen,thread.lastVisitorSeq);}
+            if(count>0){notificationThread=first;icon.ShowBalloonTip(8000,"Someone messaged you",count==1?"A new message on your portfolio. Click to reply.":count+" conversations have new messages. Click to reply.",ToolTipIcon.Info);try{File.WriteAllText(notificationFile,json.Serialize(notified));}catch{}}
+            if(inbox!=null&&!inbox.IsDisposed)await inbox.RefreshThreads(threads);
+        }catch{ /* Presence continues independently if chat is unreachable. */ }
+        finally{pollingInbox=false;}
     }
     bool StartupEnabled() { using(var k = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run")) return k != null && k.GetValue("SushantActivity") != null; }
     void SetStartup(bool enabled) { using(var k = Registry.CurrentUser.CreateSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run")) { if(enabled) k.SetValue("SushantActivity", "\"" + Application.ExecutablePath + "\""); else k.DeleteValue("SushantActivity", false); } }
@@ -81,11 +106,16 @@ class Tracker : ApplicationContext {
         } catch { icon.Text = "Portfolio — disconnected (retrying)"; }
         finally { sending = false; }
     }
-    protected override void Dispose(bool disposing) { if(disposing) { timer.Dispose(); icon.Dispose(); client.Dispose(); } base.Dispose(disposing); }
+    protected override void Dispose(bool disposing) { if(disposing) { timer.Dispose(); icon.Dispose(); if(inbox!=null)inbox.Dispose(); client.Dispose(); } base.Dispose(disposing); }
 }
 static class Program {
     [STAThread] static void Main(string[] args) {
         System.Net.ServicePointManager.SecurityProtocol = System.Net.SecurityProtocolType.Tls12;
+        if(args.Length==3 && args[0]=="--chat-self-test") {
+            if(!new Uri(args[1]).IsLoopback)Environment.Exit(3);
+            try { using(var client=new HttpClient()){var chat=new ChatService(client,args[1],"test-admin");var thread=chat.Read(args[2]).GetAwaiter().GetResult();if(thread.messages==null||thread.messages.Length==0)Environment.Exit(4);thread=chat.Reply(args[2],"Native inbox transport test",Guid.NewGuid().ToString()).GetAwaiter().GetResult();if(thread.messages[thread.messages.Length-1].role!="sushant")Environment.Exit(5);chat.MarkRead(args[2],thread.lastVisitorSeq).GetAwaiter().GetResult();} } catch { Environment.Exit(2); }
+            return;
+        }
         if(args.Length > 0 && args[0] == "--self-test") {
             if(Rules.App("ChatGPT", @"C:\Program Files\WindowsApps\OpenAI.Codex_26.1201_x64__package\app\ChatGPT.exe") != "Codex" || Rules.App("ChatGPT", @"C:\Program Files\WindowsApps\OpenAI.ChatGPT_26_x64__package\app\ChatGPT.exe") != null || Rules.App("ChatGPT") != null) Environment.Exit(1);
             if(Rules.App("Codex") != "Codex" || Rules.App("claude") != "Claude" || Rules.App("Antigravity") != "Antigravity" || Rules.App("chrome") != null || Rules.Status(false,false,300,"Claude") != "afk" || Rules.Status(false,true,0,"Codex") != "away" || Rules.Status(true,false,0,"Codex") != "offline" || Rules.Status(false,false,0,"Codex") != "working" || Rules.Status(false,false,0,null) != "online") Environment.Exit(1);

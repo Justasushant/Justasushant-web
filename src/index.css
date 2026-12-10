@@ -228,3 +228,9 @@ h3 {
   }
   .reveal { opacity: 1; transform: none; }
 }
+
+/* Keep wheel, keyboard and touch scrolling; hide only scrollbar chrome. */
+*{scrollbar-width:none!important}*::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+@media(pointer:fine){html,body,body *{cursor:url('/cursors/default.svg') 14 14,auto}:where(a,button,[role=button],summary,select,input[type=checkbox],input[type=radio],input[type=range]){cursor:url('/cursors/interactive.svg') 16 16,pointer!important}input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea,[contenteditable=true]{cursor:text!important}:disabled{cursor:not-allowed!important}}
+
+@media(pointer:fine){:where(a,button,[role=button],summary) *{cursor:url('/cursors/interactive.svg') 16 16,pointer!important}:disabled *{cursor:not-allowed!important}}

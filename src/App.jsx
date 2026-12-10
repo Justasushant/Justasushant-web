@@ -7,6 +7,7 @@ import NotFound from './pages/NotFound.jsx'
 import { metaFor } from './seo/meta.js'
 import { applyHead } from './seo/head.js'
 import LabLayout from './components/LabLayout.jsx'
+import DirectChat from './components/DirectChat.jsx'
 
 export default function App() {
   const { pathname, hash } = useLocation()
@@ -22,7 +23,7 @@ export default function App() {
   }, [pathname])
 
   return (
-    <Routes>
+    <><Routes>
       <Route path="/" element={<Home />} />
       <Route path="/lab" element={<LabLayout />}>
         <Route index element={<LabIndex />} />
@@ -30,6 +31,6 @@ export default function App() {
       </Route>
       <Route path="/open-source" element={<Navigate to="/" replace />} />
       <Route path="*" element={<NotFound />} />
-    </Routes>
+    </Routes><DirectChat /></>
   )
 }
