@@ -49,6 +49,9 @@ class Tracker : ApplicationContext {
     string notificationThread;
     Dictionary<string,int> notified=new Dictionary<string,int>();
     readonly string notificationFile=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"notifications.json");
+    readonly Control dispatcher=new Control();
+    readonly EventWaitHandle openSignal=new EventWaitHandle(false,EventResetMode.AutoReset,"Local\\SushantInboxOpen");
+    RegisteredWaitHandle signalWait;
     public Tracker() {
         var config = json.Deserialize<Config>(File.ReadAllText(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "config.json")));
         var uri = new Uri(config.endpoint);
@@ -68,22 +71,31 @@ class Tracker : ApplicationContext {
         menu.Items.Add(startup);
         menu.Items.Add("Open portfolio", null, (s,e) => Process.Start("https://sushant.coneiz.com/#top"));
         menu.Items.Add("Quit", null, async (s,e) => { exiting = true; paused = true; timer.Stop(); last = ""; for(int i=0; sending && i<20; i++) await Task.Delay(100); await Publish(); icon.Visible = false; ExitThread(); });
-        icon = new NotifyIcon { Icon = SystemIcons.Application, Text = "Portfolio activity — connecting", ContextMenuStrip = menu, Visible = true };
+        icon = new NotifyIcon { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath), Text = "Sushant Inbox — connecting", ContextMenuStrip = menu, Visible = true };
+        var handle=dispatcher.Handle;
+        signalWait=ThreadPool.RegisterWaitForSingleObject(openSignal,(s,t)=>{if(!exiting&&!dispatcher.IsDisposed)try{dispatcher.BeginInvoke(new Action(async()=>await OpenInbox()));}catch{}},null,Timeout.Infinite,false);
+        try{DesktopNotifications.OnOpen(id=>{if(!exiting&&!dispatcher.IsDisposed)try{dispatcher.BeginInvoke(new Action(async()=>{await OpenInbox();if(inbox!=null&&id!=null)inbox.SelectThread(id);}));}catch{}});}catch{}
         icon.DoubleClick+=async(s,e)=>await OpenInbox();
         icon.BalloonTipClicked+=async(s,e)=>{await OpenInbox();if(inbox!=null&&notificationThread!=null)inbox.SelectThread(notificationThread);};
         timer.Interval = 5000;
         timer.Tick += async (s,e) => { if (!exiting) { var update=Publish();await PollInbox();await update; } };
         timer.Start();
     }
-    async Task OpenInbox(){if(inbox==null||inbox.IsDisposed)inbox=new ChatInbox(chat);inbox.Show();if(inbox.WindowState==FormWindowState.Minimized)inbox.WindowState=FormWindowState.Normal;inbox.Activate();await PollInbox(true);}
+    public void OpenOnLaunch(){EventHandler once=null;once=async(s,e)=>{Application.Idle-=once;await OpenInbox();};Application.Idle+=once;}
+    void NotifyMessage(int count,string thread,bool test=false){
+        string state;bool shown=DesktopNotifications.Show(thread,test?"Your inbox notifications are connected":"Someone messaged you",test?"New website messages will appear here. Click to open your inbox.":count==1?"A new message on your portfolio. Click to reply.":count+" conversations have new messages. Click to reply.",out state);
+        if(!shown)icon.ShowBalloonTip(8000,"Sushant Inbox",test?"Notification test. Check Windows notification settings.":"New website message. Double-click the tray icon to reply.",ToolTipIcon.Info);
+        if(inbox!=null&&!inbox.IsDisposed){inbox.SetNotificationStatus(shown?"Windows notification sent. Banners follow your Windows settings.":"Windows notifications: "+state);if(!test)inbox.ShowNotice("New website message — select a conversation to reply");}
+    }
+    async Task OpenInbox(){if(inbox==null||inbox.IsDisposed){inbox=new ChatInbox(chat);inbox.TestNotification+=()=>NotifyMessage(1,null,true);}inbox.Show();if(inbox.WindowState==FormWindowState.Minimized)inbox.WindowState=FormWindowState.Normal;inbox.Activate();await PollInbox(true);}
     async Task PollInbox(bool force=false){
-        if(pollingInbox||(!force&&DateTime.UtcNow<nextInboxPoll))return;pollingInbox=true;nextInboxPoll=DateTime.UtcNow.AddSeconds(10);
+        if(pollingInbox||(!force&&DateTime.UtcNow<nextInboxPoll))return;pollingInbox=true;nextInboxPoll=DateTime.UtcNow.AddSeconds(5);
         try{
             var threads=await chat.Threads();int count=0;string first=null;
             foreach(var thread in threads){int seen;notified.TryGetValue(thread.id,out seen);if(thread.lastVisitorSeq>thread.lastReadSeq&&thread.lastVisitorSeq>seen){count++;if(first==null)first=thread.id;}notified[thread.id]=Math.Max(seen,thread.lastVisitorSeq);}
-            if(count>0){notificationThread=first;icon.ShowBalloonTip(8000,"Someone messaged you",count==1?"A new message on your portfolio. Click to reply.":count+" conversations have new messages. Click to reply.",ToolTipIcon.Info);try{File.WriteAllText(notificationFile,json.Serialize(notified));}catch{}}
-            if(inbox!=null&&!inbox.IsDisposed)await inbox.RefreshThreads(threads);
-        }catch{ /* Presence continues independently if chat is unreachable. */ }
+            if(count>0){notificationThread=first;NotifyMessage(count,first);try{File.WriteAllText(notificationFile,json.Serialize(notified));}catch{}}
+            if(inbox!=null&&!inbox.IsDisposed){if(threads.Length==0)inbox.SetNotificationStatus("Connected — waiting for your first message.");await inbox.RefreshThreads(threads);}
+        }catch{if(inbox!=null&&!inbox.IsDisposed)inbox.SetNotificationStatus("Inbox disconnected. Retrying in a few seconds…");}
         finally{pollingInbox=false;}
     }
     bool StartupEnabled() { using(var k = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run")) return k != null && k.GetValue("SushantActivity") != null; }
@@ -106,11 +118,13 @@ class Tracker : ApplicationContext {
         } catch { icon.Text = "Portfolio — disconnected (retrying)"; }
         finally { sending = false; }
     }
-    protected override void Dispose(bool disposing) { if(disposing) { timer.Dispose(); icon.Dispose(); if(inbox!=null)inbox.Dispose(); client.Dispose(); } base.Dispose(disposing); }
+    protected override void Dispose(bool disposing) { if(disposing) { timer.Dispose(); icon.Dispose(); if(signalWait!=null)signalWait.Unregister(null);openSignal.Dispose();dispatcher.Dispose();if(inbox!=null)inbox.Dispose(); client.Dispose(); } base.Dispose(disposing); }
 }
 static class Program {
     [STAThread] static void Main(string[] args) {
         System.Net.ServicePointManager.SecurityProtocol = System.Net.SecurityProtocolType.Tls12;
+        if(args.Length==2 && args[0]=="--notification-self-test") {try{DesktopNotifications.OnOpen(id=>{});string state;bool sent=DesktopNotifications.Show(null,"Sushant Inbox notification test","Your website inbox can send Windows notifications. No message content is shown here.",out state);File.WriteAllText(args[1],sent?"Sent: "+state:state);}catch(Exception error){File.WriteAllText(args[1],error.GetType().Name+": "+error.Message);}return;}
+        if(args.Length==2 && args[0]=="--ui-preview") { Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);using(var preview=new ChatInbox(null))preview.RenderPreview(args[1]);return; }
         if(args.Length==3 && args[0]=="--chat-self-test") {
             if(!new Uri(args[1]).IsLoopback)Environment.Exit(3);
             try { using(var client=new HttpClient()){var chat=new ChatService(client,args[1],"test-admin");var thread=chat.Read(args[2]).GetAwaiter().GetResult();if(thread.messages==null||thread.messages.Length==0)Environment.Exit(4);thread=chat.Reply(args[2],"Native inbox transport test",Guid.NewGuid().ToString()).GetAwaiter().GetResult();if(thread.messages[thread.messages.Length-1].role!="sushant")Environment.Exit(5);chat.MarkRead(args[2],thread.lastVisitorSeq).GetAwaiter().GetResult();} } catch { Environment.Exit(2); }
@@ -123,9 +137,9 @@ static class Program {
         }
         bool created;
         using(var mutex = new Mutex(true,"Local\\SushantPortfolioActivity",out created)) {
-            if(!created) return;
+            if(!created){if(Array.IndexOf(args,"--background")<0)try{using(var signal=EventWaitHandle.OpenExisting("Local\\SushantInboxOpen"))signal.Set();}catch{}return;}
             Application.EnableVisualStyles(); Application.SetCompatibleTextRenderingDefault(false);
-            try { using(var tracker = new Tracker()) Application.Run(tracker); }
+            try { using(var tracker = new Tracker()){if(Array.IndexOf(args,"--background")<0)tracker.OpenOnLaunch();Application.Run(tracker);} }
             catch { MessageBox.Show("Activity tracker could not start. Run the install script to configure it for your Windows account.", "Portfolio activity"); }
         }
     }

@@ -36,6 +36,8 @@ local ttl=tonumber(ARGV[2])
 if payload.action=='read' and remaining>0 then ttl=remaining end
 redis.call('SET',KEYS[1],cjson.encode(thread),'EX',ttl)
 redis.call('EXPIRE',KEYS[2],tonumber(ARGV[2]))
+redis.call('INCR',KEYS[2]..':version')
+redis.call('EXPIRE',KEYS[2]..':version',tonumber(ARGV[2]))
 return cjson.encode(thread)
 `
 const publicThread = t => ({ id:t.id,name:t.name,messages:t.messages || [],lastVisitorSeq:t.lastVisitorSeq || 0,lastReadSeq:t.lastReadSeq || 0,updatedAt:t.updatedAt })
@@ -64,9 +66,11 @@ export function createChatHandler({ admin=false, env=process.env, request=fetch,
       const id=req.query?.id
       if(req.method==='GET') {
         if(admin && !id) {
+          const version=String(await redis(['GET',`${index}:version`])||'0')
+          if(req.query?.since===version)return res.status(200).json({unchanged:true,version})
           const ids=await redis(['ZREVRANGEBYSCORE',index,'+inf',String(now()-TTL*1000),'LIMIT','0','100'])
           const records=ids.length?await redis(['MGET',...ids.map(id=>`${prefix}:thread:${id}`)]):[]
-          return res.status(200).json({threads:records.filter(Boolean).map(value=>{const t=JSON.parse(value);return {id:t.id,name:t.name,lastText:t.lastText,updatedAt:t.updatedAt,lastVisitorSeq:t.lastVisitorSeq,lastReadSeq:t.lastReadSeq}})})
+          return res.status(200).json({version,threads:records.filter(Boolean).map(value=>{const t=JSON.parse(value);return {id:t.id,name:t.name,lastText:t.lastText,updatedAt:t.updatedAt,lastVisitorSeq:t.lastVisitorSeq,lastReadSeq:t.lastReadSeq}})})
         }
         if(!uuid.test(id||'')) return res.status(400).json({error:'Invalid conversation'})
         const value=await redis(['GET',`${prefix}:thread:${id}`])

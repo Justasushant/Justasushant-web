@@ -7,7 +7,7 @@ const require=createRequire(import.meta.url)
 const {chromium}=require('C:/Users/SUSHANT/.codex/skill-tools/mengto-capture/node_modules/playwright')
 process.loadEnvFile('.env.activity.local')
 const env={...process.env,ACTIVITY_WRITE_KEY:'test-admin'},prefix=`portfolio:chat-browser-test:${randomUUID()}`,keys=new Set()
-const request=async(url,options)=>{const c=JSON.parse(options.body);if(c[0]==='EVAL')c.slice(3,3+Number(c[2])).forEach(k=>keys.add(k));else if(c[0]==='MGET')c.slice(1).forEach(k=>keys.add(k));else if(c[1]?.startsWith(prefix))keys.add(c[1]);return fetch(url,options)}
+const request=async(url,options)=>{const c=JSON.parse(options.body);if(c[0]==='EVAL'){c.slice(3,3+Number(c[2])).forEach(k=>keys.add(k));if(Number(c[2])===2)keys.add(c[4]+':version')}else if(c[0]==='MGET')c.slice(1).forEach(k=>keys.add(k));else if(c[1]?.startsWith(prefix))keys.add(c[1]);return fetch(url,options)}
 const visitor=createChatHandler({env,prefix,request}),admin=createChatHandler({admin:true,env,prefix,request})
 async function call(handler,method,body,headers,query={}){const response={code:200,setHeader(){},status(c){this.code=c;return this},json(value){this.value=value;return this}};await handler({method,body,headers,query},response);return response}
 const browser=await chromium.launch()
@@ -40,14 +40,14 @@ try{
  assert.equal(reply.code,200)
  await page.locator('.direct-chat__message[data-author=sushant]').waitFor()
  await page.screenshot({path:`${evidence}/direct-chat-desktop.png`})
- await page.setViewportSize({width:390,height:844})
+ await page.setViewportSize({width:390,height:844});await page.waitForTimeout(350)
  const box=await page.locator('.direct-chat__panel').boundingBox();assert(box.x>=0&&box.x+box.width<=390&&box.y>=0&&box.y+box.height<=844)
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false)
  await page.screenshot({path:`${evidence}/direct-chat-mobile.png`})
  await page.getByRole('button',{name:'Close chat',exact:true}).click()
  await page.getByRole('button',{name:'Message Sushant directly'}).click()
  assert.equal(await page.locator('.direct-chat__message').count(),2)
- console.log('Browser checks passed: delayed font gate, unchanged hover height, hidden scrollbar, custom cursor, literal-text visitor message, actual isolated Redis reply, chat reopening and responsive layout.')
+ console.log('Browser checks passed: delayed font gate, unchanged hover height, hidden scrollbar, native cursor, literal-text visitor message, actual isolated Redis reply, chat reopening and responsive layout.')
 }finally{
  await browser.close()
  if(keys.size)await fetch(env.KV_REST_API_URL||env.UPSTASH_REDIS_REST_URL,{method:'POST',headers:{Authorization:`Bearer ${env.KV_REST_API_TOKEN||env.UPSTASH_REDIS_REST_TOKEN}`,'Content-Type':'application/json'},body:JSON.stringify(['DEL',...keys])})

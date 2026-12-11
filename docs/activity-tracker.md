@@ -6,7 +6,7 @@ It checks every five seconds, sending changes and a heartbeat every 30 seconds t
 
 ## Installation and controls
 
-`desktop/activity-tracker/Build.ps1` compiles with the Windows .NET Framework compiler, without extra runtime installation. `Install.ps1` reads the write key from the ignored `.activity-key.local`, copies the binary to `%LOCALAPPDATA%/SushantActivity`, protects the installed key with Windows DPAPI for your account, and enables Start with Windows in the current account's Run registry key. The tray menu provides Pause sharing / appear offline, startup toggle, Open portfolio and Quit. `Uninstall.ps1` removes the app and its startup entry. After uninstall, presence expires automatically.
+`desktop/activity-tracker/Build.ps1` builds the .NET Framework 4.8 app with the installed .NET SDK and restores the pinned Microsoft notification toolkit. `Install.ps1` reads the write key from the ignored `.activity-key.local`, copies the binary to `%LOCALAPPDATA%/SushantActivity`, protects the installed key with Windows DPAPI for your account, and enables Start with Windows in the current account's Run registry key. The tray menu provides Pause sharing / appear offline, startup toggle, Open portfolio and Quit. `Uninstall.ps1` removes the app and its startup entry. After uninstall, presence expires automatically.
 
 The app shares the process only while it is foreground. An app merely running in the background does not count as Working. Unknown apps display Online. No browser activity is inspected. Startup connection failures retry and show a disconnected tray status.
 

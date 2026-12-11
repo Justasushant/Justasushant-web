@@ -10,9 +10,9 @@ Messages are plain text, up to 2,000 characters. No attachments are accepted. Vi
 
 ## Windows inbox and notifications
 
-Update with `desktop/activity-tracker/Install.ps1 -NoStart` after quitting the old process, then launch `%LOCALAPPDATA%/SushantActivity/SushantActivity.exe`. Double-click its tray icon or choose Website inbox from the tray menu. The left column lists up to 100 recent conversations. Select one, type a reply, and click Send or press Ctrl+Enter. Closing the inbox hides it; the tracker and notifications continue in the tray.
+Update with `desktop/activity-tracker/Install.ps1 -NoStart` after quitting the old process, then launch `%LOCALAPPDATA%/SushantActivity/SushantActivity.exe`. Open Sushant Inbox from Start, double-click the app, or choose Website inbox from the tray menu. The left column lists up to 100 recent conversations. Select one, type a reply, and click Send or press Ctrl+Enter. Closing the inbox hides it; the tracker and notifications continue in the tray.
 
-The app checks for messages every ten seconds. New unread messages trigger a Windows notification saying someone messaged you, without putting their message text on the lock screen. Click it to open the conversation. Notification cursors are persisted locally to avoid repeat alerts after a restart. Windows notification settings/Do Not Disturb can suppress the visible alert; messages still remain in the inbox. Messages received while the app is stopped appear when it starts again, provided they have not expired.
+The app checks for messages every five seconds. New unread messages trigger a Windows notification saying someone messaged you, without putting their message text on the lock screen. Click it to open the conversation. Notification cursors are persisted locally to avoid repeat alerts after a restart. Windows notification settings/Do Not Disturb can suppress the visible alert; messages still remain in the inbox. Messages received while the app is stopped appear when it starts again, provided they have not expired.
 
 ## Security and retention
 
@@ -25,3 +25,5 @@ Only active chats are retained for seven days; reading does not extend the threa
 ## Checks
 
 `node scripts/check-chat.mjs` runs against a unique isolated Redis test namespace and removes its records, covering atomic scripts, visitor isolation, owner-only replies, delivery deduplication, retention, read races, rate limits and the real Windows client's HTTP/JSON transport. `node scripts/check-chat-browser.mjs` checks the React widget and owner replies on localhost in another isolated namespace, alongside responsive rendering, plain-text handling, font gating, cursor/scroll styling and the fixed-height Spotify dock. Neither test writes a fake conversation into the production inbox.
+
+The redesigned app uses Microsoft.Toolkit.Uwp.Notifications 7.1.3 for registered Windows toasts instead of relying solely on tray balloons. Test notification sends a diagnostic toast and reports the Windows API setting; an in-app banner and tray fallback remain available. A Windows self-test returned Sent: Enabled on 11 December 2026. Startup uses --background; a second manual launch signals the existing process to open its inbox. Building now uses the .NET SDK targeting .NET Framework 4.8. Runtime dependencies are copied by Install.ps1. The API has a version cursor so unchanged polls do not re-download all conversations. The native UI is owner-drawn with search, conversation cards, compact message bubbles and a doodle app icon.
