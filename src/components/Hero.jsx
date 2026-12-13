@@ -266,7 +266,7 @@ export default function Hero() {
       data-portrait-enter={avatarReady && nameReady && fontReady}
       data-portrait-settled={portraitSettled}
       data-dizzy={dizzy}
-      data-gaze-frames="25"
+      data-gaze-frames={gazeDirections.length + 1}
       data-hair-active="false"
       data-gaze-animating="false"
       className="portrait-hero"
