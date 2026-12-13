@@ -20,5 +20,6 @@
     <PackageReference Include="Microsoft.Toolkit.Uwp.Notifications" Version="7.1.3" />
     <None Include="assets\avatar.png" CopyToOutputDirectory="PreserveNewest" />
     <None Include="assets\notifications-license.md" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="assets\message.wav" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

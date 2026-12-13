@@ -52,6 +52,9 @@ class Tracker : ApplicationContext {
     readonly Control dispatcher=new Control();
     readonly EventWaitHandle openSignal=new EventWaitHandle(false,EventResetMode.AutoReset,"Local\\SushantInboxOpen");
     RegisteredWaitHandle signalWait;
+    MessageAlert messageAlert;
+    bool soundEnabled=true,popupEnabled=true;
+    readonly string preferenceFile=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"alert-preferences.json");
     public Tracker() {
         var config = json.Deserialize<Config>(File.ReadAllText(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "config.json")));
         var uri = new Uri(config.endpoint);
@@ -59,10 +62,13 @@ class Tracker : ApplicationContext {
         endpoint = config.endpoint;
         token = Encoding.UTF8.GetString(ProtectedData.Unprotect(Convert.FromBase64String(config.protectedToken), null, DataProtectionScope.CurrentUser));
         var menu = new ContextMenuStrip();
+        try{if(File.Exists(preferenceFile)){var prefs=json.Deserialize<Dictionary<string,bool>>(File.ReadAllText(preferenceFile));if(prefs.ContainsKey("sound"))soundEnabled=prefs["sound"];if(prefs.ContainsKey("popup"))popupEnabled=prefs["popup"];}}catch{}
         chat=new ChatService(client,endpoint,token);
         try{if(File.Exists(notificationFile))notified=json.Deserialize<Dictionary<string,int>>(File.ReadAllText(notificationFile));}catch{}
         menu.Items.Add("Website inbox", null, async(s,e)=>await OpenInbox());
         menu.Items.Add(new ToolStripSeparator());
+        var soundOption=new ToolStripMenuItem("Message sound"){CheckOnClick=true,Checked=soundEnabled};soundOption.CheckedChanged+=(s,e)=>{soundEnabled=soundOption.Checked;SaveAlertPreferences();};menu.Items.Add(soundOption);
+        var popupOption=new ToolStripMenuItem("Desktop message popups"){CheckOnClick=true,Checked=popupEnabled};popupOption.CheckedChanged+=(s,e)=>{popupEnabled=popupOption.Checked;SaveAlertPreferences();};menu.Items.Add(popupOption);
         var pause = new ToolStripMenuItem("Pause sharing / appear offline") { CheckOnClick = true };
         pause.CheckedChanged += async (s,e) => { paused = pause.Checked; last = ""; await Publish(); };
         menu.Items.Add(pause);
@@ -82,10 +88,13 @@ class Tracker : ApplicationContext {
         timer.Start();
     }
     public void OpenOnLaunch(){EventHandler once=null;once=async(s,e)=>{Application.Idle-=once;await OpenInbox();};Application.Idle+=once;}
+    void SaveAlertPreferences(){try{File.WriteAllText(preferenceFile,json.Serialize(new{sound=soundEnabled,popup=popupEnabled}));}catch{}}
     void NotifyMessage(int count,string thread,bool test=false){
         string state;bool shown=DesktopNotifications.Show(thread,test?"Your inbox notifications are connected":"Someone messaged you",test?"New website messages will appear here. Click to open your inbox.":count==1?"A new message on your portfolio. Click to reply.":count+" conversations have new messages. Click to reply.",out state);
-        if(!shown)icon.ShowBalloonTip(8000,"Sushant Inbox",test?"Notification test. Check Windows notification settings.":"New website message. Double-click the tray icon to reply.",ToolTipIcon.Info);
-        if(inbox!=null&&!inbox.IsDisposed){inbox.SetNotificationStatus(shown?"Windows notification sent. Banners follow your Windows settings.":"Windows notifications: "+state);if(!test)inbox.ShowNotice("New website message — select a conversation to reply");}
+        bool interrupt=test||MessageSound.CanInterrupt();bool played=false,displayed=false;
+        if(interrupt&&(popupEnabled||test)){if(messageAlert!=null&&!messageAlert.IsDisposed)messageAlert.Close();messageAlert=new MessageAlert(test?"Notification test":"Someone messaged you",test?"This is your desktop popup and message chime.":count==1?"A new message from your portfolio.":count+" conversations have new messages.",async()=>{await OpenInbox();if(inbox!=null&&thread!=null)inbox.SelectThread(thread);});messageAlert.Show();displayed=messageAlert.Visible;}
+        if(interrupt&&(soundEnabled||test))played=MessageSound.Play();
+        if(inbox!=null&&!inbox.IsDisposed){inbox.SetNotificationStatus(!interrupt?"Alert kept in inbox while Windows is busy or locked.":"Desktop popup "+(displayed?"visible":"off")+" · Chime "+(played?"queued":"off/unavailable")+" · Windows copy "+(shown?"accepted":state));if(!test)inbox.ShowNotice("New website message — select a conversation to reply");}
     }
     async Task OpenInbox(){if(inbox==null||inbox.IsDisposed){inbox=new ChatInbox(chat);inbox.TestNotification+=()=>NotifyMessage(1,null,true);}inbox.Show();if(inbox.WindowState==FormWindowState.Minimized)inbox.WindowState=FormWindowState.Normal;inbox.Activate();await PollInbox(true);}
     async Task PollInbox(bool force=false){
@@ -118,7 +127,7 @@ class Tracker : ApplicationContext {
         } catch { icon.Text = "Portfolio — disconnected (retrying)"; }
         finally { sending = false; }
     }
-    protected override void Dispose(bool disposing) { if(disposing) { timer.Dispose(); icon.Dispose(); if(signalWait!=null)signalWait.Unregister(null);openSignal.Dispose();dispatcher.Dispose();if(inbox!=null)inbox.Dispose(); client.Dispose(); } base.Dispose(disposing); }
+    protected override void Dispose(bool disposing) { if(disposing) { timer.Dispose(); icon.Dispose(); if(messageAlert!=null)messageAlert.Dispose();if(signalWait!=null)signalWait.Unregister(null);openSignal.Dispose();dispatcher.Dispose();if(inbox!=null)inbox.Dispose(); client.Dispose(); } base.Dispose(disposing); }
 }
 static class Program {
     [STAThread] static void Main(string[] args) {
