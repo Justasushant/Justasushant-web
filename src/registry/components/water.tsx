@@ -26,6 +26,9 @@ export default function Water({
       colorBack={colorBack}
       image={image || undefined}
       fit="cover"
+      scale={1.05}
+      edges={0}
+      layering={0.2}
       speed={still ? 0 : speed}
     />
   );

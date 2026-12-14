@@ -3,6 +3,7 @@ import { color, colors, text, num, select, jsx } from "../controls.js";
 import { pascal } from "./shared.jsx";
 const speed = num("Speed", 0.65, 0, 2, 0.05),
   image = text("Image URL (optional)", ""),
+  cat = text("Image URL", "/images/lab-cat.jpg"),
   unit = (label, n) => num(label, n, 0, 1, 0.01);
 function example(slug, name, category, description, controls, load) {
   const Demo = lazy(load),
@@ -26,6 +27,8 @@ function example(slug, name, category, description, controls, load) {
       </Suspense>
     ),
     usage: (p) => {
+      if (p.image === cat.default)
+        p = { ...p, image: "https://sushant.coneiz.com" + p.image };
       if (p.src?.startsWith("/images/lab-"))
         p = { ...p, src: "https://sushant.coneiz.com" + p.src };
       return fill
@@ -43,13 +46,13 @@ export default [
     "water",
     "Water",
     "Backgrounds",
-    "Light ripples across a deep blue surface. Try adding a photo below the waves.",
+    "Ripples and shifting light move across a painted shoreline.",
     {
       speed,
-      waves: unit("Waves", 0.65),
-      caustic: unit("Caustics", 0.6),
+      waves: unit("Waves", 0.1),
+      caustic: unit("Caustics", 0.05),
       colorBack: color("Water", "#075779"),
-      image,
+      image: cat,
     },
     () => import("../components/water.tsx"),
   ),
@@ -76,8 +79,8 @@ export default [
     {
       size: unit("Rib size", 0.55),
       angle: num("Angle", 0, -180, 180),
-      distortion: unit("Distortion", 0.65),
-      image,
+      distortion: unit("Distortion", 0.38),
+      image: cat,
     },
     () => import("../components/fluted-glass.tsx"),
   ),
@@ -90,7 +93,7 @@ export default [
       speed: num("Speed", 0.5, 0, 2, 0.05),
       thickness: unit("Thickness", 0.55),
       radius: num("Radius", 0.35, 0.1, 0.5, 0.01),
-      colors: colors("Smoke", ["#ff5311", "#ffbd75", "#fff1db"]),
+      colors: colors("Smoke", ["#ffffff"]),
     },
     () => import("../components/smoke-ring.tsx"),
   ),

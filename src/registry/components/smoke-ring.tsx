@@ -7,7 +7,7 @@ export default function SmokeRing({
   speed = 0.5,
   thickness = 0.55,
   radius = 0.35,
-  colors = ["#ff5311", "#ffbd75", "#fff1db"],
+  colors = ["#ffffff"],
 }) {
   const [still, setStill] = useState(true);
   useEffect(() => {
