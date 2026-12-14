@@ -7,7 +7,7 @@ const speed = num("Speed", 0.65, 0, 2, 0.05),
   unit = (label, n) => num(label, n, 0, 1, 0.01);
 function example(slug, name, category, description, controls, load) {
   const Demo = lazy(load),
-    fill = category === "Backgrounds";
+    fill = category === "Backgrounds" || slug === "liquid-text";
   return {
     slug,
     name,
@@ -43,6 +43,21 @@ function example(slug, name, category, description, controls, load) {
 }
 export default [
   example(
+    "liquid-text",
+    "Liquid Text",
+    "Text",
+    "Type a word to cast it in moving, reflective chrome.",
+    {
+      text: text("Text", "SUSHANT"),
+      speed,
+      repetition: num("Bands", 3, 1, 10),
+      distortion: unit("Distortion", 0.12),
+      colorTint: color("Metal", "#ffffff"),
+      colorBack: color("Background", "#090909"),
+    },
+    () => import("../components/liquid-text.tsx"),
+  ),
+  example(
     "water",
     "Water",
     "Backgrounds",
@@ -60,13 +75,13 @@ export default [
     "liquid-metal",
     "Liquid Metal",
     "Backgrounds",
-    "Polished copper in motion. Try a transparent logo to change the silhouette.",
+    "White chrome in motion. Try a transparent logo to change the silhouette.",
     {
       speed,
       repetition: num("Bands", 3, 1, 10),
       distortion: unit("Distortion", 0.18),
-      colorTint: color("Metal", "#ffbc87"),
-      colorBack: color("Background", "#1b1210"),
+      colorTint: color("Metal", "#ffffff"),
+      colorBack: color("Background", "#090909"),
       image,
     },
     () => import("../components/liquid-metal.tsx"),

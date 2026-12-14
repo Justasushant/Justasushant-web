@@ -7,8 +7,8 @@ export default function LiquidMetal({
   speed = 0.65,
   repetition = 3,
   distortion = 0.18,
-  colorBack = "#1b1210",
-  colorTint = "#ffbc87",
+  colorBack = "#090909",
+  colorTint = "#ffffff",
   image = "",
 }) {
   const [still, setStill] = useState(true);
@@ -23,6 +23,8 @@ export default function LiquidMetal({
     <Shader
       style={{ width: "100%", height: "100%" }}
       colorTint={colorTint}
+      shiftRed={0}
+      shiftBlue={0}
       repetition={repetition}
       distortion={distortion}
       colorBack={colorBack}

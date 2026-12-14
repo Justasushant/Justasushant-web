@@ -156,6 +156,7 @@ const bySlug = {
 }
 
 const references = {
+  'liquid-text': { name: 'Paper Shaders', url: 'https://shaders.paper.design/liquid-metal' },
 'water':{name:'Paper Shaders',url:'https://shaders.paper.design/water'},
 'liquid-metal':{name:'Paper Shaders',url:'https://shaders.paper.design/liquid-metal'},
 'fluted-glass':{name:'Paper Shaders',url:'https://shaders.paper.design/fluted-glass'},
