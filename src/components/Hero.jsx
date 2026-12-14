@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import './Hero.css'
 
-import { gazeDirections, closestGaze } from './heroGaze.js'
+import { gazeDirections, gazeWeights } from './heroGaze.js'
 import DizzyPortrait from './DizzyPortrait.jsx'
 import ActivityStatus from './ActivityStatus.jsx'
 import { createDizzyGesture } from './dizzyGesture.js'
@@ -103,14 +103,30 @@ export default function Hero() {
     const ready = new Set()
     const target = { x: 0, y: 0 },
       current = { x: 0, y: 0 }
-    let active = 'center'
     const paint = () => {
-      const next = closestGaze(current.x, current.y, ready, active)
-      if (next === active) return
-      layers.get(active)?.style.removeProperty('--gaze-opacity')
-      layers.get(next)?.style.setProperty('--gaze-opacity', '1')
-      active = next
-      node.dataset.gaze = next
+      const weights = gazeWeights(current.x, current.y)
+      let centerWeight = weights.get('center') || 0
+      for (const [name, weight] of weights)
+        if (name !== 'center' && !ready.has(name)) centerWeight += weight
+      let accumulated = centerWeight,
+        nearest = 'center',
+        largest = centerWeight
+      for (const name of gazeDirections) {
+        const weight = ready.has(name) ? weights.get(name) || 0 : 0
+        // Normalized source-over alpha gives the intended image weights without a second pair of eyes.
+        const alpha = weight > 0 ? weight / (accumulated + weight) : 0
+        layers.get(name).style.setProperty('--gaze-opacity', String(alpha))
+        accumulated += weight
+        if (weight > largest) {
+          largest = weight
+          nearest = name
+        }
+      }
+      node.dataset.gaze = nearest
+      node.dataset.gazeBlend = [...weights]
+        .filter(([, w]) => w > 0.001)
+        .map(([n, w]) => `${n}:${w.toFixed(3)}`)
+        .join(',')
     }
     const animate = (now) => {
       frame = 0

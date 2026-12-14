@@ -1,4 +1,4 @@
-/* One viewport, an orange masthead and 57 synchronized eye-direction frames. */
+/* One viewport, an orange masthead and 37 synchronized eye-direction frames. */
 .portrait-hero__dizzy{position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none;transition:opacity .18s ease-out}
 .portrait-hero[data-dizzy=true] .portrait-hero__dizzy{opacity:1}
 .portrait-hero__dizzy-face{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .18s ease-out}
@@ -83,8 +83,8 @@
   inset: 0;
   opacity: var(--gaze-opacity, 0);
   mask-image:
-    radial-gradient(ellipse 6% 3.7% at 48% 28.3%, #000 85%, transparent 100%),
-    radial-gradient(ellipse 5.6% 3.7% at 62% 33.1%, #000 85%, transparent 100%);
+    radial-gradient(ellipse 6% 3.7% at 48% 28.3%, #000 65%, transparent 100%),
+    radial-gradient(ellipse 5.6% 3.7% at 62% 33.1%, #000 65%, transparent 100%);
 }
 .portrait-hero__filters {
   position: absolute;
