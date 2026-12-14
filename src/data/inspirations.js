@@ -155,4 +155,17 @@ const bySlug = {
   'zoom-switch': 'skiper',
 }
 
-export const inspirationFor = (slug) => sites[bySlug[slug]] ?? sites.uiverse
+const references = {
+'water':{name:'Paper Shaders',url:'https://shaders.paper.design/water'},
+'liquid-metal':{name:'Paper Shaders',url:'https://shaders.paper.design/liquid-metal'},
+'fluted-glass':{name:'Paper Shaders',url:'https://shaders.paper.design/fluted-glass'},
+'smoke-ring':{name:'Paper Shaders',url:'https://shaders.paper.design/smoke-ring'},
+'particle-disintegration':{name:'Codrops',url:'https://tympanus.net/Development/ParticleEffectsButtons/'},
+'distorted-button':{name:'Codrops',url:'https://tympanus.net/Development/DistortedButtonEffects/'},
+'morphing-text':{name:'Magic UI',url:'https://magicui.design/docs/components/morphing-text'},
+'highlighter':{name:'Magic UI',url:'https://magicui.design/docs/components/highlighter'},
+'safari':{name:'Magic UI',url:'https://magicui.design/docs/components/safari'},
+'iphone':{name:'Magic UI',url:'https://magicui.design/docs/components/iphone'},
+'android':{name:'Magic UI',url:'https://magicui.design/docs/components/android'}
+}
+export const inspirationFor = (slug) => references[slug] ?? sites[bySlug[slug]] ?? sites.uiverse

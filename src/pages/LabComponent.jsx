@@ -79,6 +79,7 @@ function ComponentView({ item }) {
           <div className="lab-document__navigation"><button className="detail-button lg:hidden" onClick={() => setDrawer(true)}>All components</button><Link className="detail-button" to={`/lab/${previous.slug}`} aria-label={`Previous: ${previous.name}`}>←</Link><Link className="detail-button" to={`/lab/${next.slug}`} aria-label={`Next: ${next.name}`}>→</Link></div>
           <p className="lab-document__category">Lab / {item.category}</p><h1>{item.name}</h1><p>{item.description}</p>
           <p className="lab-document__credit">{item.sourceUrl ? 'Built with ' : 'Inspired by '}<a href={credit.url} target="_blank" rel="noreferrer">{credit.name} ↗</a>{item.sourceUrl && ' · Adapted from David Haz’s original React Bits source.'}</p>
+          {item.moreButtons && <p className="lab-document__credit">For more buttons like this, visit <a href={credit.url} target="_blank" rel="noreferrer">the full Codrops collection ↗</a>.</p>}
         </header>
 
         <section className="detail-section" aria-labelledby="preview-title"><h2 id="preview-title">Preview</h2>
@@ -104,7 +105,7 @@ function ComponentView({ item }) {
         </section>
 
         <section className="detail-section detail-steps" aria-labelledby="setup-title"><h2 id="setup-title">How to use it</h2><ol>
-          <li><h3>Prepare your project</h3><p>Use a React project with Tailwind CSS v4 configured. Check your existing setup before adding dependencies.</p></li>
+          <li><h3>Prepare your project</h3><p>Use a React project with Tailwind CSS v4 configured.</p>{item.dependency && <code>npm install {item.dependency}</code>}</li>
           <li><h3>{item.sourceUrl ? 'Install the original component' : 'Add the component file'}</h3>{item.sourceUrl ? <><p>Follow the <a href={item.sourceUrl} target="_blank" rel="noreferrer">official source and license ↗</a>, including its dependencies.</p><code>{install}</code></> : <p>Choose TSX or JSX, open the Code tab, and save the source as <code>components/ui/{item.slug}.{lang}</code>. Keep any included styles with the component.</p>}</li>
           <li><h3>Import it and use your props</h3><p>Copy the Usage example into your page. Update the import path to match your project. Customization changes are included in that example. Give backgrounds a container with an explicit height.</p></li>
           <li><h3>Working with an AI assistant?</h3><p>Open the dropdown next to Copy and choose “Copy prompt for AI”. It includes the current usage, setup instructions, and the complete component code—or the official source link for upstream components.</p></li>

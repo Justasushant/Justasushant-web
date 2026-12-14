@@ -10,10 +10,12 @@
     "check:seo": "node scripts/check-seo.mjs"
   },
   "dependencies": {
+    "@paper-design/shaders-react": "^0.0.84",
     "prism-react-renderer": "^2.4.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-router": "^8.5.0"
+    "react-router": "^8.5.0",
+    "rough-notation": "^0.5.1"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.3",

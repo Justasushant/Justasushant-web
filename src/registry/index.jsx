@@ -2,6 +2,7 @@
 // To add a component: create src/registry/components/<slug>.tsx,
 // then add an entry to the matching file in src/registry/catalog/.
 
+import showcase from './catalog/showcase.jsx'
 import lightStudies from './catalog/light-studies.jsx'
 import transitions from './catalog/transitions.jsx'
 import buttons from './catalog/buttons.jsx'
@@ -17,6 +18,7 @@ import { defaultsOf, indent } from './controls.js'
 
 // Categories A→Z, and components A→Z inside each category
 export const components = [
+  ...showcase,
   ...backgrounds,
   ...lightStudies,
   ...buttons,

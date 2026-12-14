@@ -56,7 +56,7 @@ export default function LabIndex() {
           </h1>
           <p className="mt-4 max-w-xl text-lg text-zinc-400">
             Page transitions, buttons, backgrounds, text effects, cards, loaders
-            and more. Built with React and Tailwind CSS, no extra libraries.
+            and more. Built with React and Tailwind CSS.
             Open any component to grab its code.
           </p>
 
