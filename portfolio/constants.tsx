@@ -97,6 +97,22 @@ export const CLIENT_PROJECTS: Project[] = [
   }
 ];
 
+export const PERSONAL_PROJECTS: Project[] = [
+  {
+    id: 'p1',
+    slug: 'listen-together',
+    title: 'Listen Together',
+    year: '2026',
+    description: 'A Chrome extension for listening to music with friends in sync on Spotify, YouTube Music, YouTube and SoundCloud — shared audio, queue, chat and synced lyrics in the side panel.',
+    tags: ['Chrome Extension', 'WebRTC', 'Real-time Sync'],
+    imageUrl: '/assets/projects/listen-together.webp',
+    link: 'https://github.com/Justasushant/listen-together',
+    liveUrl: 'https://github.com/Justasushant/listen-together/releases/latest',
+    details: 'The host shares their music tab’s audio with the room over WebRTC, so guests need no music app. Rooms run over two public MQTT relays with AES-GCM encryption and ECDSA-signed host updates. Includes Spotify Canvas video, LRCLIB synced lyrics, vote to skip, private rooms, and friends with ask-to-join on a Vercel + MongoDB Atlas backend.',
+    stack: ['JavaScript', 'Chrome MV3', 'WebRTC', 'MQTT', 'Web Crypto', 'Vercel', 'MongoDB Atlas']
+  }
+];
+
 export const COMPANY_PROJECTS: Company[] = [
   {
     id: '1',

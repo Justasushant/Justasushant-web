@@ -3,6 +3,7 @@ import React, { useState, useEffect } from 'react';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import Work from './components/Work';
+import Projects from './components/Projects';
 import About from './components/About';
 import Expertise from './components/Expertise';
 import Footer from './components/Footer';
@@ -33,7 +34,7 @@ const App: React.FC = () => {
     }
 
     const handleScroll = () => {
-      const sections = ['home', 'work', 'about', 'expertise'];
+      const sections = ['home', 'work', 'projects', 'about', 'expertise'];
       for (const section of sections) {
         const element = document.getElementById(section);
         if (element) {
@@ -66,6 +67,10 @@ const App: React.FC = () => {
 
             <section id="work">
               <Work />
+            </section>
+
+            <section id="projects">
+              <Projects />
             </section>
 
             <section id="about">

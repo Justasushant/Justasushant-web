@@ -10,6 +10,7 @@ interface NavbarProps {
 const Navbar: React.FC<NavbarProps> = ({ activeSection, currentPath, onNavigate }) => {
   const navItems = [
     { label: 'Work', id: 'work' },
+    { label: 'Projects', id: 'projects' },
     { label: 'About', id: 'about' },
     { label: 'Expertise', id: 'expertise' },
   ];
@@ -57,7 +58,7 @@ const Navbar: React.FC<NavbarProps> = ({ activeSection, currentPath, onNavigate 
           <span className="text-base md:text-lg font-extrabold tracking-wide text-primary">Sushant</span>
         </div>
 
-        <nav className="flex items-center gap-6 md:gap-10">
+        <nav className="flex items-center gap-4 sm:gap-6 md:gap-10">
           {navItems.map((item) => (
             <button
               key={item.id}
