@@ -17,8 +17,8 @@ export default function Footer() {
           <Link to="/lab" className="transition-colors hover:text-[#fff6ef]">
             Lab
           </Link>
-          <Link to="/open-source" className="transition-colors hover:text-[#fff6ef]">
-            Open source
+          <Link to="/projects" className="transition-colors hover:text-[#fff6ef]">
+            Projects
           </Link>
           <a href={`mailto:${site.email}`} className="transition-colors hover:text-[#fff6ef]">
             Email

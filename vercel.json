@@ -1,3 +1,4 @@
 {
+  "redirects": [{ "source": "/open-source", "destination": "/projects", "permanent": true }],
   "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
 }

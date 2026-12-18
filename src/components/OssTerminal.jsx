@@ -8,7 +8,7 @@ import GlitchText from '../registry/components/glitch-text.tsx'
 import FlickeringGrid from '../registry/components/flickering-grid.tsx'
 import DotsLoader from '../registry/components/dots-loader.tsx'
 
-const HOME = '/home/sushant/open-source'
+const HOME = '/home/sushant/projects'
 
 const helpTopics = {
   projects: [
@@ -45,9 +45,9 @@ const topicNames = Object.keys(helpTopics)
 const commandNames = ['help', 'ls', 'cd', 'cat', 'tree', 'open', 'pwd', 'history', 'clear', 'exit', 'contact', 'email', 'whatsapp', 'whoami', 'excuse', 'chai', 'sudo', 'date', 'echo']
 
 const intro = [
-  { kind: 'accent', text: 'CONEIZ OS 1.0 · open-source terminal' },
-  { kind: 'muted', text: 'Everything here is “coming soon™”, but you can still look around.' },
-  { kind: 'out', text: 'Type help to get started, or try ls and cd the-lab.' },
+  { kind: 'accent', text: 'CONEIZ OS 1.0 · projects terminal' },
+  { kind: 'muted', text: 'Some of it is live, some of it is “coming soon™”. Look around.' },
+  { kind: 'out', text: 'Type help to get started, or try ls and cd listen-together.' },
   { kind: 'blank' },
 ]
 
@@ -78,6 +78,42 @@ function BusyPreview({ project }) {
       </p>
       <p className="relative max-w-lg font-sans text-sm italic text-zinc-500">Excuse: “{excuse}”</p>
       <DotsLoader className="relative" color="#ff7a2e" size={10} />
+    </div>
+  )
+}
+
+function ProjectLinks({ project }) {
+  return (
+    <div className="flex flex-wrap gap-2 font-sans text-xs font-semibold">
+      <a href={project.github} target="_blank" rel="noreferrer" className="rounded-full border border-white/20 px-3 py-1.5 text-[#fff6ef] hover:border-white/50">
+        GitHub
+      </a>
+      <a href={project.download} target="_blank" rel="noreferrer" className="rounded-full bg-accent px-3 py-1.5 text-zinc-950">
+        Download
+      </a>
+    </div>
+  )
+}
+
+function Readme({ project }) {
+  return (
+    <div className="flex max-w-3xl flex-col gap-2">
+      <p className="text-zinc-300">{project.about}</p>
+      <p className="text-zinc-500">stack: {project.stack.join(', ')}</p>
+      <ProjectLinks project={project} />
+    </div>
+  )
+}
+
+function CoverPreview({ project }) {
+  return (
+    <div className="flex size-full flex-col items-center gap-3 p-3 font-sans sm:flex-row sm:justify-center sm:gap-8 sm:p-5">
+      <img src={project.cover} alt={`${project.title} in dark and light mode`} width="1200" height="900" className="min-h-0 w-full flex-1 object-contain sm:h-full sm:w-auto sm:flex-none" />
+      <div className="flex shrink-0 flex-col items-center gap-3 text-center sm:max-w-xs sm:items-start sm:text-left">
+        <p className="hidden text-2xl font-semibold text-white sm:block">{project.title}</p>
+        <p className="hidden text-sm text-zinc-400 sm:block">{project.description}</p>
+        <ProjectLinks project={project} />
+      </div>
     </div>
   )
 }
@@ -143,7 +179,7 @@ export default function OssTerminal({ onExit }) {
   const scrollRef = useRef(null)
 
   const project = ossProjects.find((p) => p.name === cwd)
-  const path = cwd ? `~/open-source/${cwd}` : '~/open-source'
+  const path = cwd ? `~/projects/${cwd}` : '~/projects'
 
   // Stay pinned to the newest line, also while the preview panel resizes the terminal
   useEffect(() => {
@@ -255,7 +291,7 @@ export default function OssTerminal({ onExit }) {
           kind: 'node',
           node: (
             <div>
-              <p className="text-[#ffc9a3]">open-source/</p>
+              <p className="text-[#ffc9a3]">projects/</p>
               {ossProjects.map((p, i) => (
                 <p key={p.name}>
                   <span className="text-zinc-600">{i === ossProjects.length - 1 ? '└── ' : '├── '}</span>
@@ -288,7 +324,9 @@ export default function OssTerminal({ onExit }) {
         if (arg === 'about.txt' && !cwd) {
           return print(out(site.labNote))
         }
-        if (/readme/i.test(arg) && project) return print(out(project.description))
+        if (/readme/i.test(arg) && project) {
+          return print(out(project.description), ...(project.github ? [{ kind: 'node', node: <Readme project={project} /> }] : []))
+        }
         return print(out(`cat: ${arg || '(nothing)'}: no such file`, 'err'))
       case 'pwd':
         return print(out(cwd ? `${HOME}/${cwd}` : HOME))
@@ -329,7 +367,7 @@ export default function OssTerminal({ onExit }) {
         return print(out(`“${excuses[Math.floor(Math.random() * excuses.length)]}”`, 'warn'))
       case 'chai':
       case 'coffee':
-        return print(out('Brewing… done. Productivity +2%. Open-sourcing progress +0%.', 'accent'))
+        return print(out('Brewing… done. Productivity +2%. Unfinished projects +0%.', 'accent'))
       case 'sudo':
         return print(out(`${site.name.split(' ')[0].toLowerCase()} is not in the sudoers file. This incident will be reported to his mom.`, 'err'))
       case 'rm':
@@ -398,20 +436,21 @@ export default function OssTerminal({ onExit }) {
       >
         {project && (
           <>
-            <div className="absolute inset-x-0 top-0 z-10 flex items-center justify-between gap-3 border-b border-white/10 bg-zinc-950/90 py-2 pl-4 pr-48 text-xs backdrop-blur">
-              <span className="text-zinc-400">
-                preview · <span className="text-[#ffc9a3]">{project.name}/</span>{' '}
-                <span className={project.preview ? 'text-accent' : 'text-[#ffb27a]'}>
+            <div className="absolute inset-x-0 top-0 z-10 flex items-center justify-between gap-3 border-b border-white/10 bg-zinc-950/90 py-2 pl-4 pr-40 text-xs backdrop-blur sm:pr-48">
+              <span className="whitespace-nowrap text-zinc-400">
+                <span className="hidden sm:inline">preview · </span><span className="text-[#ffc9a3]">{project.name}/</span>{' '}
+                <span className={`hidden sm:inline ${project.preview ? 'text-accent' : 'text-[#ffb27a]'}`}>
                   {project.preview ? '● live' : '● busy'}
                 </span>
               </span>
-              <button onClick={() => setCwd(null)} className="text-zinc-500 hover:text-white">
+              <button onClick={() => setCwd(null)} className="shrink-0 whitespace-nowrap text-zinc-500 hover:text-white">
                 ✕ cd ..
               </button>
             </div>
             <div className="size-full pt-9">
               {project.preview === 'lab' && <LabPreview />}
               {project.preview === 'site' && <SitePreview />}
+              {project.preview === 'cover' && <CoverPreview project={project} />}
               {!project.preview && <BusyPreview key={project.name} project={project} />}
             </div>
           </>

@@ -102,7 +102,7 @@ const homeMeta = () => ({
     text: site.tagline,
     links: [
       ['UI component Lab', '/lab'],
-      ['Open source', '/open-source'],
+      ['Projects', '/projects'],
     ],
   },
 })
@@ -217,32 +217,35 @@ const componentMeta = (item) => {
   }
 }
 
-const openSourceMeta = () => ({
-  path: '/open-source',
-  title: `Open Source (Coming Soon) | ${site.name}`,
+const projectsMeta = () => ({
+  path: '/projects',
+  title: `Projects: Listen Together and More | ${site.name}`,
   description: clip(
-    `${site.name}'s open-source projects are coming soon. He is busy remixing other people's components. Try the terminal mode, or grab free React components from the Lab.`,
+    `Projects by ${site.name}: Listen Together, a Chrome extension for listening to music with friends in sync, plus the component Lab and this site.`,
   ),
-  keywords: [...baseKeywords, 'open source', 'GitHub projects', 'React open source'],
+  keywords: [...baseKeywords, 'projects', 'Listen Together', 'Chrome extension', 'GitHub projects'],
   type: 'website',
-  priority: 0.4,
+  priority: 0.8,
   changefreq: 'monthly',
   jsonLd: [
     {
       '@type': 'WebPage',
-      url: absoluteUrl('/open-source'),
-      name: 'Open source',
+      url: absoluteUrl('/projects'),
+      name: 'Projects',
       isPartOf: { '@id': website['@id'] },
     },
     breadcrumbs([
       ['Home', '/'],
-      ['Open source', '/open-source'],
+      ['Projects', '/projects'],
     ]),
   ],
   noscript: {
-    heading: 'Open source: coming soon',
-    text: 'Too busy building other things. The Lab is open, though.',
-    links: [['UI component Lab', '/lab']],
+    heading: 'Projects',
+    text: 'Listen Together is a Chrome extension for listening to music with friends in sync.',
+    links: [
+      ['Listen Together on GitHub', 'https://github.com/Justasushant/listen-together'],
+      ['UI component Lab', '/lab'],
+    ],
   },
 })
 
@@ -262,7 +265,7 @@ export function metaFor(pathname) {
   const path = pathname.replace(/\/+$/, '') || '/'
   if (path === '/') return homeMeta()
   if (path === '/lab') return labMeta()
-  if (path === '/open-source') return openSourceMeta()
+  if (path === '/projects' || path === '/open-source') return projectsMeta()
   // A template's full-page view shares its Lab page's metadata (and canonical URL)
   const match = path.match(/^\/lab\/([\w-]+)$/) || path.match(/^\/templates\/([\w-]+)$/)
   const item = match && getComponent(match[1])
@@ -271,5 +274,5 @@ export function metaFor(pathname) {
 
 // Every page that should be in the sitemap
 export function allPages() {
-  return [homeMeta(), labMeta(), ...components.map(componentMeta), openSourceMeta()]
+  return [homeMeta(), labMeta(), ...components.map(componentMeta), projectsMeta()]
 }

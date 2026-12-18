@@ -1,15 +1,15 @@
 import { useEffect } from 'react'
-import { Route, Routes, useLocation } from 'react-router'
+import { Navigate, Route, Routes, useLocation } from 'react-router'
 import Home from './pages/Home.jsx'
 import LabIndex from './pages/LabIndex.jsx'
 import LabComponent from './pages/LabComponent.jsx'
-import OpenSource from './pages/OpenSource.jsx'
+import Projects from './pages/Projects.jsx'
 import NotFound from './pages/NotFound.jsx'
 import { metaFor } from './seo/meta.js'
 import { applyHead } from './seo/head.js'
 
 export default function App() {
-  const { pathname, hash } = useLocation()
+  const { pathname, hash, search } = useLocation()
 
   // New page -> start at the top (hash links handle their own scrolling)
   useEffect(() => {
@@ -26,7 +26,9 @@ export default function App() {
       <Route path="/" element={<Home />} />
       <Route path="/lab" element={<LabIndex />} />
       <Route path="/lab/:slug" element={<LabComponent />} />
-      <Route path="/open-source" element={<OpenSource />} />
+      <Route path="/projects" element={<Projects />} />
+      {/* Old address of the Projects page */}
+      <Route path="/open-source" element={<Navigate to={`/projects${search}`} replace />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   )

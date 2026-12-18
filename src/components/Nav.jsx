@@ -4,13 +4,13 @@ import { site } from '../data/site.js'
 
 const links = [
   ['Lab', '/lab'],
-  ['Open Source', '/open-source'],
+  ['Projects', '/projects'],
 ]
 
 // Everything in the mobile menu, in order
 const menuLinks = [
   ['Lab', '/lab', 'components'],
-  ['Open Source', '/open-source', 'coming soon'],
+  ['Projects', '/projects', 'things I built'],
   ['Contact', '/#contact', 'say hello'],
 ]
 

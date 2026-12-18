@@ -1,7 +1,8 @@
-// Content for the open-source page, shared by its UI mode and terminal mode.
+// Content for the Projects page, shared by its UI mode and terminal mode.
 
 // Folders you can `ls` and `cd` into in the terminal.
-// preview: 'lab' | 'site' shows a live preview, null shows the "busy" screen.
+// preview: 'lab' | 'site' | 'cover' shows a preview, null shows the "busy" screen.
+// Optional: title, year, about, stack, cover, github, download.
 export const ossProjects = [
   {
     name: 'the-lab',
@@ -19,10 +20,19 @@ export const ossProjects = [
     link: '/',
   },
   {
-    name: 'project-01',
-    description: 'A tool for designers and developers. Small, useful, worth bookmarking.',
-    status: 'busy',
-    preview: null,
+    name: 'listen-together',
+    title: 'Listen Together',
+    year: 2026,
+    description:
+      'A Chrome extension for listening to music with friends in sync on Spotify, YouTube Music, YouTube and SoundCloud, with shared audio, queue, chat and synced lyrics in the side panel.',
+    about:
+      'The host shares their music tab’s audio with the room over WebRTC, so guests need no music app. Rooms run over two public MQTT relays with AES-GCM encryption and ECDSA-signed host updates. Includes Spotify Canvas video, LRCLIB synced lyrics, vote to skip, private rooms, and friends with ask-to-join on a Vercel and MongoDB Atlas backend.',
+    stack: ['JavaScript', 'Chrome Manifest V3', 'WebRTC', 'MQTT', 'Web Crypto', 'Vercel', 'MongoDB Atlas'],
+    status: 'live',
+    preview: 'cover',
+    cover: '/images/listen-together-cover.webp',
+    github: 'https://github.com/Justasushant/listen-together',
+    download: 'https://github.com/Justasushant/listen-together/releases/latest',
   },
   {
     name: 'project-02',
@@ -79,7 +89,7 @@ export const excuses = [
   'Running CONEIZ Enterprises. The repos are running on vibes.',
 ]
 
-// The looping terminal on the open-source page (also the Terminal Loop default)
+// The looping terminal on the Projects page (also the Terminal Loop default)
 export const ossTerminalLines = [
   {
     command: 'git init my-own-projects',

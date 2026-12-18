@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import Nav from '../components/Nav.jsx'
 import Footer from '../components/Footer.jsx'
 import OssTerminal from '../components/OssTerminal.jsx'
 import { site } from '../data/site.js'
-import { excuses, ossTerminalLines } from '../data/opensource.js'
+import { excuses, ossProjects, ossTerminalLines } from '../data/opensource.js'
 import { components } from '../registry/index.jsx'
 import GlitchText from '../registry/components/glitch-text.tsx'
 import NumberTicker from '../registry/components/number-ticker.tsx'
@@ -27,7 +27,7 @@ function ModeToggle({ mode, onChange }) {
     </button>
   )
   return (
-    <div className="fixed right-3 top-[80px] z-50 flex rounded-full border border-white/15 bg-zinc-950/90 p-0.5 shadow-xl backdrop-blur sm:right-5">
+    <div className="fixed right-3 top-[80px] z-[42] flex rounded-full border border-white/15 bg-zinc-950/90 p-0.5 shadow-xl backdrop-blur sm:right-5">
       {option('ui', 'UI', '◧')}
       {option('terminal', 'Terminal', '>_')}
     </div>
@@ -45,7 +45,7 @@ function ProgressCard() {
 
   const stats = [
     { value: 12, label: 'repos planned' },
-    { value: 0, label: 'repos shipped' },
+    { value: ossProjects.filter((p) => p.github).length, label: 'repos shipped' },
     { value: 1337, label: 'cups of chai' },
     { value: components.length, label: 'components polished instead' },
   ]
@@ -54,7 +54,7 @@ function ProgressCard() {
     <div className="panel p-6">
       <div className="flex items-baseline justify-between">
         <p className="font-mono text-xs uppercase tracking-widest text-zinc-500">
-          Open-sourcing progress
+          Progress on the rest
         </p>
         <p className="font-mono text-sm tabular-nums text-accent">{progress.toFixed(2)}%</p>
       </div>
@@ -81,7 +81,47 @@ function ProgressCard() {
   )
 }
 
-export default function OpenSource() {
+function FeaturedProject({ project }) {
+  return (
+    <article className="panel grid overflow-hidden lg:grid-cols-2">
+      {/* The backdrop matches the cover, so it has no bands when the text column is taller */}
+      <div className="flex items-center bg-linear-to-br from-[#efedf3] to-[#d5cde1]">
+        <img
+          src={project.cover}
+          alt={`${project.title} side panel in dark and light mode`}
+          width="1200"
+          height="900"
+          className="h-auto w-full"
+        />
+      </div>
+      <div className="flex flex-col justify-center gap-5 p-6 sm:p-10">
+        <p className="font-mono text-xs uppercase tracking-widest text-zinc-500">
+          <span className="text-accent">● Live</span> · {project.year}
+        </p>
+        <h2 className="text-4xl font-semibold tracking-tight text-white sm:text-5xl">{project.title}</h2>
+        <p className="text-lg leading-relaxed text-zinc-300">{project.description}</p>
+        <p className="leading-relaxed text-zinc-500">{project.about}</p>
+        <ul className="flex flex-wrap gap-2">
+          {project.stack.map((s) => (
+            <li key={s} className="rounded-full border border-white/10 px-3 py-1 font-mono text-xs text-zinc-400">
+              {s}
+            </li>
+          ))}
+        </ul>
+        <div className="flex flex-wrap gap-3">
+          <a href={project.download} target="_blank" rel="noreferrer" className="ink-btn">
+            Download
+          </a>
+          <a href={project.github} target="_blank" rel="noreferrer" className="ink-btn ghost">
+            GitHub
+          </a>
+        </div>
+      </div>
+    </article>
+  )
+}
+
+export default function Projects() {
   // ?mode=terminal turns the whole page into a terminal, so it can be shared as a link
   const [params, setParams] = useSearchParams()
   const mode = params.get('mode') === 'terminal' ? 'terminal' : 'ui'
@@ -98,10 +138,10 @@ export default function OpenSource() {
     )
   }
 
-  return <OpenSourceUI mode={mode} setMode={setMode} />
+  return <ProjectsUI mode={mode} setMode={setMode} />
 }
 
-function OpenSourceUI({ mode, setMode }) {
+function ProjectsUI({ mode, setMode }) {
   const navigate = useNavigate()
   return (
     <>
@@ -111,17 +151,12 @@ function OpenSourceUI({ mode, setMode }) {
         <div aria-hidden className="absolute inset-0" style={{ background: 'radial-gradient(ellipse 60% 40% at 85% 0%, rgba(255,122,46,0.22), transparent 70%)' }} />
 
         <section className="relative mx-auto px-4 pb-24 pt-32 sm:px-6 lg:px-10 2xl:px-16 sm:pt-40">
-          <p className="inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-400/10 px-3 py-1.5 font-mono text-xs text-amber-300">
-            <span className="size-2 animate-pulse rounded-full bg-amber-400" />
-            Status: coming soon™ (indefinitely)
-          </p>
-
-          <h1 className="mt-8 text-[clamp(3rem,10vw,8rem)] leading-[0.92] tracking-[-0.045em]">
-            <GlitchText text="TOO BUSY." speed={3} />
+          <h1 className="text-[clamp(3rem,10vw,8rem)] leading-[0.92] tracking-[-0.045em]">
+            <GlitchText text="PROJECTS." speed={3} />
           </h1>
           <p className="mt-6 max-w-2xl text-xl leading-relaxed text-zinc-300 sm:text-2xl">
-            My open-source page would be here, but I’m busy remixing everyone else’s components to
-            work on my own. <span className="text-zinc-500">The irony is not lost on me.</span>
+            Things I’ve built.{' '}
+            <span className="text-zinc-500">One just shipped, and the rest are still being remixed.</span>
           </p>
           <button
             onClick={() => setMode('terminal')}
@@ -130,10 +165,27 @@ function OpenSourceUI({ mode, setMode }) {
             psst: prefer a terminal? switch modes and try <span className="text-accent">ls</span> →
           </button>
 
-          <div className="mt-14 grid gap-5 lg:grid-cols-[1.3fr_1fr]">
+          <div className="mt-14 flex flex-col gap-5">
+            {ossProjects.filter((p) => p.cover).map((p) => (
+              <FeaturedProject key={p.name} project={p} />
+            ))}
+            <div className="grid gap-5 sm:grid-cols-2">
+              {ossProjects.filter((p) => p.link).map((p) => (
+                <Link key={p.name} to={p.link} className="panel block p-6">
+                  <p className="font-mono text-xs uppercase tracking-widest text-accent">● Live</p>
+                  <p className="mt-2 text-2xl font-semibold tracking-tight text-white">{p.name}/</p>
+                  <p className="mt-1 text-zinc-400">{p.description}</p>
+                </Link>
+              ))}
+            </div>
+          </div>
+
+          <h2 className="mt-20 text-3xl font-semibold tracking-tight text-white">Still in the oven</h2>
+
+          <div className="mt-6 grid gap-5 lg:grid-cols-[1.3fr_1fr]">
             <TerminalLoop
               lines={ossTerminalLines}
-              title="~/sushant/open-source"
+              title="~/sushant/projects"
               accent="#e8500e"
               className="max-w-none"
             />
@@ -160,7 +212,7 @@ function OpenSourceUI({ mode, setMode }) {
                 Steal from the Lab
               </button>
               <a
-                href={`mailto:${site.email}?subject=${encodeURIComponent('Where is the open source, Sushant?')}`}
+                href={`mailto:${site.email}?subject=${encodeURIComponent('Where are the other projects, Sushant?')}`}
                 className="ink-btn ghost"
               >
                 Bug me about it
