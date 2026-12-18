@@ -1,4 +1,4 @@
-import { Link, useSearchParams } from 'react-router'
+import { useSearchParams } from 'react-router'
 import Nav from '../components/Nav.jsx'
 import Footer from '../components/Footer.jsx'
 import OssTerminal from '../components/OssTerminal.jsx'
@@ -31,15 +31,11 @@ function ModeToggle({ mode, onChange }) {
 function FeaturedProject({ project }) {
   return (
     <article className="panel grid overflow-hidden lg:grid-cols-2">
-      {/* The backdrop matches the cover, so it has no bands when the text column is taller */}
-      <div className="flex items-center bg-linear-to-br from-[#efedf3] to-[#d5cde1]">
-        <img
-          src={project.cover}
-          alt={`${project.title} side panel in dark and light mode`}
-          width="1200"
-          height="900"
-          className="h-auto w-full"
-        />
+      <div className="relative grid place-items-center overflow-hidden bg-[#592511] p-5 sm:p-10" style={{backgroundImage:'radial-gradient(ellipse at 25% 15%, #dc8a47, #8e3519 55%, #351710)'}}>
+        <div role="img" aria-label={`${project.title} side panel in dark and light mode`} className="relative flex w-full max-w-xl items-center justify-center gap-[6%] py-[5%]">
+          <div className="w-[39%] rounded-[9%/4%] shadow-[0_20px_45px_#25100480]" style={{aspectRatio:'368 / 780',backgroundImage:`url(${project.cover})`,backgroundSize:'326.087% 115.385%',backgroundPosition:'24.279% 33.333%'}} />
+          <div className="mt-[10%] w-[39%] rounded-[9%/4%] shadow-[0_20px_45px_#25100480]" style={{aspectRatio:'368 / 780',backgroundImage:`url(${project.cover})`,backgroundSize:'326.087% 115.385%',backgroundPosition:'75.721% 66.667%'}} />
+        </div>
       </div>
       <div className="flex flex-col justify-center gap-5 p-6 sm:p-10">
         <p className="font-mono text-xs uppercase tracking-widest text-zinc-500">
@@ -94,11 +90,11 @@ function ProjectsUI({ mode, setMode }) {
       <Nav />
       <ModeToggle mode={mode} onChange={setMode} />
       <main className="relative overflow-hidden">
-        <div aria-hidden className="absolute inset-0" style={{ background: 'radial-gradient(ellipse 60% 40% at 85% 0%, rgba(255,122,46,0.22), transparent 70%)' }} />
+        <div aria-hidden className="absolute inset-0" style={{ background: 'radial-gradient(ellipse 70% 55% at 100% 0%, rgba(223,135,78,0.12), transparent 75%)' }} />
 
         <section className="relative mx-auto px-4 pb-24 pt-32 sm:px-6 lg:px-10 2xl:px-16 sm:pt-40">
           <h1 className="text-[clamp(3rem,10vw,8rem)] leading-[0.92] tracking-[-0.045em]">
-            <GlitchText text="PROJECTS." speed={3} />
+            Projects.
           </h1>
 
           <button
@@ -108,19 +104,11 @@ function ProjectsUI({ mode, setMode }) {
             Open terminal and try <span className="text-accent">ls</span> →
           </button>
 
-          <div className="mt-14 flex flex-col gap-5">
+          <div className="mt-10 flex flex-col gap-5">
             {ossProjects.filter((p) => p.cover).map((p) => (
               <FeaturedProject key={p.name} project={p} />
             ))}
-            <div className="grid gap-5 sm:grid-cols-2">
-              {ossProjects.filter((p) => p.link).map((p) => (
-                <Link key={p.name} to={p.link} className="panel block p-6">
-                  <p className="font-mono text-xs uppercase tracking-widest text-accent">● Live</p>
-                  <p className="mt-2 text-2xl font-semibold tracking-tight text-white">{p.name}/</p>
-                  <p className="mt-1 text-zinc-400">{p.description}</p>
-                </Link>
-              ))}
-            </div>
+
           </div>
         </section>
       </main>

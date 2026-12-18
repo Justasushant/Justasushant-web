@@ -229,9 +229,9 @@ const componentMeta = (item) => {
 
 const projectsMeta = () => ({
   path: '/projects',
-  title: `Projects: Listen Together and More | ${site.name}`,
+  title: `Projects: Listen Together | ${site.name}`,
   description: clip(
-    `Projects by ${site.name}: Listen Together, a Chrome extension for listening to music with friends in sync, plus the component Lab and this site.`,
+    `Projects by ${site.name}: Listen Together, a Chrome extension for listening to music with friends in sync.`,
   ),
   keywords: [...baseKeywords, 'projects', 'Listen Together', 'Chrome extension', 'GitHub projects'],
   type: 'website',

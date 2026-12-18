@@ -5,21 +5,6 @@
 // Optional: title, year, about, stack, cover, github, download.
 export const ossProjects = [
   {
-    name: 'the-lab',
-    description:
-      'The component Lab: transitions, backgrounds, buttons, cards and more, in TSX and JSX.',
-    status: 'live',
-    preview: 'lab',
-    link: '/lab',
-  },
-  {
-    name: 'portfolio',
-    description: 'The site you are looking at right now. React, Vite and Tailwind CSS.',
-    status: 'live',
-    preview: 'site',
-    link: '/',
-  },
-  {
     name: 'listen-together',
     title: 'Listen Together',
     year: 2026,
