@@ -1,15 +1,9 @@
-import { useEffect, useState } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import Nav from '../components/Nav.jsx'
 import Footer from '../components/Footer.jsx'
 import OssTerminal from '../components/OssTerminal.jsx'
-import { site } from '../data/site.js'
-import { excuses, ossProjects, ossTerminalLines } from '../data/opensource.js'
-import { components } from '../registry/index.jsx'
+import { ossProjects } from '../data/opensource.js'
 import GlitchText from '../registry/components/glitch-text.tsx'
-import NumberTicker from '../registry/components/number-ticker.tsx'
-import TerminalLoop from '../registry/components/terminal-loop.tsx'
-import ExcuseGenerator from '../components/ExcuseGenerator.jsx'
 
 function ModeToggle({ mode, onChange }) {
   const option = (value, label, icon) => (
@@ -30,53 +24,6 @@ function ModeToggle({ mode, onChange }) {
     <div className="fixed right-3 top-[80px] z-[42] flex rounded-full border border-white/15 bg-zinc-950/90 p-0.5 shadow-xl backdrop-blur sm:right-5">
       {option('ui', 'UI', '◧')}
       {option('terminal', 'Terminal', '>_')}
-    </div>
-  )
-}
-
-function ProgressCard() {
-  const [progress, setProgress] = useState(97.1)
-
-  // Creeps towards 100% forever, but never gets there
-  useEffect(() => {
-    const id = setInterval(() => setProgress((p) => p + (99.99 - p) * 0.08), 700)
-    return () => clearInterval(id)
-  }, [])
-
-  const stats = [
-    { value: 12, label: 'repos planned' },
-    { value: ossProjects.filter((p) => p.github).length, label: 'repos shipped' },
-    { value: 1337, label: 'cups of chai' },
-    { value: components.length, label: 'components polished instead' },
-  ]
-
-  return (
-    <div className="panel p-6">
-      <div className="flex items-baseline justify-between">
-        <p className="font-mono text-xs uppercase tracking-widest text-zinc-500">
-          Progress on the rest
-        </p>
-        <p className="font-mono text-sm tabular-nums text-accent">{progress.toFixed(2)}%</p>
-      </div>
-      <div className="mt-3 h-3 overflow-hidden rounded-full bg-white/5">
-        <div
-          className="h-full rounded-full bg-gradient-to-r from-[#ffb27a] to-[#e8500e] transition-[width] duration-700"
-          style={{ width: `${progress}%` }}
-        />
-      </div>
-      <p className="mt-2 text-xs text-zinc-500">
-        Estimated completion: right after one more component.
-      </p>
-      <dl className="mt-8 grid grid-cols-2 gap-5">
-        {stats.map((s) => (
-          <div key={s.label}>
-            <dd className="text-3xl font-semibold tracking-tight text-white">
-              <NumberTicker value={s.value} duration={1800} />
-            </dd>
-            <dt className="mt-1 text-xs text-zinc-500">{s.label}</dt>
-          </div>
-        ))}
-      </dl>
     </div>
   )
 }
@@ -142,7 +89,6 @@ export default function Projects() {
 }
 
 function ProjectsUI({ mode, setMode }) {
-  const navigate = useNavigate()
   return (
     <>
       <Nav />
@@ -177,46 +123,6 @@ function ProjectsUI({ mode, setMode }) {
                   <p className="mt-1 text-zinc-400">{p.description}</p>
                 </Link>
               ))}
-            </div>
-          </div>
-
-          <h2 className="mt-20 text-3xl font-semibold tracking-tight text-white">Still in the oven</h2>
-
-          <div className="mt-6 grid gap-5 lg:grid-cols-[1.3fr_1fr]">
-            <TerminalLoop
-              lines={ossTerminalLines}
-              title="~/sushant/projects"
-              accent="#e8500e"
-              className="max-w-none"
-            />
-            <ProgressCard />
-          </div>
-
-          <div className="mt-5">
-            <ExcuseGenerator
-              excuses={excuses}
-              label="Official excuse of the moment"
-              buttonLabel="Give me another excuse"
-            />
-          </div>
-
-          <div className="mt-16 flex flex-col items-start gap-6 border-t border-white/10 pt-10 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <p className="text-2xl font-semibold tracking-tight">Meanwhile…</p>
-              <p className="mt-1 text-zinc-400">
-                Everything in the Lab is already free to copy. That’s basically open source, right?
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-3">
-              <button onClick={() => navigate('/lab')} className="ink-btn">
-                Steal from the Lab
-              </button>
-              <a
-                href={`mailto:${site.email}?subject=${encodeURIComponent('Where are the other projects, Sushant?')}`}
-                className="ink-btn ghost"
-              >
-                Bug me about it
-              </a>
             </div>
           </div>
         </section>

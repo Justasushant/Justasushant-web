@@ -4,9 +4,6 @@ import { site } from '../data/site.js'
 import { excuses, ossProjects } from '../data/opensource.js'
 import { components, getComponent } from '../registry/index.jsx'
 import { Stage } from './Preview.jsx'
-import GlitchText from '../registry/components/glitch-text.tsx'
-import FlickeringGrid from '../registry/components/flickering-grid.tsx'
-import DotsLoader from '../registry/components/dots-loader.tsx'
 
 const HOME = '/home/sushant/projects'
 
@@ -46,7 +43,7 @@ const commandNames = ['help', 'ls', 'cd', 'cat', 'tree', 'open', 'pwd', 'history
 
 const intro = [
   { kind: 'accent', text: 'CONEIZ OS 1.0 · projects terminal' },
-  { kind: 'muted', text: 'Some of it is live, some of it is “coming soon™”. Look around.' },
+  { kind: 'muted', text: 'Everything listed here is live. Look around.' },
   { kind: 'out', text: 'Type help to get started, or try ls and cd listen-together.' },
   { kind: 'blank' },
 ]
@@ -60,24 +57,6 @@ function Table({ rows }) {
           <span className="text-zinc-500">{info}</span>
         </div>
       ))}
-    </div>
-  )
-}
-
-function BusyPreview({ project }) {
-  const [excuse] = useState(() => excuses[Math.floor(Math.random() * excuses.length)])
-  return (
-    <div className="relative flex size-full flex-col items-center justify-center gap-4 overflow-hidden px-6 text-center">
-      <FlickeringGrid maxOpacity={0.15} color="#ff7a2e" />
-      <p className="relative text-[clamp(2.2rem,7vw,5rem)] font-black leading-none tracking-tighter text-white">
-        <GlitchText text="BUSY RIGHT NOW" speed={2} />
-      </p>
-      <p className="relative max-w-lg font-sans text-sm text-zinc-400">
-        <span className="font-mono text-zinc-200">{project.name}/</span> is an empty folder with a
-        .gitkeep and big dreams. {project.description}
-      </p>
-      <p className="relative max-w-lg font-sans text-sm italic text-zinc-500">Excuse: “{excuse}”</p>
-      <DotsLoader className="relative" color="#ff7a2e" size={10} />
     </div>
   )
 }
@@ -451,7 +430,6 @@ export default function OssTerminal({ onExit }) {
               {project.preview === 'lab' && <LabPreview />}
               {project.preview === 'site' && <SitePreview />}
               {project.preview === 'cover' && <CoverPreview project={project} />}
-              {!project.preview && <BusyPreview key={project.name} project={project} />}
             </div>
           </>
         )}

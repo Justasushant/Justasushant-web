@@ -1,7 +1,7 @@
 // Content for the Projects page, shared by its UI mode and terminal mode.
 
 // Folders you can `ls` and `cd` into in the terminal.
-// preview: 'lab' | 'site' | 'cover' shows a preview, null shows the "busy" screen.
+// preview: 'lab' | 'site' | 'cover' picks what the terminal shows.
 // Optional: title, year, about, stack, cover, github, download.
 export const ossProjects = [
   {
@@ -33,18 +33,6 @@ export const ossProjects = [
     cover: '/images/listen-together-cover.webp',
     github: 'https://github.com/Justasushant/listen-together',
     download: 'https://github.com/Justasushant/listen-together/releases/latest',
-  },
-  {
-    name: 'project-02',
-    description: 'A full web app with real data and real users.',
-    status: 'busy',
-    preview: null,
-  },
-  {
-    name: 'project-03',
-    description: 'An AI-powered experiment where good UI meets a language model.',
-    status: 'busy',
-    preview: null,
   },
 ]
 
