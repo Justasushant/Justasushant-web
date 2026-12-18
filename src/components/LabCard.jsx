@@ -14,7 +14,13 @@ export default function LabCard({ item, height = 'h-56', compact = false }) {
 
   const onPreviewClick = (e) => {
     // Scroll-style demos have nothing to try in a card, so a click anywhere opens them
-    if (!item.capturesScroll && e.target.closest('button:not([data-open]), a, input, [role="switch"], [role="tab"]')) return
+    if (
+      !item.capturesScroll &&
+      e.target.closest(
+        'button:not([data-open]), a, input, [role="switch"], [role="tab"]',
+      )
+    )
+      return
     navigate(href)
   }
 
@@ -63,7 +69,9 @@ export default function LabCard({ item, height = 'h-56', compact = false }) {
       >
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <h3 className={`font-medium text-white ${compact ? 'text-sm sm:text-base' : ''}`}>
+            <h3
+              className={`font-medium text-white ${compact ? 'text-sm sm:text-base' : ''}`}
+            >
               <Link to={href} className="after:absolute after:inset-0">
                 {item.name}
               </Link>
@@ -77,11 +85,15 @@ export default function LabCard({ item, height = 'h-56', compact = false }) {
             </span>
             <Badge slug={item.slug} />
           </div>
-          <p className={`mt-1 text-sm text-zinc-400 ${compact ? 'hidden sm:block' : ''}`}>
+          <p
+            className={`mt-1 text-sm text-zinc-400 ${compact ? 'hidden sm:block' : ''}`}
+          >
             {item.description}
           </p>
-          <p className={`mt-2 text-xs text-zinc-500 ${compact ? 'hidden sm:block' : ''}`}>
-            Inspired by{' '}
+          <p
+            className={`mt-2 text-xs text-zinc-500 ${compact ? 'hidden sm:block' : ''}`}
+          >
+            {item.sourceUrl ? 'Built with' : 'Inspired by'}{' '}
             {credit.url ? (
               <a
                 href={credit.url}

@@ -10,7 +10,7 @@ const links = [
 // Everything in the mobile menu, in order
 const menuLinks = [
   ['Lab', '/lab', 'components'],
-  ['Projects', '/projects', 'things I built'],
+  ['Projects', '/projects', 'Listen Together'],
   ['Contact', '/#contact', 'say hello'],
 ]
 
@@ -66,6 +66,7 @@ export default function Nav() {
               onClick={() => setOpen(!open)}
               aria-label={open ? 'Close menu' : 'Open menu'}
               aria-expanded={open}
+              data-mobile-menu-toggle
               className="relative grid size-9 place-items-center rounded-[10px] md:hidden"
             >
               <span className={`absolute h-0.5 w-4 rounded-full bg-[#1a0e08] transition-transform duration-300 ${open ? 'rotate-45' : '-translate-y-[3px]'}`} />

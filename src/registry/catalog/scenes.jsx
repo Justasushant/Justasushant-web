@@ -4,23 +4,23 @@ import { color, num, text } from '../controls.js'
 
 // A page's worth of rows for the drum demo
 const directions = [
-  ['Type on its *own*', 'Only words and colour'],
-  ['One huge number', 'A single figure, set large'],
-  ['The calm grid', 'Even tiles, edge to edge'],
-  ['Colour *blocks*', 'A colour for every section'],
-  ['The poster', 'One thing stays put'],
-  ['Soft *shadows*', 'Depth without borders'],
-  ['Sharp *edges*', 'Square corners, hard lines'],
-  ['Editorial columns', 'Set like a magazine'],
-  ['The product, *large*', 'The interface is the hero'],
-  ['A single *motif*', 'One shape runs through it'],
-  ['Dark and *glowing*', 'Lit things in the dark'],
-  ['Paper and *ink*', 'Warm neutrals, one accent'],
-  ['Loud and flat', 'Like a street poster'],
-  ['Big *numbers*', 'Stats as the headline'],
-  ['Split *screen*', 'One half never moves'],
-  ['The contact *sheet*', 'All the work, small'],
-  ['Round *everything*', 'Soft, friendly shapes'],
+  ['Diagonal *Switch*', 'A clipped edge reveals the next sheet'],
+  ['Panel Switch', 'Five crops assemble into one surface'],
+  ['Parallax *Scroll*', 'A restrained offset separates depth'],
+  ['Horizontal Scroll', 'Vertical input moves a horizontal track'],
+  ['Snap Scroll', 'Native scroll finds a stopping point'],
+  ['Stack Scroll', 'Sheets arrive in reading order'],
+  ['Book *Flip*', 'A fixed hinge carries the page'],
+  ['Cube Rotate', 'Adjacent faces share an edge'],
+  ['Circle Reveal', 'An aperture grows across the frame'],
+  ['Split Reveal', 'Two halves expose the next surface'],
+  ['Mosaic Switch', 'Aligned regions change in sequence'],
+  ['Glitch Switch', 'A signal breaks, then resolves'],
+  ['Swing Switch', 'The corner becomes a pivot'],
+  ['Blur Switch', 'Focus changes during the swap'],
+  ['Tear Switch', 'An irregular seam pulls apart'],
+  ['Depth *Zoom*', 'The camera moves between planes'],
+  ['Closing Scene', 'A closing line settles into view'],
 ].map(([name, caption]) => ({ name, caption }))
 
 // Scenes are as tall as a few screens and pin their content while you scroll.
@@ -35,11 +35,15 @@ const scene = (slug, name, description, controls, render, usage) => ({
   controls,
   demo: ({ preview, props }) =>
     preview ? (
-      <div className="absolute inset-0">{render({ ...props, autoPlay: true })}</div>
+      <div className="absolute inset-0">
+        {render({ ...props, autoPlay: true })}
+      </div>
     ) : (
       <div className="scroll-thin absolute inset-0 overflow-y-auto">
         {render(props)}
-        <div className="grid h-40 place-items-center bg-[#140a05] font-mono text-xs text-[#fff6ef]/50">end of the scene</div>
+        <div className="grid h-40 place-items-center bg-[#140a05] font-mono text-xs text-[#fff6ef]/50">
+          end of the scene
+        </div>
       </div>
     ),
   usage,
@@ -49,15 +53,25 @@ export default [
   scene(
     'scroll-drum',
     'Scroll Drum',
-    'A slot-machine drum for your scroll. Rows sit on a 3D cylinder that turns as you scroll, the middle one lights up, a counter rolls and and it ends on the last row.',
+    'An index of the Lab’s motion studies on a scroll-driven cylinder. The centre row stays readable as the list turns.',
     {
-      eyebrow: text('Label', 'The draw'),
-      title1: text('Heading, line 1', 'Seventeen directions.'),
-      title2: text('Heading, line 2', 'One lit at a time.'),
+      eyebrow: text('Label', 'Motion index'),
+      title1: text('Heading, line 1', 'A study in motion.'),
+      title2: text('Heading, line 2', 'Find your transition.'),
       hold: num('Scroll distance (screens)', 2.8, 1, 6, 0.1),
       accent: color('Accent colour', '#e8500e'),
     },
-    ({ title1, title2, ...rest }) => <ScrollDrum {...rest} title={[title1, title2]} items={directions} dealt={0} closing="" buttonLabel="" />,
+    ({ title1, title2, ...rest }) => (
+      <ScrollDrum
+        lede="Seventeen transitions from this Lab. Scroll to inspect the index."
+        {...rest}
+        title={[title1, title2]}
+        items={directions}
+        dealt={0}
+        closing=""
+        buttonLabel=""
+      />
+    ),
     (p) => `<ScrollDrum
   eyebrow="${p.eyebrow}"
   title={['${p.title1}', '${p.title2}']}
@@ -75,17 +89,17 @@ export default [
     'Closing Scene',
     'A closing line on a pinned screen. Both lines fade in on orange, night slides down, the first line melts away and the second is lit from below like a sunrise.',
     {
-      lead: text('First line', 'Stop guessing,'),
-      emphasis: text('Second line', 'start deciding.'),
-      buttonLabel: text('Button', 'Get started'),
+      lead: text('First line', 'Made to be tried.'),
+      emphasis: text('Second line', 'Ready to adapt.'),
+      buttonLabel: text('Button', 'Explore the Lab'),
       hold: num('Scroll distance (screens)', 2.3, 1, 5, 0.1),
     },
-    (p) => <ClosingScene {...p} />,
+    (p) => <ClosingScene {...p} buttonHref="/lab" />,
     (p) => `<ClosingScene
   lead="${p.lead}"
   emphasis="${p.emphasis}"
   buttonLabel="${p.buttonLabel}"
-  buttonHref="/signup"
+  buttonHref="/lab"
   hold={${p.hold}}
 />`,
   ),

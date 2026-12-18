@@ -19,11 +19,26 @@ const FULL = 'polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)'
 
 // A manga page of five panels with slanted gutters, and where each panel flies in from
 const PANELS = [
-  { clip: 'polygon(0% 0%, 58% 0%, 54% 46%, 0% 46%)', from: 'translate(-30%, -10%)' },
-  { clip: 'polygon(59.6% 0%, 100% 0%, 100% 46%, 55.6% 46%)', from: 'translate(20%, -30%)' },
-  { clip: 'polygon(0% 48%, 34% 48%, 31% 100%, 0% 100%)', from: 'translate(-25%, 30%)' },
-  { clip: 'polygon(35.6% 48%, 71% 48%, 69% 100%, 32.6% 100%)', from: 'translate(0%, 40%)' },
-  { clip: 'polygon(72.6% 48%, 100% 48%, 100% 100%, 70.6% 100%)', from: 'translate(30%, 20%)' },
+  {
+    clip: 'polygon(0% 0%, 58% 0%, 54% 46%, 0% 46%)',
+    from: 'translate(-30%, -10%)',
+  },
+  {
+    clip: 'polygon(59.6% 0%, 100% 0%, 100% 46%, 55.6% 46%)',
+    from: 'translate(20%, -30%)',
+  },
+  {
+    clip: 'polygon(0% 48%, 34% 48%, 31% 100%, 0% 100%)',
+    from: 'translate(-25%, 30%)',
+  },
+  {
+    clip: 'polygon(35.6% 48%, 71% 48%, 69% 100%, 32.6% 100%)',
+    from: 'translate(0%, 40%)',
+  },
+  {
+    clip: 'polygon(72.6% 48%, 100% 48%, 100% 100%, 70.6% 100%)',
+    from: 'translate(30%, 20%)',
+  },
 ]
 
 // The next page arrives as manga panels: the screen turns to paper, the page
@@ -38,7 +53,7 @@ export default function PanelSwitch({
 }: PanelSwitchProps) {
   const pages = Children.toArray(children)
   const count = pages.length
-  const { ref, index, go } = usePager(count, duration + 100, autoPlay)
+  const { ref, index, go } = usePager(count, duration + 450, autoPlay)
   const [from, setFrom] = useState<{ page: number; id: number } | null>(null)
   const shown = useRef(0)
 
@@ -64,8 +79,13 @@ export default function PanelSwitch({
   const outline = `drop-shadow(3px 0 0 ${ink}) drop-shadow(-3px 0 0 ${ink}) drop-shadow(0 3px 0 ${ink}) drop-shadow(0 -3px 0 ${ink})`
 
   return (
-    <div ref={ref} tabIndex={0} className={`relative size-full touch-none overflow-hidden bg-black outline-none ${className}`}>
-      <style>{`
+    <div
+      data-pager
+      ref={ref}
+      tabIndex={0}
+      className={`relative size-full touch-pan-x overflow-hidden bg-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-400 ${className}`}
+    >
+      <style>{`@media(prefers-reduced-motion:reduce){[data-pager] *{animation:none!important;transition:none!important}}
         ${keyframes}
         @keyframes panel-switch-paper { 0% { opacity: 0 } 15%, 85% { opacity: 1 } 100% { opacity: 0 } }
         @keyframes panel-switch-outline { 0%, 76% { filter: ${outline} } 90%, 100% { filter: none } }
@@ -75,22 +95,39 @@ export default function PanelSwitch({
       {from && (
         <>
           {/* The old page turns to paper, with focus lines flashing across it */}
-          <div className="absolute inset-0 z-10" style={{ background: paper, animation: `panel-switch-paper ${duration}ms linear both` }} />
+          <div
+            className="absolute inset-0 z-10"
+            style={{
+              background: paper,
+              animation: `panel-switch-paper ${duration}ms linear both`,
+            }}
+          />
           <div
             aria-hidden
             className="absolute inset-0 z-10"
             style={{
               background: `repeating-conic-gradient(from 0deg at 50% 50%, ${ink} 0deg 1deg, transparent 1deg 6deg)`,
               maskImage: 'radial-gradient(circle, transparent 20%, black 70%)',
-              WebkitMaskImage: 'radial-gradient(circle, transparent 20%, black 70%)',
+              WebkitMaskImage:
+                'radial-gradient(circle, transparent 20%, black 70%)',
               animation: `panel-switch-lines ${duration}ms ease-out both`,
             }}
           />
           {PANELS.map((_, i) => (
-            <div key={`${from.id}-${i}`} className="absolute inset-0 z-20" style={{ animation: `panel-switch-outline ${duration}ms linear ${i * 40}ms both` } as CSSProperties}>
+            <div
+              key={`${from.id}-${i}`}
+              className="absolute inset-0 z-20"
+              style={
+                {
+                  animation: `panel-switch-outline ${duration}ms linear ${i * 40}ms both`,
+                } as CSSProperties
+              }
+            >
               <div
                 className="absolute inset-0"
-                style={{ animation: `panel-switch-${i} ${duration}ms cubic-bezier(.2,1.1,.3,1) ${i * 40}ms both` }}
+                style={{
+                  animation: `panel-switch-${i} ${duration}ms cubic-bezier(.2,1.1,.3,1) ${i * 40}ms both`,
+                }}
               >
                 {pages[index]}
               </div>
@@ -119,6 +156,13 @@ function PageDots({
           key={i}
           aria-label={`Go to page ${i + 1}`}
           onClick={() => onSelect(i)}
+          aria-current={i === index ? 'step' : undefined}
+          style={{
+            minWidth: 24,
+            minHeight: 24,
+            border: '8px solid transparent',
+            backgroundClip: 'padding-box',
+          }}
           className={`w-1.5 rounded-full bg-white transition-all duration-500 ${
             i === index ? 'h-7' : 'h-1.5 opacity-50 hover:opacity-90'
           }`}
@@ -136,14 +180,22 @@ function usePager(count: number, cooldown: number, autoPlay?: number) {
   const [index, setIndex] = useState(0)
   const current = useRef(0)
   const locked = useRef(false)
+  const unlock = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  useEffect(() => () => clearTimeout(unlock.current), [])
 
   const go = useCallback(
     (next: number) => {
-      if (locked.current || next < 0 || next >= count || next === current.current) return
+      if (
+        locked.current ||
+        next < 0 ||
+        next >= count ||
+        next === current.current
+      )
+        return
       locked.current = true
       current.current = next
       setIndex(next)
-      setTimeout(() => {
+      unlock.current = setTimeout(() => {
         locked.current = false
       }, cooldown)
     },
@@ -157,17 +209,24 @@ function usePager(count: number, cooldown: number, autoPlay?: number) {
     let lastWheel = 0
     const step = (dir: number) => go(current.current + dir)
     const atEdge = (dir: number) =>
-      (dir < 0 && current.current === 0) || (dir > 0 && current.current === count - 1)
+      (dir < 0 && current.current === 0) ||
+      (dir > 0 && current.current === count - 1)
 
     const onWheel = (e: WheelEvent) => {
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return
       const dir = Math.sign(e.deltaY)
-      if (!dir || atEdge(dir)) return
-      e.preventDefault()
-      // Only react to a new gesture, not the long tail of trackpad momentum
+      if (!dir) return
       const now = performance.now()
-      const fresh = now - lastWheel > 200
+      const fresh = now - lastWheel > 220
       lastWheel = now
-      if (fresh || Math.abs(e.deltaY) > 40) step(dir)
+      // Swallow momentum until the gesture ends, including at the final page.
+      if (locked.current || !fresh) {
+        e.preventDefault()
+        return
+      }
+      if (atEdge(dir)) return
+      e.preventDefault()
+      step(dir)
     }
     const onTouchStart = (e: TouchEvent) => {
       touchY = e.touches[0].clientY
@@ -182,7 +241,7 @@ function usePager(count: number, cooldown: number, autoPlay?: number) {
         : ['ArrowUp', 'PageUp'].includes(e.key)
           ? -1
           : 0
-      if (!dir) return
+      if (!dir || atEdge(dir)) return
       e.preventDefault()
       step(dir)
     }

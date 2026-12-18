@@ -18,10 +18,10 @@ export default function LabShowcase() {
         </Link>
       }
     >
-      <div className="grid grid-cols-2 gap-3 sm:gap-5">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-4 sm:gap-5">
         {featured.map((slug, i) => (
           <Reveal key={slug} delay={(i % 2) * 100} className="h-full">
-            <LabCard item={getComponent(slug)} height="h-40 sm:h-72" compact />
+            <LabCard item={getComponent(slug)} height="h-40 sm:h-60" compact />
           </Reveal>
         ))}
       </div>

@@ -3,22 +3,48 @@
 // changing the site key next to the slug.
 
 export const inspirationNote =
-  'Only the look was borrowed. All the development work was done with AI.'
+  'Adapted from the credited reference and fine-tuned for this Lab.'
 
 const sites = {
-  aceternity: { name: 'Aceternity UI', url: 'https://ui.aceternity.com/components' },
+  heatwave: {
+    name: 'React Bits · Heatwave (free)',
+    url: 'https://reactbits.dev/backgrounds/heatwave',
+  },
+  linespiral: {
+    name: 'React Bits · Line Spiral (free)',
+    url: 'https://reactbits.dev/backgrounds/line-spiral',
+  },
+  reactbitspro: {
+    name: 'React Bits Pro · original interpretation',
+    url: 'https://pro.reactbits.dev',
+  },
+  aceternity: {
+    name: 'Aceternity UI',
+    url: 'https://ui.aceternity.com/components',
+  },
   magic: { name: 'Magic UI', url: 'https://magicui.design/docs/components' },
   reactbits: { name: 'React Bits', url: 'https://reactbits.dev' },
   skiper: { name: 'Skiper UI', url: 'https://skiper-ui.com' },
-  kimi: { name: 'Kimi K3.1 Pro blog', url: 'https://www.kimi.ai/blog/kimi-k3-1-pro' },
+  kimi: {
+    name: 'Kimi K3.1 Pro blog',
+    url: 'https://www.kimi.ai/blog/kimi-k3-1-pro',
+  },
   uiverse: { name: 'uiverse.io', url: 'https://uiverse.io' },
   shadcn: { name: 'shadcn/ui', url: 'https://ui.shadcn.com/docs/components' },
   taste: { name: 'Taste Skill', url: 'https://www.tasteskill.dev' },
   // No outside reference: the idea was made up for this Lab
-  original: { name: 'nothing in particular. An original for this Lab', url: null },
+  original: {
+    name: 'nothing in particular. An original for this Lab',
+    url: null,
+  },
 }
 
 const bySlug = {
+  heatwave: 'heatwave',
+  'line-spiral': 'linespiral',
+  'stipple-gradient': 'reactbitspro',
+  'dither-wave': 'reactbitspro',
+
   // New in this drop
   'scroll-drum': 'taste',
   'closing-scene': 'taste',
@@ -129,4 +155,18 @@ const bySlug = {
   'zoom-switch': 'skiper',
 }
 
-export const inspirationFor = (slug) => sites[bySlug[slug]] ?? sites.uiverse
+const references = {
+  'liquid-text': { name: 'Paper Shaders', url: 'https://shaders.paper.design/liquid-metal' },
+'water':{name:'Paper Shaders',url:'https://shaders.paper.design/water'},
+'liquid-metal':{name:'Paper Shaders',url:'https://shaders.paper.design/liquid-metal'},
+'fluted-glass':{name:'Paper Shaders',url:'https://shaders.paper.design/fluted-glass'},
+'smoke-ring':{name:'Paper Shaders',url:'https://shaders.paper.design/smoke-ring'},
+'particle-disintegration':{name:'Codrops',url:'https://tympanus.net/Development/ParticleEffectsButtons/'},
+'distorted-button':{name:'Codrops',url:'https://tympanus.net/Development/DistortedButtonEffects/'},
+'morphing-text':{name:'Magic UI',url:'https://magicui.design/docs/components/morphing-text'},
+'highlighter':{name:'Magic UI',url:'https://magicui.design/docs/components/highlighter'},
+'safari':{name:'Magic UI',url:'https://magicui.design/docs/components/safari'},
+'iphone':{name:'Magic UI',url:'https://magicui.design/docs/components/iphone'},
+'android':{name:'Magic UI',url:'https://magicui.design/docs/components/android'}
+}
+export const inspirationFor = (slug) => references[slug] ?? sites[bySlug[slug]] ?? sites.uiverse

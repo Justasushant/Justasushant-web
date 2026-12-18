@@ -3,6 +3,23 @@
 // and an "Updated" badge for one week after `updated`.
 
 const added = {
+  'water': '2026-12-14',
+  'liquid-metal': '2026-12-14',
+  'fluted-glass': '2026-12-14',
+  'smoke-ring': '2026-12-14',
+  'particle-disintegration': '2026-12-14',
+  'distorted-button': '2026-12-14',
+  'morphing-text': '2026-12-14',
+  'highlighter': '2026-12-14',
+  'safari': '2026-12-14',
+  'iphone': '2026-12-14',
+  'android': '2026-12-14',
+  'liquid-text': '2026-12-14',
+  heatwave: '2026-12-06',
+  'line-spiral': '2026-12-06',
+  'stipple-gradient': '2026-12-06',
+  'dither-wave': '2026-12-06',
+
   'scroll-drum': '2026-11-08',
   'closing-scene': '2026-11-08',
   'manga-loader': '2026-10-30',
@@ -58,7 +75,8 @@ const updated = {
 }
 
 const DAY = 24 * 60 * 60 * 1000
-const within = (date, days) => date && Date.now() - new Date(date).getTime() < days * DAY
+const within = (date, days) =>
+  date && Date.now() - new Date(date).getTime() < days * DAY
 
 // 'new', 'updated' or null
 export const badgeFor = (slug) =>

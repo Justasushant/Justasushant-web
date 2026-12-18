@@ -1,12 +1,12 @@
 // Turns page metadata (see meta.js) into <head> tags. The same list is
 // rendered to HTML at build time and applied to the live document at runtime.
 import { site } from '../data/site.js'
-import { OG_IMAGE, SITE_NAME, SITE_URL, absoluteUrl } from './meta.js'
+import { OG_IMAGE, SITE_NAME, SITE_URL, absoluteUrl, baseSchema } from './meta.js'
 
 export function headTags(meta) {
   const url = absoluteUrl(meta.path)
   const image = `${SITE_URL}${meta.image ?? OG_IMAGE}`
-  const imageAlt = `${site.name}: frontend developer and React UI component Lab`
+  const imageAlt = `Illustrated portrait of ${site.name} in front of orange SUSHANT lettering. Frontend developer and co-founder of CONEIZ Enterprises.`
 
   return [
     ['meta', { name: 'description', content: meta.description }],
@@ -29,6 +29,8 @@ export function headTags(meta) {
     ['meta', { property: 'og:description', content: meta.description }],
     ['meta', { property: 'og:url', content: url }],
     ['meta', { property: 'og:image', content: image }],
+    ['meta', { property: 'og:image:secure_url', content: image }],
+    ['meta', { property: 'og:image:type', content: 'image/png' }],
     ['meta', { property: 'og:image:width', content: '1200' }],
     ['meta', { property: 'og:image:height', content: '630' }],
     ['meta', { property: 'og:image:alt', content: imageAlt }],
@@ -37,13 +39,20 @@ export function headTags(meta) {
     ['meta', { name: 'twitter:description', content: meta.description }],
     ['meta', { name: 'twitter:image', content: image }],
     ['meta', { name: 'twitter:image:alt', content: imageAlt }],
+    ...(meta.path === '/' ? [
+      ['link', { rel: 'preload', as: 'image', href: '/images/sushant-avatar-mobile.webp', media: '(max-width: 640px)', fetchpriority: 'high' }],
+      ['link', { rel: 'preload', as: 'image', href: '/images/sushant-avatar.webp', media: '(min-width: 641px)', fetchpriority: 'high' }],
+    ] : []),
   ]
 }
 
-export const jsonLd = (meta) =>
-  meta.jsonLd.length ? { '@context': 'https://schema.org', '@graph': meta.jsonLd } : null
+export const jsonLd = meta => {
+  if (!meta.jsonLd.length) return null
+  const nodes = new Map([...baseSchema, ...meta.jsonLd].map(node => [node['@id'] || JSON.stringify(node), node]))
+  return { '@context': 'https://schema.org', '@graph': [...nodes.values()] }
+}
 
-const escapeHtml = (value) =>
+export const escapeHtml = (value) =>
   String(value)
     .replace(/&/g, '&amp;')
     .replace(/"/g, '&quot;')
@@ -85,13 +94,15 @@ export function applyHead(meta) {
 
   for (const [tag, attrs] of headTags(meta)) {
     const key = attrs.name ? 'name' : attrs.property ? 'property' : 'rel'
-    let el = document.head.querySelector(`${tag}[${key}="${attrs[key]}"]`)
+    const selector = `${tag}[${key}="${attrs[key]}"]${attrs.media ? `[media="${attrs.media}"]` : ''}`
+    let el = document.head.querySelector(selector)
     if (!el) {
       el = document.createElement(tag)
       document.head.appendChild(el)
     }
     for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v)
   }
+  if (meta.path !== '/') document.head.querySelectorAll('link[rel="preload"][as="image"]').forEach(el => el.remove())
 
   document.head.querySelectorAll('script[data-seo="jsonld"]').forEach((el) => el.remove())
   const data = jsonLd(meta)

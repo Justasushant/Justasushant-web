@@ -6,6 +6,7 @@ import LabShowcase from '../components/LabShowcase.jsx'
 import About from '../components/About.jsx'
 import Contact from '../components/Contact.jsx'
 import Footer from '../components/Footer.jsx'
+import GamesGallery from '../components/GamesGallery.jsx'
 import { ClosingSection } from '../components/HomeScenes.jsx'
 
 export default function Home() {
@@ -23,8 +24,9 @@ export default function Home() {
       <Nav />
       <main>
         <Hero />
-        <LabShowcase />
         <About />
+        <LabShowcase />
+        <section className="home-games" aria-label="Video games"><GamesGallery /></section>
         <Contact />
         <ClosingSection />
       </main>

@@ -45,7 +45,7 @@ function FeaturedProject({ project }) {
         <p className="font-mono text-xs uppercase tracking-widest text-zinc-500">
           <span className="text-accent">● Live</span> · {project.year}
         </p>
-        <h2 className="text-4xl font-semibold tracking-tight text-white sm:text-5xl">{project.title}</h2>
+        <h2 className="text-3xl font-semibold tracking-tight text-white sm:text-5xl">{project.title}</h2>
         <p className="text-lg leading-relaxed text-zinc-300">{project.description}</p>
         <p className="leading-relaxed text-zinc-500">{project.about}</p>
         <ul className="flex flex-wrap gap-2">
@@ -100,15 +100,12 @@ function ProjectsUI({ mode, setMode }) {
           <h1 className="text-[clamp(3rem,10vw,8rem)] leading-[0.92] tracking-[-0.045em]">
             <GlitchText text="PROJECTS." speed={3} />
           </h1>
-          <p className="mt-6 max-w-2xl text-xl leading-relaxed text-zinc-300 sm:text-2xl">
-            Things I’ve built.{' '}
-            <span className="text-zinc-500">One just shipped, and the rest are still being remixed.</span>
-          </p>
+
           <button
             onClick={() => setMode('terminal')}
             className="mt-5 font-mono text-sm text-zinc-500 transition-colors hover:text-accent"
           >
-            psst: prefer a terminal? switch modes and try <span className="text-accent">ls</span> →
+            Open terminal and try <span className="text-accent">ls</span> →
           </button>
 
           <div className="mt-14 flex flex-col gap-5">

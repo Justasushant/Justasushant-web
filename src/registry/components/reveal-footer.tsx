@@ -23,7 +23,7 @@ const defaultGroups: FooterLinkGroup[] = [
     links: [
       { label: 'Home', href: '/' },
       { label: 'Lab', href: '/lab' },
-      { label: 'Projects', href: '/projects' },
+      { label: 'Open source', href: '/open-source' },
     ],
   },
   {
