@@ -15,7 +15,7 @@ export const ossProjects = [
     stack: ['JavaScript', 'Chrome Manifest V3', 'WebRTC', 'MQTT', 'Web Crypto', 'Vercel', 'MongoDB Atlas'],
     status: 'live',
     preview: 'cover',
-    cover: '/images/listen-together-cover.webp',
+    cover: '/images/listen-together-poster.webp',
     github: 'https://github.com/Justasushant/listen-together',
     download: 'https://github.com/Justasushant/listen-together/releases/latest',
   },

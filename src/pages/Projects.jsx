@@ -31,11 +31,14 @@ function ModeToggle({ mode, onChange }) {
 function FeaturedProject({ project }) {
   return (
     <article className="panel grid overflow-hidden lg:grid-cols-2">
-      <div className="relative grid place-items-center overflow-hidden bg-[#592511] p-5 sm:p-10" style={{backgroundImage:'radial-gradient(ellipse at 25% 15%, #dc8a47, #8e3519 55%, #351710)'}}>
-        <div role="img" aria-label={`${project.title} side panel in dark and light mode`} className="relative flex w-full max-w-xl items-center justify-center gap-[6%] py-[5%]">
-          <div className="w-[39%] rounded-[9%/4%] shadow-[0_20px_45px_#25100480]" style={{aspectRatio:'368 / 780',backgroundImage:`url(${project.cover})`,backgroundSize:'326.087% 115.385%',backgroundPosition:'24.279% 33.333%'}} />
-          <div className="mt-[10%] w-[39%] rounded-[9%/4%] shadow-[0_20px_45px_#25100480]" style={{aspectRatio:'368 / 780',backgroundImage:`url(${project.cover})`,backgroundSize:'326.087% 115.385%',backgroundPosition:'75.721% 66.667%'}} />
-        </div>
+      <div className="grid items-center bg-[#161337]">
+        <img
+          src={project.cover}
+          alt="Two listeners connected by a headphone cable in front of a golden record"
+          width="1448"
+          height="1086"
+          className="h-auto w-full"
+        />
       </div>
       <div className="flex flex-col justify-center gap-5 p-6 sm:p-10">
         <p className="font-mono text-xs uppercase tracking-widest text-zinc-500">
