@@ -40,8 +40,12 @@ export default function VinylAlbumCard({
         if (e.currentTarget.matches(":focus-visible")) setIsHovered(true);
       }}
       onBlur={() => setIsHovered(false)}
-      onPointerDown={(e) => {
-        if (e.pointerType !== "mouse") setIsHovered((v) => !v);
+      onClick={(e) => {
+        if (
+          "pointerType" in e.nativeEvent &&
+          e.nativeEvent.pointerType !== "mouse"
+        )
+          setIsHovered((v) => !v);
       }}
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") {
@@ -58,112 +62,124 @@ export default function VinylAlbumCard({
     >
       <div className="relative z-10 flex h-[min(54cqw,65cqh)] w-[min(54cqw,65cqh)] items-center justify-center">
         <motion.div
-          className={cn(
-            "absolute flex h-[min(54cqw,65cqh)] w-[min(54cqw,65cqh)] items-center justify-center overflow-hidden rounded-full border border-neutral-800 transition-colors duration-300",
-            isDarkMode
-              ? "bg-[#e5e5e5] bg-gradient-to-tr from-cyan-400/10 via-pink-400/10 to-yellow-400/10"
-              : "bg-[#0b0b0e]",
-          )}
-          initial={{ x: 0, rotate: 0 }}
-          animate={{
-            x: isHovered ? "43%" : "0%",
-            rotate: isHovered && !reduceMotion ? 180 : 0,
-          }}
-          transition={{ type: "spring", stiffness: 80, damping: 15, mass: 1 }}
+          data-vinyl-slide=""
+          className="absolute h-[min(54cqw,65cqh)] w-[min(54cqw,65cqh)]"
+          initial={false}
+          animate={{ x: isHovered ? "38%" : "16%" }}
+          transition={
+            reduceMotion
+              ? { duration: 0 }
+              : { type: "spring", stiffness: 80, damping: 15, mass: 1 }
+          }
         >
           <div
+            data-vinyl-record=""
             className={cn(
-              "absolute inset-1 rounded-full border",
-              isDarkMode ? "border-white/20" : "border-[#1a1a1a]",
+              "absolute flex size-full animate-spin items-center justify-center overflow-hidden rounded-full border border-neutral-800 transition-colors duration-300",
+              isDarkMode
+                ? "bg-[#e5e5e5] bg-gradient-to-tr from-cyan-400/10 via-pink-400/10 to-yellow-400/10"
+                : "bg-[#0b0b0e]",
             )}
-          />
-          <div
-            className={cn(
-              "absolute inset-2 rounded-full border",
-              isDarkMode ? "border-white/20" : "border-[#111]",
-            )}
-          />
-          <div
-            className={cn(
-              "absolute inset-4 rounded-full border",
-              isDarkMode ? "border-white/20" : "border-[#1a1a1a]",
-            )}
-          />
-          <div
-            className={cn(
-              "absolute inset-6 rounded-full border",
-              isDarkMode ? "border-white/20" : "border-[#111]",
-            )}
-          />
-          <div
-            className={cn(
-              "absolute inset-8 rounded-full border",
-              isDarkMode ? "border-white/20" : "border-[#1a1a1a]",
-            )}
-          />
-          <div
-            className={cn(
-              "absolute inset-10 rounded-full border",
-              isDarkMode ? "border-white/20" : "border-[#111]",
-            )}
-          />
-          <div
-            className={cn(
-              "absolute inset-12 rounded-full border",
-              isDarkMode ? "border-white/20" : "border-[#1a1a1a]",
-            )}
-          />
-          <div
-            className={cn(
-              "absolute inset-16 rounded-full border",
-              isDarkMode ? "border-white/20" : "border-[#111]",
-            )}
-          />
-          <div
-            className={cn(
-              "absolute inset-20 rounded-full border",
-              isDarkMode ? "border-white/20" : "border-[#1a1a1a]",
-            )}
-          />
-          <div
-            className={cn(
-              "absolute inset-24 rounded-full border",
-              isDarkMode ? "border-white/20" : "border-[#111]",
-            )}
-          />
-          <div
-            className={cn(
-              "absolute inset-28 rounded-full border",
-              isDarkMode ? "border-white/20" : "border-[#1a1a1a]",
-            )}
-          />
-
-          <div className="relative flex h-24 w-24 items-center justify-center overflow-hidden rounded-full bg-white">
-            <img
-              src={coverImage}
-              alt="label"
-              className="absolute inset-0 h-full w-full object-contain"
+            style={{
+              animationDuration: "1.8s",
+              animationPlayState:
+                isHovered && !reduceMotion ? "running" : "paused",
+            }}
+          >
+            <div
+              className={cn(
+                "absolute inset-1 rounded-full border",
+                isDarkMode ? "border-white/20" : "border-[#1a1a1a]",
+              )}
             />
-            <div className="z-10 h-3 w-3 rounded-full bg-[#0f0f0f] shadow-inner ring-1 ring-black/50" />
-            <div className="absolute inset-0 rounded-full ring-2 inset-ring ring-black/20" />
-          </div>
+            <div
+              className={cn(
+                "absolute inset-2 rounded-full border",
+                isDarkMode ? "border-white/20" : "border-[#111]",
+              )}
+            />
+            <div
+              className={cn(
+                "absolute inset-4 rounded-full border",
+                isDarkMode ? "border-white/20" : "border-[#1a1a1a]",
+              )}
+            />
+            <div
+              className={cn(
+                "absolute inset-6 rounded-full border",
+                isDarkMode ? "border-white/20" : "border-[#111]",
+              )}
+            />
+            <div
+              className={cn(
+                "absolute inset-8 rounded-full border",
+                isDarkMode ? "border-white/20" : "border-[#1a1a1a]",
+              )}
+            />
+            <div
+              className={cn(
+                "absolute inset-10 rounded-full border",
+                isDarkMode ? "border-white/20" : "border-[#111]",
+              )}
+            />
+            <div
+              className={cn(
+                "absolute inset-12 rounded-full border",
+                isDarkMode ? "border-white/20" : "border-[#1a1a1a]",
+              )}
+            />
+            <div
+              className={cn(
+                "absolute inset-16 rounded-full border",
+                isDarkMode ? "border-white/20" : "border-[#111]",
+              )}
+            />
+            <div
+              className={cn(
+                "absolute inset-20 rounded-full border",
+                isDarkMode ? "border-white/20" : "border-[#1a1a1a]",
+              )}
+            />
+            <div
+              className={cn(
+                "absolute inset-24 rounded-full border",
+                isDarkMode ? "border-white/20" : "border-[#111]",
+              )}
+            />
+            <div
+              className={cn(
+                "absolute inset-28 rounded-full border",
+                isDarkMode ? "border-white/20" : "border-[#1a1a1a]",
+              )}
+            />
 
-          <div
-            className={cn(
-              "pointer-events-none absolute inset-0 rotate-45 bg-gradient-to-tr mix-blend-overlay",
-              isDarkMode
-                ? "from-cyan-400/30 via-pink-400/30 to-yellow-400/30"
-                : "from-transparent via-white/10 to-transparent",
-            )}
-          />
-          <div
-            className={cn(
-              "pointer-events-none absolute inset-0 -rotate-45 bg-gradient-to-br mix-blend-overlay",
-              isDarkMode
-                ? "from-cyan-400/20 via-pink-400/20 to-yellow-400/20"
-                : "from-transparent via-white/5 to-transparent",
-            )}
-          />
+            <div className="relative flex h-24 w-24 items-center justify-center overflow-hidden rounded-full bg-white">
+              <img
+                src={coverImage}
+                alt="label"
+                className="absolute inset-0 h-full w-full object-contain"
+              />
+              <div className="z-10 h-3 w-3 rounded-full bg-[#0f0f0f] shadow-inner ring-1 ring-black/50" />
+              <div className="absolute inset-0 rounded-full ring-2 inset-ring ring-black/20" />
+            </div>
+
+            <div
+              className={cn(
+                "pointer-events-none absolute inset-0 rotate-45 bg-gradient-to-tr mix-blend-overlay",
+                isDarkMode
+                  ? "from-cyan-400/30 via-pink-400/30 to-yellow-400/30"
+                  : "from-transparent via-white/10 to-transparent",
+              )}
+            />
+            <div
+              className={cn(
+                "pointer-events-none absolute inset-0 -rotate-45 bg-gradient-to-br mix-blend-overlay",
+                isDarkMode
+                  ? "from-cyan-400/20 via-pink-400/20 to-yellow-400/20"
+                  : "from-transparent via-white/5 to-transparent",
+              )}
+            />
+          </div>
         </motion.div>
 
         <motion.div
