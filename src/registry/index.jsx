@@ -3,6 +3,7 @@
 // then add an entry to the matching file in src/registry/catalog/.
 
 import showcase from './catalog/showcase.jsx'
+import newInteractions from './catalog/new-interactions.jsx'
 import lightStudies from './catalog/light-studies.jsx'
 import transitions from './catalog/transitions.jsx'
 import buttons from './catalog/buttons.jsx'
@@ -18,6 +19,7 @@ import { defaultsOf, indent } from './controls.js'
 
 // Categories A→Z, and components A→Z inside each category
 export const components = [
+  ...newInteractions,
   ...showcase,
   ...backgrounds,
   ...lightStudies,
@@ -52,6 +54,9 @@ const tsxSources = import.meta.glob(
     './components/*.tsx',
     '!./components/heatwave.tsx',
     '!./components/line-spiral.tsx',
+    '!./components/liquid-drag.tsx',
+    '!./components/raindrop-shader.tsx',
+    '!./components/vinyl-album-card.tsx',
   ],
   {
     query: '?tsx-src',
@@ -63,6 +68,9 @@ const jsxSources = import.meta.glob(
     './components/*.tsx',
     '!./components/heatwave.tsx',
     '!./components/line-spiral.tsx',
+    '!./components/liquid-drag.tsx',
+    '!./components/raindrop-shader.tsx',
+    '!./components/vinyl-album-card.tsx',
   ],
   {
     query: '?jsx-src',

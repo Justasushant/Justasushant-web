@@ -156,6 +156,13 @@ const bySlug = {
 }
 
 const references = {
+  'vinyl-album-card': { name: 'Great UI · Saurabh Sharma', url: 'https://21st.dev/@saurabh-2607/components/great-ui-vinyl-album-card' },
+  'raindrop-shader': { name: 'Aceternity UI', url: 'https://ui.aceternity.com/components/raindrop-shader' },
+  'burn-carousel': { name: 'Aceternity UI · original interpretation', url: 'https://ui.aceternity.com/interactions/burn-carousel' },
+  'paper-plane-send': { name: 'xevrion · MIT', url: 'https://lab.xevrion.dev/lab/send-button' },
+  'pixel-prompt-button': { name: 'Aceternity UI · original interpretation', url: 'https://ui.aceternity.com/interactions/pixel-prompt-button' },
+  'infinite-image-field': { name: 'Componentry · Harsh Jadhav', url: 'https://21st.dev/@harshjadhavconnect/components/infinite-image-field' },
+  'liquid-drag': { name: 'React Bits · David Haz', url: 'https://reactbits.dev/components/liquid-drag' },
   'liquid-text': { name: 'Paper Shaders', url: 'https://shaders.paper.design/liquid-metal' },
 'water':{name:'Paper Shaders',url:'https://shaders.paper.design/water'},
 'liquid-metal':{name:'Paper Shaders',url:'https://shaders.paper.design/liquid-metal'},

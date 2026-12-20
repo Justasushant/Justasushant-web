@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import './DirectChat.css'
+import PaperPlaneSend from '../registry/components/paper-plane-send.tsx'
 
 const storageKey='sushant-direct-chat-v1'
 function restored(){try{return JSON.parse(localStorage.getItem(storageKey))}catch{return null}}
@@ -41,8 +42,8 @@ export default function DirectChat(){
     return()=>{document.body.style.overflow=previous;window.visualViewport?.removeEventListener('resize',update)}
   },[open])
   function close(){if(session&&messages.length)save({...session,seen:messages.at(-1).seq});setOpen(false);toggle.current?.focus()}
-  async function send(event){
-    event.preventDefault();const text=draft.trim();if(!text||sending)return
+  async function send(){
+    const text=draft.trim();if(!text||sending)return false
     let current=session||newSession(name.trim())
     if(!session)save(current)
     if(pending.current?.text!==text)pending.current={text,id:crypto.randomUUID()}
@@ -50,8 +51,8 @@ export default function DirectChat(){
     try{
       const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${current.token}`},body:JSON.stringify({action:current.started?'send':'start',id:current.id,name:current.name||name,text,clientId:pending.current.id}),signal:AbortSignal.timeout(12000)})
       const result=await response.json();if(!response.ok)throw new Error(result.error||'Message not sent. Please retry.')
-      save({...current,started:true});setMessages(result.messages);setDraft('');pending.current=null
-    }catch(cause){setError(cause.name==='TimeoutError'?'Could not confirm delivery. Retry to send safely.':cause.message||'Message not sent. Please retry.')}
+      save({...current,started:true});setMessages(result.messages);setDraft('');pending.current=null;return true
+    }catch(cause){setError(cause.name==='TimeoutError'?'Could not confirm delivery. Retry to send safely.':cause.message||'Message not sent. Please retry.');return false}
     finally{setSending(false);input.current?.focus()}
   }
   return <div className="direct-chat" data-open={open}>
@@ -63,9 +64,9 @@ export default function DirectChat(){
         {!messages.length&&<div className="direct-chat__welcome"><p>Hey, what’s on your mind?</p><span>Ask a question, share an idea, or just say hi. I’ll reply here when I’m at my desk.</span></div>}
         {messages.map(message=><article className="direct-chat__message" data-author={message.role} key={message.id}><span>{message.role==='sushant'?'Sushant':'You'}</span><p>{message.text}</p><time dateTime={new Date(message.createdAt).toISOString()}>{new Date(message.createdAt).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</time></article>)}<div ref={end}/>
       </div>
-      <form onSubmit={send}>
+      <form onSubmit={event=>{event.preventDefault();event.currentTarget.querySelector("[data-paper-plane]")?.click()}}>
         {!session?.started&&<label className="direct-chat__name"><span>Your name <small>(optional)</small></span><input maxLength="60" value={name} onChange={e=>setName(e.target.value)} autoComplete="given-name" placeholder="What should I call you?"/></label>}
-        <label className="sr-only" htmlFor="direct-chat-message">Your message</label><div className="direct-chat__composer"><textarea id="direct-chat-message" ref={input} maxLength="2000" rows="2" placeholder="Write to me…" value={draft} onChange={e=>setDraft(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send(e)}}}/><button type="submit" disabled={sending||!draft.trim()} aria-label="Send message">{sending?'…':'↑'}</button></div>
+        <label className="sr-only" htmlFor="direct-chat-message">Your message</label><div className="direct-chat__composer"><textarea id="direct-chat-message" ref={input} maxLength="2000" rows="2" placeholder="Write to me…" value={draft} onChange={e=>setDraft(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();e.currentTarget.form.requestSubmit()}}}/><PaperPlaneSend iconOnly flightLeft label="Send message" sentLabel="Message sent" disabled={sending||!draft.trim()} onSend={send} /></div>
         {error&&<p className="direct-chat__error" role="status">{error}</p>}<p className="direct-chat__privacy">Replies stay in this browser. Chats expire after 7 days.</p>
       </form>
     </section>}

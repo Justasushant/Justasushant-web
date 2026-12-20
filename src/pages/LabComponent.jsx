@@ -34,7 +34,7 @@ function ComponentView({ item }) {
   const credit = inspirationFor(item.slug)
   const usage = usageSnippet(item, values)
   const filename = tab === 'usage' ? `example.${lang}` : `${item.slug}.${lang}`
-  const install = `npx shadcn@latest add @react-bits/${componentName(item.slug)}-${lang === 'tsx' ? 'TS' : 'JS'}-TW`
+  const install = item.install ?? `npx shadcn@latest add @react-bits/${componentName(item.slug)}-${lang === 'tsx' ? 'TS' : 'JS'}-TW`
 
   useEffect(() => {
     let active = true
@@ -78,7 +78,7 @@ function ComponentView({ item }) {
           <Link to="/lab" className="detail-button">← Back to Lab</Link>
           <div className="lab-document__navigation"><button className="detail-button lg:hidden" onClick={() => setDrawer(true)}>All components</button><Link className="detail-button" to={`/lab/${previous.slug}`} aria-label={`Previous: ${previous.name}`}>←</Link><Link className="detail-button" to={`/lab/${next.slug}`} aria-label={`Next: ${next.name}`}>→</Link></div>
           <p className="lab-document__category">Lab / {item.category}</p><h1>{item.name}</h1><p>{item.description}</p>
-          <p className="lab-document__credit">{item.sourceUrl ? 'Built with ' : 'Inspired by '}<a href={credit.url} target="_blank" rel="noreferrer">{credit.name} ↗</a>{item.sourceUrl && ' · Adapted from David Haz’s original React Bits source.'}</p>
+          <p className="lab-document__credit">{item.sourceUrl ? 'Built with ' : 'Inspired by '}<a href={credit.url} target="_blank" rel="noreferrer">{credit.name} ↗</a>{item.sourceUrl && ' · Uses the original component with portfolio-specific adjustments.'}</p>
           {item.moreButtons && <p className="lab-document__credit">For more buttons like this, visit <a href={credit.url} target="_blank" rel="noreferrer">the full Codrops collection ↗</a>.</p>}
         </header>
 

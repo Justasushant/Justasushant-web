@@ -3,6 +3,13 @@
 // and an "Updated" badge for one week after `updated`.
 
 const added = {
+  'vinyl-album-card': '2026-12-20',
+  'raindrop-shader': '2026-12-20',
+  'burn-carousel': '2026-12-20',
+  'paper-plane-send': '2026-12-20',
+  'pixel-prompt-button': '2026-12-20',
+  'infinite-image-field': '2026-12-20',
+  'liquid-drag': '2026-12-20',
   'water': '2026-12-14',
   'liquid-metal': '2026-12-14',
   'fluted-glass': '2026-12-14',

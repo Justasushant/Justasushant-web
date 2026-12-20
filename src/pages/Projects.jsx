@@ -3,7 +3,7 @@ import Nav from '../components/Nav.jsx'
 import Footer from '../components/Footer.jsx'
 import OssTerminal from '../components/OssTerminal.jsx'
 import { ossProjects } from '../data/opensource.js'
-import GlitchText from '../registry/components/glitch-text.tsx'
+import VinylAlbumCard from '../registry/components/vinyl-album-card.tsx'
 
 function ModeToggle({ mode, onChange }) {
   const option = (value, label, icon) => (
@@ -30,17 +30,13 @@ function ModeToggle({ mode, onChange }) {
 
 function FeaturedProject({ project }) {
   return (
-    <article className="panel grid overflow-hidden lg:grid-cols-2">
-      <div className="grid items-center bg-[#161337]">
-        <img
-          src={project.cover}
-          alt="Two listeners connected by a headphone cable in front of a golden record"
-          width="1448"
-          height="1086"
-          className="h-auto w-full"
-        />
+    <article className="panel grid grid-cols-1 overflow-hidden lg:grid-cols-2">
+      <div className="relative min-w-0 min-h-[300px] aspect-[4/3] lg:aspect-auto bg-[#161337]">
+        <div className="absolute inset-0">
+          <VinylAlbumCard coverImage={project.cover} title={project.title} showDetails={false} />
+        </div>
       </div>
-      <div className="flex flex-col justify-center gap-5 p-6 sm:p-10">
+      <div className="flex min-w-0 flex-col justify-center gap-5 p-6 sm:p-10">
         <p className="font-mono text-xs uppercase tracking-widest text-zinc-500">
           <span className="text-accent">● Live</span> · {project.year}
         </p>
