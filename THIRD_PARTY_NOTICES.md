@@ -117,4 +117,11 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-Liquid Drag demo artwork from the official React Bits Liquid Drag example, cached with the application for reliable previews. Product names and designs belong to their respective owners.
+Liquid Drag uses product photographs by Evan-Amos from Wikimedia Commons, released into the public domain. The images have been resized and converted to WebP.
+
+- [Game Boy Color](https://commons.wikimedia.org/wiki/File:Game-Boy-Color-Purple.png) — Evan-Amos, public domain.
+- [Game Boy Advance](https://commons.wikimedia.org/wiki/File:Nintendo-Game-Boy-Advance-Milky-Blue-FL.png) — Evan-Amos, public domain.
+- [PSP Go](https://commons.wikimedia.org/wiki/File:PSP-Go-FL-Open.png) — Evan-Amos, public domain.
+- [GameCube](https://commons.wikimedia.org/wiki/File:GameCube-Console-Set.png) — Evan-Amos, public domain.
+
+Product names and designs belong to their respective owners.

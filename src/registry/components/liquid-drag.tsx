@@ -2,6 +2,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { liquidDragItems } from '../../data/liquid-drag-items.js';
 
 export type LiquidDragItem = {
   title: string;
@@ -36,36 +37,7 @@ export type LiquidDragProps = {
   ariaLabel?: string;
 };
 
-const DEFAULT_ITEMS = [
-  {
-    title: 'iMac G3™',
-    image: '/images/liquid-drag/imac-g3.webp',
-    background: '#b7dfe7',
-    color: '#0d2630',
-    imageScale: 1.22
-  },
-  {
-    title: 'iBook G3™',
-    image: '/images/liquid-drag/ibook.webp',
-    background: '#f4d0b1',
-    color: '#301c15',
-    imageScale: 1.16
-  },
-  {
-    title: 'iPod™',
-    image: '/images/liquid-drag/ipod.webp',
-    background: '#c7cfee',
-    color: '#171a2a',
-    imageScale: 1.16
-  },
-  {
-    title: 'Macintosh™',
-    image: '/images/liquid-drag/macintosh.webp',
-    background: '#e8decc',
-    color: '#2a231c',
-    imageScale: 1.2
-  }
-];
+const DEFAULT_ITEMS = liquidDragItems;
 
 const vertex = `#version 300 es
 out vec2 uv;

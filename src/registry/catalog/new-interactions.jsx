@@ -2,6 +2,7 @@ import { lazy, Suspense } from "react";
 import { bool, color, num, text, jsx } from "../controls.js";
 import { pascal } from "./shared.jsx";
 import { games, gameImage } from "../../data/games.js";
+import { liquidDragItems } from "../../data/liquid-drag-items.js";
 
 const cat = "/images/lab-cat.jpg";
 const poster = "/images/listen-together-poster.webp";
@@ -38,6 +39,11 @@ function component(
       for (const key of ["src", "coverImage"])
         if (values[key]) values[key] = absolute(values[key]);
       if (values.images) values.images = values.images.map(absolute);
+      if (values.items)
+        values.items = values.items.map((item) => ({
+          ...item,
+          image: absolute(item.image),
+        }));
       const tag = jsx(pascal(slug), values);
       return fill
         ? '<div className="relative h-96 overflow-hidden">\n  ' +
@@ -159,7 +165,7 @@ export default [
     "liquid-drag",
     "Liquid Drag",
     "Galleries",
-    "Drag through a series of objects with the original React Bits refractive transition.",
+    "Drag through classic gaming consoles with a refractive, liquid-glass transition.",
     {
       duration: num("Duration", 0.85, 0.25, 2, 0.05),
       distortion: num("Distortion", 1, 0, 2, 0.1),
@@ -170,6 +176,10 @@ export default [
       loop: bool("Loop", true),
     },
     () => import("../components/liquid-drag.tsx"),
-    { fill: true, sourceUrl: "https://reactbits.dev/components/liquid-drag" },
+    {
+      fill: true,
+      sourceUrl: "https://reactbits.dev/components/liquid-drag",
+      demoProps: { items: liquidDragItems },
+    },
   ),
 ];
