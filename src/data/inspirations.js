@@ -34,7 +34,7 @@ const sites = {
   taste: { name: 'Taste Skill', url: 'https://www.tasteskill.dev' },
   // No outside reference: the idea was made up for this Lab
   original: {
-    name: 'nothing in particular. An original for this Lab',
+    name: 'Sushant Sharma · Lab implementation',
     url: null,
   },
 }
@@ -156,6 +156,10 @@ const bySlug = {
 }
 
 const references = {
+  'thruster-button': { name: 'Evil Buttons · Radium Coders', url: 'https://21st.dev/@radiumcoders/components/thruster-button' },
+  'progress-fold-button': { name: 'GodUI · Lucas Bassetti', url: 'https://21st.dev/@lucasbassetti/components/progress-fold-button/loading-progress' },
+  'bubble-up-button': { name: 'Sona UI · Dinil Thilakarathne', url: 'https://dev.21st.dev/@sona-ui/components/sona-bubble-up-button' },
+  'ripple-tank': { name: 'Vitrine · Hamza Al-Bulushi', url: 'https://21st.dev/@ham7a311/components/ripple-tank/paper-theme' },
   'vinyl-album-card': { name: 'Great UI · Saurabh Sharma', url: 'https://21st.dev/@saurabh-2607/components/great-ui-vinyl-album-card' },
   'raindrop-shader': { name: 'Aceternity UI', url: 'https://ui.aceternity.com/components/raindrop-shader' },
   'burn-carousel': { name: 'Aceternity UI · original interpretation', url: 'https://ui.aceternity.com/interactions/burn-carousel' },
@@ -176,4 +180,4 @@ const references = {
 'iphone':{name:'Magic UI',url:'https://magicui.design/docs/components/iphone'},
 'android':{name:'Magic UI',url:'https://magicui.design/docs/components/android'}
 }
-export const inspirationFor = (slug) => references[slug] ?? sites[bySlug[slug]] ?? sites.uiverse
+export const inspirationFor = (slug) => references[slug] ?? sites[bySlug[slug]] ?? sites.original

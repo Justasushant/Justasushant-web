@@ -1,12 +1,11 @@
 import { lazy, Suspense } from "react";
 import { bool, color, num, text, jsx } from "../controls.js";
 import { pascal } from "./shared.jsx";
-import { games, gameImage } from "../../data/games.js";
+
 import { liquidDragItems } from "../../data/liquid-drag-items.js";
 
-const cat = "/images/lab-cat.jpg";
 const poster = "/images/listen-together-poster.webp";
-const photos = [cat, poster, ...games.slice(0, 10).map(gameImage)];
+const photos = [poster, ...liquidDragItems.map(item => item.image)];
 const absolute = (src) =>
   src.startsWith("/") ? "https://sushant.coneiz.com" + src : src;
 
@@ -70,10 +69,6 @@ export default [
     () => import("../components/vinyl-album-card.tsx"),
     {
       fill: true,
-      dependency: "motion",
-      sourceUrl: "https://www.great-ui.com/components/vinyl-album-card",
-      install:
-        "npx shadcn@latest add https://www.great-ui.com/r/vinyl-album-card.json",
     },
   ),
   component(
@@ -82,7 +77,7 @@ export default [
     "Backgrounds",
     "Drops collect on glass and leave refracted trails over a photograph.",
     {
-      src: text("Image URL", cat),
+      src: text("Image URL", poster),
       density: num("Density", 0.85, 0.05, 1, 0.05),
       dropSize: num("Drop size", 1.6, 0.5, 3, 0.1),
       fallSpeed: num("Fall speed", 1, 0.1, 3, 0.1),
@@ -94,11 +89,6 @@ export default [
     () => import("../components/raindrop-shader.tsx"),
     {
       fill: true,
-      dependency: "motion",
-      importLine:
-        "import { RaindropShader } from '@/components/ui/raindrop-shader'",
-      sourceUrl: "https://ui.aceternity.com/components/raindrop-shader",
-      install: "npx shadcn@latest add @aceternity/raindrop-shader",
       demoProps: { className: "size-full" },
     },
   ),
@@ -149,7 +139,7 @@ export default [
     "infinite-image-field",
     "Infinite Image Field",
     "Galleries",
-    "Pan a repeating canvas of game artwork in every direction with your pointer.",
+    "Pan a repeating canvas of classic console photographs in every direction.",
     {
       imageWidth: num("Tile width", 150, 75, 290),
       imageHeight: num("Tile height", 95, 60, 250),
@@ -159,7 +149,7 @@ export default [
       borderRadius: num("Corner radius", 6, 0, 24),
     },
     () => import("../components/infinite-image-field.tsx"),
-    { fill: true, demoProps: { images: photos.slice(2) } },
+    { fill: true, demoProps: { images: photos.slice(1) } },
   ),
   component(
     "liquid-drag",
@@ -178,7 +168,7 @@ export default [
     () => import("../components/liquid-drag.tsx"),
     {
       fill: true,
-      sourceUrl: "https://reactbits.dev/components/liquid-drag",
+      dependency: "motion",
       demoProps: { items: liquidDragItems },
     },
   ),

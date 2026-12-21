@@ -3,9 +3,9 @@ import { useEffect, useRef, useState } from "react";
 // Original canvas interpretation of a heat-driven image transition.
 export default function BurnCarousel({
   images = [
-    "/images/lab-cat.jpg",
-    "/images/listen-together-poster.webp",
-    "/images/games/1817190.webp",
+    "https://sushant.coneiz.com/images/listen-together-poster.webp",
+    "https://sushant.coneiz.com/images/liquid-drag/game-boy-color.webp",
+    "https://sushant.coneiz.com/images/liquid-drag/gamecube.webp",
   ],
   duration = 1.4,
   edgeColor = "#ff6b19",

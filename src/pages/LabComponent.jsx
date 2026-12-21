@@ -8,6 +8,7 @@ import { Stage } from '../components/Preview.jsx'
 import { components, getComponent, loadSource, usageSnippet, componentName } from '../registry/index.jsx'
 import { defaultsOf } from '../registry/controls.js'
 import { inspirationFor } from '../data/inspirations.js'
+import { licenseFor } from '../data/labLicenses.js'
 import './LabComponent.css'
 
 export default function LabComponent() {
@@ -32,6 +33,7 @@ function ComponentView({ item }) {
   const previous = components[(index - 1 + components.length) % components.length]
   const next = components[(index + 1) % components.length]
   const credit = inspirationFor(item.slug)
+  const rights = licenseFor(item.slug)
   const usage = usageSnippet(item, values)
   const filename = tab === 'usage' ? `example.${lang}` : `${item.slug}.${lang}`
   const install = item.install ?? `npx shadcn@latest add @react-bits/${componentName(item.slug)}-${lang === 'tsx' ? 'TS' : 'JS'}-TW`
@@ -60,7 +62,7 @@ function ComponentView({ item }) {
       const code = tab === 'usage' ? usage : fullSource
       const prompt = [
         `Add the ${item.name} component to my React project. Inspect the existing project first and adapt this component to its design tokens and layout. Preserve accessibility, responsive behavior, and reduced-motion preferences.`,
-        'The example uses React and Tailwind CSS v4. Check the code for any additional setup. Keep the component in its own file and fix import paths for my project.',
+        'The example uses React and Tailwind CSS v4. Check the code for any additional setup. Keep the component in its own file and fix import paths for my project. Preserve all copyright, licence and attribution notices. Use your own licensed demo images.',
         item.sourceUrl ? `Get the original component from ${item.sourceUrl}. Follow its license and installation instructions. Registry command: ${install}` : `Create components/ui/${item.slug}.${lang} using this complete source:\n\n\`\`\`${lang}\n${fullSource}\n\`\`\``,
         `Use these current customized props:\n\n\`\`\`${lang}\n${usage}\n\`\`\``,
         'Integrate it where appropriate, explain the files changed, and verify the result locally on desktop and mobile.'
@@ -78,7 +80,8 @@ function ComponentView({ item }) {
           <Link to="/lab" className="detail-button">← Back to Lab</Link>
           <div className="lab-document__navigation"><button className="detail-button lg:hidden" onClick={() => setDrawer(true)}>All components</button><Link className="detail-button" to={`/lab/${previous.slug}`} aria-label={`Previous: ${previous.name}`}>←</Link><Link className="detail-button" to={`/lab/${next.slug}`} aria-label={`Next: ${next.name}`}>→</Link></div>
           <p className="lab-document__category">Lab / {item.category}</p><h1>{item.name}</h1><p>{item.description}</p>
-          <p className="lab-document__credit">{item.sourceUrl ? 'Built with ' : 'Inspired by '}<a href={credit.url} target="_blank" rel="noreferrer">{credit.name} ↗</a>{item.sourceUrl && ' · Uses the original component with portfolio-specific adjustments.'}</p>
+          <p className="lab-document__credit">{credit.url ? <>{rights.kind === 'Adapted source' ? 'Adapted from ' : 'Visual reference: '}<a href={credit.url} target="_blank" rel="noreferrer">{credit.name} ↗</a></> : credit.name}</p>
+          <p className="lab-document__credit">{rights.kind} by {rights.author} · <a href={rights.url} target="_blank" rel="noreferrer">{rights.license} licence ↗</a>{rights.source && <> · <a href={rights.source} target="_blank" rel="noreferrer">Upstream source ↗</a></>}{rights.dependency && <> · <a href={rights.dependencyUrl} target="_blank" rel="noreferrer">{rights.dependency} ↗</a></>}{' · '}<a href="/lab-licenses.txt" target="_blank" rel="noreferrer">Notices & media credits ↗</a></p>
           {item.moreButtons && <p className="lab-document__credit">For more buttons like this, visit <a href={credit.url} target="_blank" rel="noreferrer">the full Codrops collection ↗</a>.</p>}
         </header>
 
@@ -107,7 +110,7 @@ function ComponentView({ item }) {
         <section className="detail-section detail-steps" aria-labelledby="setup-title"><h2 id="setup-title">How to use it</h2><ol>
           <li><h3>Prepare your project</h3><p>Use a React project with Tailwind CSS v4 configured.</p>{item.dependency && <code>npm install {item.dependency}</code>}</li>
           <li><h3>{item.sourceUrl ? 'Install the original component' : 'Add the component file'}</h3>{item.sourceUrl ? <><p>Follow the <a href={item.sourceUrl} target="_blank" rel="noreferrer">official source and license ↗</a>, including its dependencies.</p><code>{install}</code></> : <p>Choose TSX or JSX, open the Code tab, and save the source as <code>components/ui/{item.slug}.{lang}</code>. Keep any included styles with the component.</p>}</li>
-          <li><h3>Import it and use your props</h3><p>Copy the Usage example into your page. Update the import path to match your project. Customization changes are included in that example. Give backgrounds a container with an explicit height.</p></li>
+          <li><h3>Import it and use your props</h3><p>Copy the Usage example into your page. Update the import path to match your project. Customization changes are included in that example. Give backgrounds a container with an explicit height. Keep the licence notices and use images you have permission to reuse.</p></li>
           <li><h3>Working with an AI assistant?</h3><p>Open the dropdown next to Copy and choose “Copy prompt for AI”. It includes the current usage, setup instructions, and the complete component code—or the official source link for upstream components.</p></li>
         </ol></section>
       </main>

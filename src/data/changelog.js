@@ -3,6 +3,10 @@
 // and an "Updated" badge for one week after `updated`.
 
 const added = {
+  'thruster-button': '2026-12-20',
+  'progress-fold-button': '2026-12-20',
+  'bubble-up-button': '2026-12-20',
+  'ripple-tank': '2026-12-20',
   'vinyl-album-card': '2026-12-20',
   'raindrop-shader': '2026-12-20',
   'burn-carousel': '2026-12-20',
@@ -55,6 +59,11 @@ const added = {
 }
 
 const updated = {
+  'line-spiral': '2026-12-20',
+  heatwave: '2026-12-20',
+  'liquid-drag': '2026-12-20',
+  'raindrop-shader': '2026-12-20',
+  'vinyl-album-card': '2026-12-20',
   dock: '2026-10-30',
   'flashlight-text': '2026-10-30',
   'confetti-button': '2026-10-30',

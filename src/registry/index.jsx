@@ -3,6 +3,7 @@
 // then add an entry to the matching file in src/registry/catalog/.
 
 import showcase from './catalog/showcase.jsx'
+import licensedAdditions from './catalog/licensed-additions.jsx'
 import newInteractions from './catalog/new-interactions.jsx'
 import lightStudies from './catalog/light-studies.jsx'
 import transitions from './catalog/transitions.jsx'
@@ -16,9 +17,12 @@ import footers from './catalog/footers.jsx'
 // Templates are built (see ./catalog/templates.jsx) but not published yet
 import scenes from './catalog/scenes.jsx'
 import { defaultsOf, indent } from './controls.js'
+import { labCodeNotice, licenseFor } from '../data/labLicenses.js'
+import { inspirationFor } from '../data/inspirations.js'
 
 // Categories A→Z, and components A→Z inside each category
 export const components = [
+  ...licensedAdditions,
   ...newInteractions,
   ...showcase,
   ...backgrounds,
@@ -52,11 +56,7 @@ export const getComponent = (slug) => components.find((c) => c.slug === slug)
 const tsxSources = import.meta.glob(
   [
     './components/*.tsx',
-    '!./components/heatwave.tsx',
-    '!./components/line-spiral.tsx',
-    '!./components/liquid-drag.tsx',
-    '!./components/raindrop-shader.tsx',
-    '!./components/vinyl-album-card.tsx',
+    '!./components/manga-ui.tsx',
   ],
   {
     query: '?tsx-src',
@@ -66,11 +66,7 @@ const tsxSources = import.meta.glob(
 const jsxSources = import.meta.glob(
   [
     './components/*.tsx',
-    '!./components/heatwave.tsx',
-    '!./components/line-spiral.tsx',
-    '!./components/liquid-drag.tsx',
-    '!./components/raindrop-shader.tsx',
-    '!./components/vinyl-album-card.tsx',
+    '!./components/manga-ui.tsx',
   ],
   {
     query: '?jsx-src',
@@ -78,12 +74,21 @@ const jsxSources = import.meta.glob(
   },
 )
 
-export const loadSource = (slug, lang) =>
-  getComponent(slug)?.sourceUrl
-    ? Promise.resolve(
-        '// Source and installation: ' + getComponent(slug).sourceUrl,
-      )
-    : (lang === 'tsx' ? tsxSources : jsxSources)[`./components/${slug}.tsx`]()
+export async function loadSource(slug, lang) {
+  const item = getComponent(slug)
+  if (item?.sourceUrl) return '// Source and installation: ' + item.sourceUrl
+  const source = await (lang === 'tsx' ? tsxSources : jsxSources)[`./components/${slug}.tsx`]()
+  const rights = licenseFor(slug)
+  const credit = inspirationFor(slug)
+  const attribution = [
+    `// ${item.name} · ${rights.kind} · ${rights.author}`,
+    `// Licence: ${rights.license} (${rights.url.startsWith('/') ? 'https://sushant.coneiz.com' + rights.url : rights.url})`,
+    credit.url && `// ${rights.kind === 'Adapted source' ? 'Original component' : 'Visual reference'}: ${credit.url}`,
+    rights.source && `// Upstream source: ${rights.source}`,
+    rights.dependency && `// Dependency: ${rights.dependency} (${rights.dependencyUrl})`,
+  ].filter(Boolean).join('\n')
+  return `${attribution}\n${rights.kind === 'Lab implementation' ? `/*\n${labCodeNotice}\n*/\n` : ''}\n${source}`
+}
 
 // The Usage tab: an import plus an example built from the current prop values
 export const usageSnippet = (item, values = defaultsOf(item.controls)) => {

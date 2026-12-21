@@ -43,7 +43,7 @@ export const site = {
   ],
   // Shown at the top of the Lab, so nobody mistakes curation for invention
   labNote:
-    "Not everything here is my original idea. I collect the best components I find across the internet, take inspiration from them, rebuild and fine-tune them, and present them to you here, free to copy. Stay tuned, there's more every week.",
+    "The Lab collects interface ideas from around the web alongside independently built experiments and licensed open-source components. Each entry includes its credits and applicable licence. Keep those notices when you reuse the code.",
   inspirations: ['Aceternity UI', 'Magic UI', 'React Bits', 'Skiper UI', 'uiverse.io', 'shadcn/ui'],
   stack: ['React', 'Next.js', 'Vue', 'Python'],
   now: [

@@ -10,9 +10,9 @@ export default [
     name: 'Line Spiral',
     category: 'Backgrounds',
     fill: true,
-    sourceUrl: 'https://reactbits.dev/backgrounds/line-spiral',
+
     description:
-      'The original WebGL spiral, with layered filaments, bloom and click bursts. Adapted from React Bits.',
+      'Curving filaments spin around a glowing centre with a pulse on click.',
     controls: {
       colors: colors('Colours', ['#fff1db', '#ff9a52', '#b83e1a']),
       lines: num('Lines', 5, 2, 12),
@@ -36,9 +36,9 @@ export default [
     name: 'Heatwave',
     category: 'Backgrounds',
     fill: true,
-    sourceUrl: 'https://reactbits.dev/backgrounds/heatwave',
+
     description:
-      'The original WebGL heat arcs, with a colour ramp, cursor distortion and click waves. Adapted from React Bits.',
+      'Layered glowing temperature contours flow across the canvas and respond to movement.',
     controls: {
       colors: colors('Colours', ['#713515', '#c65828', '#f3a85b', '#ffe2ad']),
       source: select('Source', 'bottom', [

@@ -2,6 +2,8 @@
 // navigate, and the build (scripts/seo-build.mjs) uses the same data to write
 // a static HTML file per page, plus the sitemap, robots.txt and llms.txt.
 import { site } from '../data/site.js'
+import { licenseFor } from '../data/labLicenses.js'
+import { inspirationFor } from '../data/inspirations.js'
 import { categories, components, getComponent } from '../registry/index.jsx'
 
 // Set VITE_SITE_URL (e.g. in .env) if the site moves to another domain
@@ -159,6 +161,8 @@ const labMeta = () => ({
 })
 
 const componentMeta = (item) => {
+  const rights = licenseFor(item.slug)
+  const credit = inspirationFor(item.slug)
   const noun = categoryNoun[item.category] ?? 'component'
   const lower = item.name.toLowerCase()
   const long = `${item.name}: Free React ${noun[0].toUpperCase()}${noun.slice(1)} Component | ${site.name}`
@@ -208,9 +212,10 @@ const componentMeta = (item) => {
         runtimePlatform: 'React',
         keywords: `${item.category}, React, Tailwind CSS, TSX, JSX`,
         isAccessibleForFree: true,
-        author: item.sourceUrl ? { '@type': 'Person', name: 'David Haz' } : { '@id': person['@id'] },
+        author: rights.kind === 'Adapted source' ? { '@type': 'Person', name: rights.author } : { '@id': person['@id'] },
         publisher: { '@id': person['@id'] },
-        ...(item.sourceUrl ? { isBasedOn: item.sourceUrl } : {}),
+        license: rights.url.startsWith('/') ? absoluteUrl(rights.url) : rights.url,
+        ...((rights.source || credit.url) ? { isBasedOn: rights.source || credit.url } : {}),
         isPartOf: { '@id': website['@id'] },
       },
       breadcrumbs([

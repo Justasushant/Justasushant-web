@@ -62,6 +62,7 @@ export default function LabIndex() {
 
           <div className="mt-8 max-w-2xl">
             <p className="leading-relaxed text-zinc-300">{site.labNote}</p>
+            <a className="mt-3 inline-block text-sm text-accent underline underline-offset-4" href="/lab-licenses.txt" target="_blank" rel="noreferrer">Licence notices and asset credits ↗</a>
             <p className="mt-3 text-sm text-zinc-500">
               Inspired by the work of{' '}
               {site.inspirations.slice(0, -1).join(', ')} and{' '}

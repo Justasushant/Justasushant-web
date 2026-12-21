@@ -27,19 +27,12 @@ const cn = (...parts: (string | undefined)[]) =>
   parts.filter(Boolean).join(" ");
 import { useCallback, useEffect, useRef } from "react";
 
+/** Public-domain console photos by Evan-Amos (Wikimedia Commons). */
 export const INFINITE_IMAGE_FIELD_IMAGES: string[] = [
-  "https://plus.unsplash.com/premium_photo-1665311515452-a9f54c4266c9?w=400&h=560&fit=crop&q=80",
-  "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&h=560&fit=crop&q=80",
-  "https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=400&h=560&fit=crop&q=80",
-  "https://images.unsplash.com/photo-1433086966358-54859d0ed716?w=400&h=560&fit=crop&q=80",
-  "https://images.unsplash.com/photo-1501854140801-50d01698950b?w=400&h=560&fit=crop&q=80",
-  "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=400&h=560&fit=crop&q=80",
-  "https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?w=400&h=560&fit=crop&q=80",
-  "https://images.unsplash.com/photo-1440342359743-84fcb8c21f21?w=400&h=560&fit=crop&q=80",
-  "https://images.unsplash.com/photo-1511884642898-4c92249e20b6?w=400&h=560&fit=crop&q=80",
-  "https://images.unsplash.com/photo-1519681393784-d120267933ba?w=400&h=560&fit=crop&q=80",
-  "https://images.unsplash.com/photo-1448375240586-882707db888b?w=400&h=560&fit=crop&q=80",
-  "https://images.unsplash.com/photo-1542273917363-3b1817f69a2d?w=400&h=560&fit=crop&q=80",
+  "https://sushant.coneiz.com/images/liquid-drag/game-boy-color.webp",
+  "https://sushant.coneiz.com/images/liquid-drag/game-boy-advance.webp",
+  "https://sushant.coneiz.com/images/liquid-drag/psp-go.webp",
+  "https://sushant.coneiz.com/images/liquid-drag/gamecube.webp",
 ];
 
 export interface InfiniteImageFieldProps extends Omit<

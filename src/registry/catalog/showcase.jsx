@@ -3,7 +3,7 @@ import { color, colors, text, num, select, jsx } from "../controls.js";
 import { pascal } from "./shared.jsx";
 const speed = num("Speed", 0.65, 0, 2, 0.05),
   image = text("Image URL (optional)", ""),
-  cat = text("Image URL", "/images/lab-cat.jpg"),
+  cat = text("Image URL", "/images/listen-together-poster.webp"),
   unit = (label, n) => num(label, n, 0, 1, 0.01);
 function example(slug, name, category, description, controls, load) {
   const Demo = lazy(load),
@@ -29,7 +29,7 @@ function example(slug, name, category, description, controls, load) {
     usage: (p) => {
       if (p.image === cat.default)
         p = { ...p, image: "https://sushant.coneiz.com" + p.image };
-      if (p.src?.startsWith("/images/lab-"))
+      if (p.src?.startsWith("/images/"))
         p = { ...p, src: "https://sushant.coneiz.com" + p.src };
       return fill
         ? '<div className="h-96 overflow-hidden rounded-2xl">\n  '+jsx(pascal(slug), p)+'\n</div>'

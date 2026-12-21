@@ -2,6 +2,7 @@ import { Link, useNavigate } from 'react-router'
 import { LazyMount, Stage } from './Preview.jsx'
 import Badge from './Badge.jsx'
 import { inspirationFor } from '../data/inspirations.js'
+import { licenseFor } from '../data/labLicenses.js'
 
 // A live preview tile. Controls inside the preview stay usable;
 // clicking anywhere else opens the component in the Lab.
@@ -11,6 +12,7 @@ export default function LabCard({ item, height = 'h-56', compact = false }) {
   const navigate = useNavigate()
   const href = `/lab/${item.slug}`
   const credit = inspirationFor(item.slug)
+  const rights = licenseFor(item.slug)
 
   const onPreviewClick = (e) => {
     // Scroll-style demos have nothing to try in a card, so a click anywhere opens them
@@ -93,7 +95,7 @@ export default function LabCard({ item, height = 'h-56', compact = false }) {
           <p
             className={`mt-2 text-xs text-zinc-500 ${compact ? 'hidden sm:block' : ''}`}
           >
-            {item.sourceUrl ? 'Built with' : 'Inspired by'}{' '}
+            {rights.kind === 'Adapted source' ? 'Adapted from ' : credit.url ? 'Inspired by ' : ''}
             {credit.url ? (
               <a
                 href={credit.url}
@@ -105,7 +107,7 @@ export default function LabCard({ item, height = 'h-56', compact = false }) {
               </a>
             ) : (
               credit.name
-            )}
+            )}{' · '}{rights.license}
           </p>
         </div>
         <span className="mt-0.5 text-zinc-500 transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent">

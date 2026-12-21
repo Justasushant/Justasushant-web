@@ -1,3 +1,11 @@
+# Lab licensing notices
+
+The current Lab licence texts and media credits are published in [public/lab-licenses.txt](public/lab-licenses.txt). See [the component audit](docs/lab-licence-audit.md) for the component-by-component provenance review.
+
+The React Bits Heatwave, Line Spiral and Liquid Drag, Great UI Vinyl Album Card, and Aceternity UI Raindrop Shader source previously used in the Lab have been replaced with independently implemented versions. The following historical notices are retained to identify and credit code present in previous Git revisions.
+
+---
+
 # React Bits
 
 Heatwave and Line Spiral are adapted from DavidHDev/react-bits.

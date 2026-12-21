@@ -1,6 +1,7 @@
 import { site, featured } from '../data/site.js'
 import { allCategories, components, getComponent, usageSnippet } from '../registry/index.jsx'
 import { inspirationFor } from '../data/inspirations.js'
+import { licenseFor } from '../data/labLicenses.js'
 import { games } from '../data/games.js'
 import { escapeHtml as e } from './head.js'
 
@@ -22,7 +23,8 @@ export function renderStaticContent(meta) {
     content = `<h1>The Lab</h1><p>Page transitions, buttons, backgrounds, text effects, cards, loaders and more. React and Tailwind CSS experiments with live previews and customization.</p><p>${e(site.labNote)}</p>${allCategories.map(category => { const items = components.filter(item => item.category === category); return `<section><h2>${e(category)} <small>${items.length}</small></h2>${items.length ? `<div class="seo-grid">${items.map(card).join('')}</div>` : '<p>Coming soon.</p>'}</section>` }).join('')}`
   } else if (item && meta.path.startsWith('/lab/')) {
     const credit = inspirationFor(item.slug)
-    content = `<p>${link('Home', '/')} / ${link('Lab', '/lab')} / ${e(item.category)}</p><h1>${e(item.name)}</h1><p>${e(item.description)}</p><p>${item.sourceUrl ? 'Built with ' : 'Inspired by '}${credit.url ? link(credit.name, credit.url) : e(credit.name)}.</p><section><h2>Preview</h2><p>Enable JavaScript to try the interactive ${e(item.name)} preview and customize its props.</p></section><section><h2>Usage</h2><pre><code>${e(usageSnippet(item))}</code></pre></section><section><h2>How to use it</h2><ol><li>Prepare a React project with Tailwind CSS v4.</li><li>${item.sourceUrl ? `Install from the ${link('official source', item.sourceUrl)} and follow its license and dependency instructions.` : 'Enable JavaScript to open the full component code, then save it in your project.'}</li><li>Import the component using the example above and adapt the props to your design.</li></ol></section>`
+    const rights = licenseFor(item.slug)
+    content = `<p>${link('Home', '/')} / ${link('Lab', '/lab')} / ${e(item.category)}</p><h1>${e(item.name)}</h1><p>${e(item.description)}</p><p>${credit.url ? `${rights.kind === 'Adapted source' ? 'Adapted from ' : 'Visual reference: '}${link(credit.name, credit.url)}` : e(credit.name)}. ${e(rights.kind)} by ${e(rights.author)}. ${link(rights.license + ' licence', rights.url)}. ${rights.source ? link('Upstream source', rights.source) : ''} ${rights.dependency ? link(rights.dependency, rights.dependencyUrl) : ''} ${link('Notices and media credits', '/lab-licenses.txt')}.</p><section><h2>Preview</h2><p>Enable JavaScript to try the interactive ${e(item.name)} preview and customize its props.</p></section><section><h2>Usage</h2><pre><code>${e(usageSnippet(item))}</code></pre></section><section><h2>How to use it</h2><ol><li>Prepare a React project with Tailwind CSS v4.</li><li>${item.sourceUrl ? `Install from the ${link('official source', item.sourceUrl)} and follow its license and dependency instructions.` : 'Enable JavaScript to open the full component code, then save it in your project.'}</li><li>Import the component using the example above and adapt the props to your design. Retain the licence notices and use licensed images.</li></ol></section>`
   } else if (meta.path === '/projects') {
     content = `<h1>Projects</h1><h2>Listen Together</h2><p>${e(meta.noscript.text)}</p>${meta.noscript.links.map(([label,url])=>link(label,url)).join(' · ')}`
   } else {
