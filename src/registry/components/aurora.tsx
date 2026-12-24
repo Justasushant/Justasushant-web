@@ -8,7 +8,7 @@ interface AuroraProps {
 }
 
 export default function Aurora({
-  colors = ['#3b82f6', '#a5b4fc', '#22d3ee', '#c4b5fd', '#c6f432'],
+  colors = ['#1fa37a', '#7df0b0', '#2f8fa0', '#b6f5a3', '#3fd0a0'],
   speed = 60,
   masked = true,
   className = '',
@@ -24,9 +24,9 @@ export default function Aurora({
 
   return (
     <div aria-hidden className={`pointer-events-none absolute inset-0 overflow-hidden ${className}`}>
-      <style>{`@keyframes aurora-flow { from { background-position: 50% 50%, 50% 50% } to { background-position: 350% 50%, 350% 50% } }`}</style>
+      <style>{`@media (prefers-reduced-motion: no-preference) { @keyframes aurora-flow { from { background-position: 50% 50%, 50% 50% } to { background-position: 350% 50%, 350% 50% } } }`}</style>
       <div
-        className="absolute -inset-[10px] opacity-60 will-change-transform"
+        className="absolute -inset-[10px] opacity-80 will-change-transform"
         style={{
           backgroundImage: `${stripes}, ${bands}`,
           backgroundSize: '300%, 200%',

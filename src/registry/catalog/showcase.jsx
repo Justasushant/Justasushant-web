@@ -5,7 +5,9 @@ const speed = num("Speed", 0.65, 0, 2, 0.05),
   image = text("Image URL (optional)", ""),
   cat = text("Image URL", "/images/listen-together-poster.webp"),
   unit = (label, n) => num(label, n, 0, 1, 0.01);
-function example(slug, name, category, description, controls, load) {
+function example(slug, name, category, description, controls, load, stage, extra) {
+  // `demoClassName` styles the demo only, so it never shows in the copied code
+  const { demoClassName, ...given } = extra ?? {};
   const Demo = lazy(load),
     fill = category === "Backgrounds" || slug === "liquid-text";
   return {
@@ -15,6 +17,7 @@ function example(slug, name, category, description, controls, load) {
     description,
     controls,
     fill,
+    stage,
     dependency: fill
       ? "@paper-design/shaders-react"
       : slug === "highlighter"
@@ -23,10 +26,11 @@ function example(slug, name, category, description, controls, load) {
     moreButtons: category === "Buttons",
     demo: ({ props }) => (
       <Suspense fallback={null}>
-        <Demo {...props} />
+        <Demo {...given} {...(demoClassName && { className: demoClassName })} {...props} />
       </Suspense>
     ),
     usage: (p) => {
+      p = { ...p, ...given };
       if (p.image === cat.default)
         p = { ...p, image: "https://sushant.coneiz.com" + p.image };
       if (p.src?.startsWith("/images/"))
@@ -120,9 +124,10 @@ export default [
     {
       label: text("Label", "Dissolve"),
       color: color("Fill", "#ff5926"),
-      count: num("Particles", 96, 20, 180),
+      count: num("Pieces", 600, 100, 1500, 50),
     },
     () => import("../components/particle-disintegration.tsx"),
+    "#efe6d8",
   ),
   example(
     "distorted-button",
@@ -131,10 +136,11 @@ export default [
     "Hover or tap to send a rubbery wave through the button.",
     {
       label: text("Label", "Distort"),
-      color: color("Fill", "#caff42"),
+      color: color("Fill", "#f4b942"),
       strength: num("Strength", 36, 5, 90),
     },
     () => import("../components/distorted-button.tsx"),
+    "#29233b",
   ),
   example(
     "morphing-text",
@@ -142,11 +148,12 @@ export default [
     "Text",
     "Letters blur together and reshape into the next word.",
     {
-      words: text("Words, separated by commas", "Imagine,Design,Build"),
+      words: text("Words, separated by commas", "Rain,River,Ocean"),
       seconds: num("Seconds per word", 2, 0.5, 6, 0.1),
-      color: color("Text", "#ff7943"),
+      color: color("Text", "#1f5f8b"),
     },
     () => import("../components/morphing-text.tsx"),
+    "#dbe7e6",
   ),
   example(
     "highlighter",
@@ -161,45 +168,52 @@ export default [
         "box",
         "underline",
       ]),
-      color: color("Ink", "#ff6622"),
+      color: color("Ink", "#ff8a4c"),
     },
     () => import("../components/highlighter.tsx"),
+    "#f3ece1",
+    { className: "text-5xl font-bold", demoClassName: "text-[clamp(1.75rem,11cqw,3rem)] font-bold" },
   ),
   example(
     "safari",
     "Safari",
     "Devices",
-    "Frame a screenshot in a Safari window with a custom address.",
+    "Frame a screenshot in a Safari window with your own address. It scales to fit its box.",
     {
       src: text("Screenshot URL", "/images/lab-desktop.jpg"),
-      frame: color("Frame", "#343333"),
+      frame: color("Toolbar", "#efe9e1"),
       url: text("Address", "sushant.coneiz.com"),
       alt: text("Alt text", "Website preview"),
     },
     () => import("../components/safari.tsx"),
+    "#233b35",
   ),
   example(
     "iphone",
     "iPhone",
     "Devices",
-    "Frame a screenshot in an iPhone with a pill-shaped camera cutout.",
+    "Frame a screenshot in an iPhone with a Dynamic Island, a status bar and its side buttons.",
     {
       src: text("Screenshot URL", "/images/lab-mobile.jpg"),
-      frame: color("Frame", "#343333"),
+      frame: color("Frame", "#c9b8a5"),
+      barColor: color("Status bar", "#f8f4ee"),
       alt: text("Alt text", "Website preview"),
     },
     () => import("../components/iphone.tsx"),
+    "#f4b942",
   ),
   example(
     "android",
     "Android",
     "Devices",
-    "Frame a screenshot in an Android phone with a punch-hole camera.",
+    "Frame a screenshot in an Android phone with a punch-hole camera and squarer corners.",
     {
       src: text("Screenshot URL", "/images/lab-mobile.jpg"),
-      frame: color("Frame", "#343333"),
+      frame: color("Frame", "#3b4a52"),
+      barColor: color("Status bar", "#f8f4ee"),
       alt: text("Alt text", "Website preview"),
     },
     () => import("../components/android.tsx"),
+    "#9cc3cf",
   ),
 ];

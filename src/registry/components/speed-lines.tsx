@@ -23,6 +23,35 @@ interface Stroke {
   phase: number
 }
 
+// Calls draw about 60 times a second, whatever the display's refresh rate, and
+// only while the canvas is on screen. With reduced motion it draws a still picture.
+function animate(canvas: HTMLCanvasElement, resize: () => void, draw: (now: number) => void, stillFrames = 1) {
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  let frame = 0
+  let next = 0
+  const loop = (now: number) => {
+    frame = requestAnimationFrame(loop)
+    if (now < next - 4) return
+    next = Math.max(next + 1000 / 60, now - 16)
+    draw(now)
+  }
+  const size = new ResizeObserver(() => {
+    resize()
+    if (still) for (let i = 0; i < stillFrames; i++) draw(performance.now() + i * 17)
+  })
+  const view = new IntersectionObserver(([entry]) => {
+    cancelAnimationFrame(frame)
+    if (entry.isIntersecting && !still) frame = requestAnimationFrame(loop)
+  })
+  size.observe(canvas)
+  view.observe(canvas)
+  return () => {
+    cancelAnimationFrame(frame)
+    size.disconnect()
+    view.disconnect()
+  }
+}
+
 // Manga speed lines drawn as tapered ink strokes. A few strokes are redrawn
 // every moment, so the picture shimmers like hand inking instead of flickering.
 export default function SpeedLines({
@@ -42,7 +71,6 @@ export default function SpeedLines({
     if (!canvas || !ctx) return
     let w = 0
     let h = 0
-    let raf = 0
     const center = { x: 0.5, y: 0.5 }
     const target = { x: 0.5, y: 0.5 }
     const make = (): Stroke => ({
@@ -96,7 +124,6 @@ export default function SpeedLines({
         ctx.closePath()
         ctx.fill()
       }
-      raf = requestAnimationFrame(draw)
     }
 
     const parent = canvas.parentElement
@@ -111,15 +138,11 @@ export default function SpeedLines({
       target.y = 0.5
     }
 
-    resize()
-    const observer = new ResizeObserver(resize)
-    observer.observe(canvas)
     parent?.addEventListener('pointermove', onMove)
     parent?.addEventListener('pointerleave', onLeave)
-    raf = requestAnimationFrame(draw)
+    const stop = animate(canvas, resize, draw)
     return () => {
-      cancelAnimationFrame(raf)
-      observer.disconnect()
+      stop()
       parent?.removeEventListener('pointermove', onMove)
       parent?.removeEventListener('pointerleave', onLeave)
     }

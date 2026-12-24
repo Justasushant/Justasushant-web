@@ -1,9 +1,14 @@
-import { useState } from 'react'
+import type { CSSProperties } from 'react'
 
 interface FocusCard {
   title: string
-  /** Any CSS background: colour, gradient or url() */
-  background: string
+  subtitle?: string
+  /** Address of a picture */
+  image?: string
+  /** Shown while the picture loads, or instead of one */
+  color?: string
+  /** Turns the card into a link */
+  href?: string
 }
 
 interface FocusCardsProps {
@@ -13,37 +18,39 @@ interface FocusCardsProps {
   className?: string
 }
 
+// Pointing at one card, or tabbing to it, pushes the others out of focus.
+// It is all CSS: the grid knows when something inside it is hovered or focused.
 export default function FocusCards({ cards, blur = 4, className = '' }: FocusCardsProps) {
-  const [hovered, setHovered] = useState<number | null>(null)
-
   return (
-    <div className={`grid w-full max-w-3xl grid-cols-2 gap-4 sm:grid-cols-3 ${className}`}>
-      {cards.map((card, i) => {
-        // Hovering one card pushes all the others out of focus
-        const dimmed = hovered !== null && hovered !== i
+    <ul className={`focus-cards grid w-full max-w-3xl grid-cols-2 gap-3 sm:grid-cols-3 ${className}`}>
+      <style>{`
+        .focus-cards > li { transition: filter .3s ease, opacity .3s ease, scale .3s ease }
+        @media (hover: hover) {
+          .focus-cards:has(> li:hover) > li:not(:hover) { filter: blur(var(--focus-blur)) saturate(.6); opacity: .65; scale: .97 }
+        }
+        .focus-cards:has(:focus-visible) > li:not(:focus-within) { filter: blur(var(--focus-blur)) saturate(.6); opacity: .65; scale: .97 }
+        @media (prefers-reduced-motion: reduce) { .focus-cards > li { transition: none; scale: 1 !important } }
+      `}</style>
+      {cards.map((card) => {
+        const Tag = card.href ? 'a' : 'div'
         return (
-          <div
-            key={card.title}
-            onMouseEnter={() => setHovered(i)}
-            onMouseLeave={() => setHovered(null)}
-            className="relative aspect-[4/5] overflow-hidden rounded-xl transition-all duration-300 ease-out"
-            style={{
-              background: card.background,
-              filter: dimmed ? `blur(${blur}px) grayscale(0.6)` : 'none',
-              transform: dimmed ? 'scale(0.96)' : 'scale(1)',
-              opacity: dimmed ? 0.6 : 1,
-            }}
-          >
-            <div
-              className={`absolute inset-0 flex items-end bg-gradient-to-t from-black/70 to-transparent p-4 transition-opacity duration-300 ${
-                hovered === i ? 'opacity-100' : 'opacity-0'
-              }`}
+          <li key={card.title} style={{ '--focus-blur': `${blur}px` } as CSSProperties}>
+            <Tag
+              href={card.href}
+              className="relative block aspect-[4/5] overflow-hidden rounded-xl bg-cover bg-center text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
+              style={{
+                backgroundColor: card.color ?? '#3a2f27',
+                backgroundImage: card.image ? `url("${card.image}")` : undefined,
+              }}
             >
-              <p className="text-lg font-semibold text-white">{card.title}</p>
-            </div>
-          </div>
+              <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-4 pt-12">
+                <span className="block text-lg font-semibold leading-tight">{card.title}</span>
+                {card.subtitle && <span className="block text-sm text-white/85">{card.subtitle}</span>}
+              </span>
+            </Tag>
+          </li>
         )
       })}
-    </div>
+    </ul>
   )
 }

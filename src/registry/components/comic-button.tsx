@@ -37,6 +37,8 @@ export default function ComicButton({
   const [bursts, setBursts] = useState<Burst[]>([])
 
   const hit = (e: MouseEvent<HTMLButtonElement>) => {
+    onClick?.(e)
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const side = Math.random() > 0.5 ? 1 : -1
     const burst = {
       id: Math.random(),
@@ -46,8 +48,6 @@ export default function ComicButton({
       tilt: side * (8 + Math.random() * 12),
     }
     setBursts((b) => [...b, burst])
-    setTimeout(() => setBursts((b) => b.filter((x) => x !== burst)), 900)
-    onClick?.(e)
   }
 
   return (
@@ -64,6 +64,7 @@ export default function ComicButton({
         <span
           key={b.id}
           aria-hidden
+          onAnimationEnd={() => setBursts((all) => all.filter((x) => x.id !== b.id))}
           className="pointer-events-none absolute left-1/2 top-1/2 z-10 grid h-24 w-32 place-items-center"
           style={
             {
@@ -94,8 +95,9 @@ export default function ComicButton({
         </span>
       ))}
       <button
+        type="button"
         onClick={hit}
-        className={`relative -skew-x-6 rounded-lg border-[3px] border-zinc-950 px-7 py-3 text-lg font-black uppercase italic tracking-tight text-zinc-950 shadow-[5px_5px_0_#09090b] transition-[transform,box-shadow] duration-100 hover:-translate-y-0.5 hover:shadow-[7px_7px_0_#09090b] active:translate-x-[5px] active:translate-y-[5px] active:shadow-none ${className}`}
+        className={`relative -skew-x-6 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current rounded-lg border-[3px] border-zinc-950 px-7 py-3 text-lg font-black uppercase italic tracking-tight text-zinc-950 shadow-[5px_5px_0_#09090b] transition-[transform,box-shadow] duration-100 hover:-translate-y-0.5 hover:shadow-[7px_7px_0_#09090b] active:translate-x-[5px] active:translate-y-[5px] active:shadow-none ${className}`}
         style={{
           backgroundColor: color,
           backgroundImage: 'radial-gradient(rgba(0,0,0,0.12) 1.2px, transparent 1.3px)',

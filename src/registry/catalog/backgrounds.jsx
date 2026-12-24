@@ -12,9 +12,11 @@ import MatrixRain from '../components/matrix-rain.tsx'
 import { bool, color, colors, jsx, num, select } from '../controls.js'
 import { BgTitle, bgUsage, pascal } from './shared.jsx'
 
-const background = (slug, name, Component, description, title, sub, controls) => ({
+// `title` and `sub` are the demo's own words, `stage` the colour behind the effect
+const background = (slug, name, Component, description, title, sub, controls, stage) => ({
   slug,
   name,
+  stage,
   category: 'Backgrounds',
   fill: true,
   description,
@@ -25,7 +27,7 @@ const background = (slug, name, Component, description, title, sub, controls) =>
       <BgTitle sub={sub}>{title}</BgTitle>
     </>
   ),
-  usage: (p) => bgUsage(jsx(pascal(slug), p)),
+  usage: (p) => bgUsage(jsx(pascal(slug), p), stage),
 })
 
 export default [
@@ -34,50 +36,53 @@ export default [
     'Dot Field',
     DotGrid,
     'A springy field of dots that scatters from your cursor. Click to send a shockwave.',
-    'Dot Field',
-    'move · click',
+    'Poke it',
+    'Move around, then click',
     {
-      glowColor: color('Glow colour', '#c6f432'),
+      glowColor: color('Glow colour', '#f4b942'),
       gap: num('Gap (px)', 24, 10, 60),
       radius: num('Cursor radius (px)', 140, 40, 400, 10),
     },
+    '#1f4f78',
   ),
   background(
     'aurora',
     'Aurora',
     Aurora,
     'Rippling bands of light drifting across the sky, like the northern lights.',
-    'Aurora',
+    'Look north',
     null,
     {
-      colors: colors('Colours', ['#3b82f6', '#a5b4fc', '#22d3ee', '#c4b5fd', '#c6f432']),
+      colors: colors('Colours', ['#1fa37a', '#7df0b0', '#2f8fa0', '#b6f5a3', '#3fd0a0']),
       speed: num('Seconds per drift', 60, 5, 180, 5),
       masked: bool('Fade into corner', true),
     },
+    '#0b1719',
   ),
   background(
     'hover-grid',
     'Hover Grid',
     HoverGrid,
     'Grid cells light up under the cursor and leave a fading trail.',
-    'Hover Grid',
-    'paint with your cursor',
+    'Draw something',
+    'Move your cursor across the squares',
     {
-      color: color('Colour', '#c6f432'),
+      color: color('Colour', '#f4b942'),
       cellSize: num('Cell size (px)', 44, 12, 120),
       trail: num('Trail length', 0.94, 0.8, 0.99, 0.01),
     },
+    '#233b35',
   ),
   background(
     'flow-field',
     'Flow Field',
     FlowField,
     'Thousands of particles riding an invisible current. Your cursor makes a whirlpool.',
-    'Flow Field',
-    'stir it',
+    'Stir it',
+    null,
     {
       density: num('Quantity (per 100×100 px)', 110, 5, 300, 5),
-      colors: colors('Colours', ['#c6f432', '#22d3ee', '#ffffff']),
+      colors: colors('Colours', ['#ff7a2e', '#f4b942', '#f3ece1']),
       size: num('Line size (px)', 1.2, 0.3, 5, 0.1),
       speed: num('Speed', 1, 0.2, 5, 0.1),
       direction: select('Direction', 'flow', ['flow', 'random', 'spiral', 'up', 'down', 'left', 'right']),
@@ -89,41 +94,43 @@ export default [
     'Starfield Warp',
     StarfieldWarp,
     'Fly through space. Hold the mouse down to jump to warp speed.',
-    'Hold to warp',
-    'press and hold',
+    'Hold to jump',
+    'Press anywhere and keep holding',
     {
-      color: color('Star colour', '#ffffff'),
+      color: color('Star colour', '#fff6e0'),
       count: num('Stars', 500, 50, 2500, 50),
       speed: num('Cruise speed', 2, 0.2, 15, 0.1),
       warpSpeed: num('Warp speed', 45, 5, 120),
     },
+    '#10131c',
   ),
   background(
     'grid-beams',
     'Grid Beams',
     GridBeams,
     'Light beams race along a grid. Moving the cursor fires more of them.',
-    'Grid Beams',
-    'move your cursor',
+    'Rush hour',
+    'Move your cursor to send more',
     {
-      beamColor: color('Beam colour', '#c6f432'),
+      beamColor: color('Beam colour', '#ffb27a'),
       cellSize: num('Cell size (px)', 56, 16, 140, 2),
-      rate: num('Beams per second', 4, 0.5, 30, 0.5),
+      rate: num('Beams per second', 8, 0.5, 30, 0.5),
     },
+    '#29233b',
   ),
   background(
     'flickering-grid',
     'Flickering Grid',
     FlickeringGrid,
     'A field of tiny squares twinkling at random.',
-    'Flickering Grid',
+    'The city at night',
     null,
     {
-      color: color('Colour', '#c6f432'),
-      squareSize: num('Square size (px)', 4, 1, 16),
-      gap: num('Gap (px)', 6, 1, 20),
-      flickerChance: num('Flicker chance', 0.08, 0.01, 0.6, 0.01),
-      maxOpacity: num('Max opacity', 0.35, 0.05, 1, 0.05),
+      color: color('Colour', '#f4b942'),
+      squareSize: num('Square size (px)', 6, 1, 16),
+      gap: num('Gap (px)', 9, 1, 20),
+      flickerChance: num('Flicker chance', 0.03, 0.01, 0.6, 0.01),
+      maxOpacity: num('Max opacity', 0.7, 0.05, 1, 0.05),
     },
   ),
   background(
@@ -131,7 +138,7 @@ export default [
     'Grain Gradient',
     GrainGradient,
     'A still gradient glow in one colour with film grain on top. Choose the colour, the grain and how fast it shimmers.',
-    'Grain Gradient',
+    'The warm side',
     null,
     {
       color: color('Glow colour', '#e8500e'),
@@ -145,12 +152,15 @@ export default [
     'Meteors',
     Meteors,
     'Shooting stars streaking diagonally across the night.',
-    'Meteors',
+    'Make a wish',
     null,
     {
-      color: color('Colour', '#ffffff'),
-      count: num('Meteors', 26, 1, 100),
+      color: color('Colour', '#fff6e0'),
+      count: num('Meteors', 18, 1, 100),
+      length: num('Tail length (px)', 150, 20, 400, 10),
+      angle: num('Direction (deg)', 145, 20, 160),
     },
+    '#17213a',
   ),
   background(
     'matrix-rain',
@@ -160,10 +170,11 @@ export default [
     'Wake up, Neo',
     null,
     {
-      color: color('Colour', '#c6f432'),
-      fontSize: num('Font size (px)', 14, 6, 32),
+      color: color('Colour', '#5fcf86'),
+      fontSize: num('Font size (px)', 16, 6, 32),
       fps: num('Frames per second', 24, 4, 60),
     },
+    '#0c130f',
   ),
   {
     ...background('speed-lines', 'Speed Lines', SpeedLines, 'Manga speed lines in tapered ink: focus lines rushing to a point, or motion streaks. They shimmer like hand inking.', '', '', {

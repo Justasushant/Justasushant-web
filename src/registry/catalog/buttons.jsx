@@ -21,8 +21,10 @@ import { pascal, tag } from './shared.jsx'
 
 // Most buttons: the demo renders the component with the live props,
 // and the usage is the same element written out as JSX
-const button = (slug, name, Component, description, controls) => ({
+// `stage` is the colour behind the demo
+const button = (slug, name, Component, description, controls, stage) => ({
   slug,
+  stage,
   name,
   category: 'Buttons',
   description,
@@ -34,76 +36,80 @@ const button = (slug, name, Component, description, controls) => ({
 const label = (value) => text('Label', value)
 
 export default [
-  button('shimmer-button', 'Shimmer Button', ShimmerButton, 'A dark pill with a light sweep that glides across it on a loop.', {
-    children: label('Get started →'),
+  button('shimmer-button', 'Shimmer Button', ShimmerButton, 'A dark pill with a light sweep that glides across it now and then.', {
+    children: label('Read the story'),
     shimmerColor: color('Shimmer colour', '#ffffff'),
-    background: color('Background', '#09090b'),
-  }),
+    background: color('Background', '#1a0e08'),
+  }, '#efe6d8'),
   button('magnetic-button', 'Magnetic Button', MagneticButton, 'Leans toward your cursor as it gets close, then snaps back.', {
     children: label('Hover near me'),
     strength: num('Pull strength', 0.35, 0, 1, 0.05),
   }),
   button('glow-border-button', 'Glow Border Button', GlowBorderButton, 'A rotating conic gradient that travels around the border.', {
-    children: label('✦ Launch project'),
-    colors: colors('Border colours', ['#c6f432', '#22d3ee', '#a855f7', '#c6f432']),
-    duration: num('Seconds per turn', 3, 0.5, 12, 0.5),
-  }),
+    children: label('Open the project'),
+    colors: colors('Border colours', ['#ff5b14', '#ffd9a0', '#5c2410', '#ff5b14']),
+    duration: num('Seconds per turn', 4, 0.5, 12, 0.5),
+    background: color('Button colour', '#1a0e08'),
+  }, '#2b1a10'),
   button('ripple-button', 'Ripple Button', RippleButton, 'Material-style ink ripple that spreads from where you click.', {
-    children: label('Click me'),
-    rippleColor: color('Ripple colour', '#ffffff'),
-  }),
+    children: label('Save changes'),
+    rippleColor: color('Ripple colour', '#ffd9c2'),
+  }, '#efe6d8'),
   button('text-roll-button', 'Text Roll Button', TextRollButton, 'Each letter rolls up on hover with a staggered delay.', {
     text: text('Text', 'View the work'),
     stagger: num('Delay between letters (ms)', 25, 0, 120),
-  }),
+  }, '#233b35'),
   button('slide-fill-button', 'Slide Fill Button', SlideFillButton, 'A curved fill rises from below and flips the text colour.', {
     children: label('Let’s talk'),
-    fillColor: color('Fill colour', '#c6f432'),
+    fillColor: color('Fill colour', '#ff7a2e'),
+    fillTextColor: color('Text colour when full', '#1a0e08'),
   }),
   button('brutal-button', 'Brutal Button', BrutalButton, 'Neo-brutalist button with a hard shadow that presses flat.', {
     children: label('Press me'),
     color: color('Colour', '#ffde59'),
-    shadowColor: color('Shadow colour', '#fafafa'),
-  }),
+    shadowColor: color('Shadow colour', '#1a0e08'),
+  }, '#3d63b8'),
   button('confetti-button', 'Confetti Button', ConfettiButton, 'Bursts a ring of confetti on every click. Zero dependencies.', {
     children: label('Celebrate'),
     count: num('Pieces', 28, 4, 120),
-    colors: colors('Confetti colours', ['#c6f432', '#22d3ee', '#f472b6', '#facc15', '#a78bfa']),
-  }),
-  button('copy-button', 'Copy Button', CopyButton, 'Copies a command to the clipboard with an icon morph.', {
+    colors: colors('Confetti colours', ['#ff6a2b', '#f4b942', '#f3ece1', '#5fb3a1', '#d9485f']),
+  }, '#29233b'),
+  button('copy-button', 'Copy Button', CopyButton, 'Copies a command to the clipboard and tells you honestly whether it worked.', {
     value: text('Text to copy', 'npm create vite@latest'),
+    prefix: text('Prefix (not copied)', '$'),
   }),
   button('spring-toggle', 'Spring Toggle', SpringToggle, 'An accessible switch whose knob overshoots like a spring.', {
     label: text('Accessible label', 'Notifications'),
     defaultChecked: bool('Starts on', false),
-  }),
+    color: color('Colour when on', '#e8500e'),
+  }, '#efe6d8'),
   button('hold-button', 'Hold Button', HoldButton, 'Press and hold to confirm. Let go early and the fill drains away.', {
     label: label('Hold to delete'),
-    doneLabel: text('Done label', 'Deleted ✓'),
+    doneLabel: text('Done label', 'Deleted'),
     duration: num('Hold time (ms)', 1500, 200, 6000, 100),
-    color: color('Colour', '#f43f5e'),
+    color: color('Colour', '#dc2f45'),
   }),
-  button('sparkle-button', 'Sparkle Button', SparkleButton, 'A solid button that sprinkles twinkling stars while you hover it.', {
-    children: label('Make it magic'),
+  button('sparkle-button', 'Sparkle Button', SparkleButton, 'Hover it and sparks flick off the edges, like a struck match.', {
+    children: label('Strike it'),
     background: color('Button colour', '#1a0e08'),
-    colors: colors('Star colours', ['#fde047', '#f97316', '#f0abfc', '#ffffff']),
-  }),
+    colors: colors('Spark colours', ['#ffffff', '#e8500e', '#1a0e08']),
+  }, '#f4b942'),
   button('fireworks-button', 'Fireworks Button', FireworksButton, 'Every click launches rockets that burst into fireworks above the button.', {
     children: label('Light it up'),
     rockets: num('Rockets per click', 3, 1, 8),
-    colors: colors('Firework colours', ['#c6f432', '#22d3ee', '#f472b6', '#facc15', '#ffffff']),
-  }),
+    colors: colors('Firework colours', ['#ff7a2e', '#f4b942', '#ffe3b8', '#ef5a5a', '#8fd0c4']),
+  }, '#1b2140'),
   button('liquid-button', 'Liquid Button', LiquidButton, 'Liquid rises inside on hover, with a rolling wave on top.', {
     children: label('Dive in'),
-    color: color('Liquid colour', '#22d3ee'),
-    fillTextColor: color('Text colour when full', '#09090b'),
-  }),
+    color: color('Liquid colour', '#1f5f8b'),
+    fillTextColor: color('Text colour when full', '#f3ece1'),
+  }, '#dbe7e6'),
   {
-    ...button('heart-button', 'Heart Button', HeartButton, 'A like button: the heart pops, sparks fly out and the counter rolls up.', {}),
+    ...button('heart-button', 'Heart Button', HeartButton, 'A like button: the heart pops, sparks fly out and the counter rolls up.', {}, '#f2cfc4'),
     controls: {
       count: num('Starting likes', 128, 0, 9999),
       color: color('Heart colour', '#f43f5e'),
-      burstColors: colors('Burst colours', ['#f43f5e', '#fb923c', '#facc15', '#a78bfa', '#22d3ee']),
+      burstColors: colors('Burst colours', ['#f43f5e', '#ff7a2e', '#f4b942', '#ffd9c2']),
     },
     usage: (p) => jsx('HeartButton', p),
   },
@@ -111,12 +117,12 @@ export default [
     children: label('Hit me'),
     color: color('Button colour', '#facc15'),
     burstColor: color('Burst colour', '#ef4444'),
-  }),
+  }, '#3d63b8'),
   button('pixel-button', 'Pixel Button', PixelButton, 'A crisp 8-bit button with stepped corners. It clicks down in hard steps and spits out pixels.', {
     children: label('Press start'),
     color: color('Colour', '#22c55e'),
     shadowColor: color('Shadow colour', '#052e16'),
-  }),
+  }, '#6d93d8'),
   {
     ...button('manga-button', 'Manga Button', MangaButton, 'Manga-style buttons with a hard ink shadow and sliding screentone. Hit one for a starburst sound effect.', {}),
     controls: {

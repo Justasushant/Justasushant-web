@@ -7,44 +7,46 @@ interface RingLoaderProps {
   className?: string
 }
 
-// The arc grows and shrinks while the whole ring turns, like Material's spinner
+// The arc grows and shrinks while the whole ring turns
 export default function RingLoader({
-  color = '#c6f432',
-  size = 52,
-  thickness = 4,
+  color = '#ff7a2e',
+  size = 72,
+  thickness = 7,
   className = '',
 }: RingLoaderProps) {
-  // Keep the stroke the same width in px whatever the size
-  const stroke = (thickness / size) * 50
+  // Everything is measured in px, so the stroke stays true at any size
+  const stroke = Math.min(thickness, size / 2)
+  const circle = { cx: size / 2, cy: size / 2, r: (size - stroke) / 2, fill: 'none', stroke: color, strokeWidth: stroke }
   return (
-    <svg
-      role="status"
-      aria-label="Loading"
-      viewBox="0 0 50 50"
-      width={size}
-      height={size}
-      className={className}
-      style={{ animation: 'ring-loader-rotate 1.6s linear infinite', filter: `drop-shadow(0 0 6px ${color})` }}
-    >
-      <style>{`
-        @keyframes ring-loader-rotate { to { transform: rotate(360deg) } }
-        @keyframes ring-loader-dash {
-          0% { stroke-dasharray: 1 200; stroke-dashoffset: 0 }
-          50% { stroke-dasharray: 90 200; stroke-dashoffset: -35 }
-          100% { stroke-dasharray: 90 200; stroke-dashoffset: -124 }
-        }
-      `}</style>
-      <circle cx="25" cy="25" r="20" fill="none" stroke={color} strokeOpacity="0.12" strokeWidth={stroke} />
-      <circle
-        cx="25"
-        cy="25"
-        r="20"
-        fill="none"
-        stroke={color}
-        strokeWidth={stroke}
-        strokeLinecap="round"
-        style={{ animation: 'ring-loader-dash 1.4s ease-in-out infinite' }}
-      />
-    </svg>
+    <div role="status" className={`inline-block ${className}`}>
+      <span className="sr-only">Loading</span>
+      <svg
+        aria-hidden
+        width={size}
+        height={size}
+        className="block"
+        style={{ animation: 'ring-loader-rotate 1.8s linear infinite' }}
+      >
+        <style>{`
+          @keyframes ring-loader-rotate { 50% { opacity: 0.4 } }
+          @media (prefers-reduced-motion: no-preference) {
+            @keyframes ring-loader-rotate { to { transform: rotate(360deg) } }
+            @keyframes ring-loader-dash {
+              0% { stroke-dasharray: 2 100; stroke-dashoffset: 0 }
+              50% { stroke-dasharray: 72 100; stroke-dashoffset: -26 }
+              100% { stroke-dasharray: 72 100; stroke-dashoffset: -98 }
+            }
+          }
+        `}</style>
+        <circle {...circle} strokeOpacity="0.2" />
+        <circle
+          {...circle}
+          pathLength={100}
+          strokeLinecap="round"
+          strokeDasharray="60 100"
+          style={{ animation: 'ring-loader-dash 1.5s ease-in-out infinite' }}
+        />
+      </svg>
+    </div>
   )
 }

@@ -41,9 +41,7 @@ const scene = (slug, name, description, controls, render, usage) => ({
     ) : (
       <div className="scroll-thin absolute inset-0 overflow-y-auto">
         {render(props)}
-        <div className="grid h-40 place-items-center bg-[#140a05] font-mono text-xs text-[#fff6ef]/50">
-          end of the scene
-        </div>
+        <div className="grid h-40 place-items-center bg-[#140a05] text-[#fff6ef]/70">The page carries on here</div>
       </div>
     ),
   usage,
@@ -55,7 +53,6 @@ export default [
     'Scroll Drum',
     'An index of the Lab’s motion studies on a scroll-driven cylinder. The centre row stays readable as the list turns.',
     {
-      eyebrow: text('Label', 'Motion index'),
       title1: text('Heading, line 1', 'A study in motion.'),
       title2: text('Heading, line 2', 'Find your transition.'),
       hold: num('Scroll distance (screens)', 2.8, 1, 6, 0.1),
@@ -73,7 +70,6 @@ export default [
       />
     ),
     (p) => `<ScrollDrum
-  eyebrow="${p.eyebrow}"
   title={['${p.title1}', '${p.title2}']}
   hold={${p.hold}}
   accent="${p.accent}"

@@ -12,6 +12,7 @@ interface DrumItem {
 
 interface ScrollDrumProps {
   items: DrumItem[]
+  /** Small line above the heading (optional) */
   eyebrow?: string
   /** One string per line of the heading */
   title?: string[]
@@ -69,6 +70,8 @@ function useSceneProgress(ref: React.RefObject<HTMLElement | null>, auto: boolea
     const el = ref.current
     if (!el) return
     if (auto) {
+      // Without motion the preview rests on one row
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return setState((s) => ({ ...s, p: 0.4 }))
       let raf = 0
       const start = performance.now()
       const loop = (now: number) => {
@@ -118,7 +121,7 @@ const italics = (text: string) =>
 // and a few cards are dealt at the end.
 export default function ScrollDrum({
   items,
-  eyebrow = 'The draw',
+  eyebrow = '',
   title = ['Twenty directions.', 'Three dealt per page.'],
   lede = 'Instead of the one average page, a script deals a few of these at random.',
   dealt = 0,
@@ -163,18 +166,11 @@ export default function ScrollDrum({
       className={`@container relative w-full bg-[#f8f4ee] text-[#1a0e08] ${className}`}
       style={{ height: autoPlay ? '100%' : `${vh * (1 + hold)}px`, minHeight: autoPlay ? 320 : undefined }}
     >
-      <style>{`@keyframes scroll-drum-roll { from { opacity: 0; transform: translateY(0.6em) } }`}</style>
+      <style>{`@media (prefers-reduced-motion: no-preference) { @keyframes scroll-drum-roll { from { opacity: 0; transform: translateY(0.6em) } } }`}</style>
       <div className="relative overflow-hidden" style={{ position: autoPlay ? 'relative' : 'sticky', top: 0, height: autoPlay ? '100%' : vh }}>
         <header className="absolute inset-x-0 top-[7%] px-6 text-center" style={{ opacity: (1 - smooth(0, 0.07, p)) * (1 - close), transform: `translateY(${-close * 30}px)` }}>
-          <p className="inline-flex items-center gap-2 text-[15px] font-semibold text-[#c2410c]">
-            <svg viewBox="0 0 20 20" className="size-5" fill="currentColor" aria-hidden>
-              <rect x="1" y="4" width="6" height="12" rx="2" />
-              <rect x="9" y="4" width="6" height="12" rx="2" opacity=".6" />
-              <rect x="16" y="6" width="3" height="8" rx="1.5" opacity=".35" />
-            </svg>
-            {eyebrow}
-          </p>
-          <h2 className="mt-3 text-[clamp(1.1rem,5.2cqw,3rem)] font-semibold leading-[1.03] tracking-[-0.035em]">
+          {eyebrow && <p className="mb-3 text-[15px] font-semibold text-[#c2410c]">{eyebrow}</p>}
+          <h2 className="text-[clamp(1.1rem,5.2cqw,3rem)] font-semibold leading-[1.03] tracking-[-0.035em]">
             {title.map((line) => (
               <span key={line} className="block">
                 {line}
@@ -218,7 +214,6 @@ export default function ScrollDrum({
                 transform: `rotateX(${-i * step}deg) translateZ(${radius}px)`,
                 opacity: brightness(d),
                 color: `color-mix(in srgb, ${accent} ${Math.round(lit * 100)}%, #1a0e08)`,
-                textShadow: lit > 0.5 ? `0 0 40px ${accent}55` : undefined,
                 pointerEvents: 'none',
               }
               return (

@@ -52,7 +52,17 @@ export default [
       thrust: num('Thrust', 3200, 1000, 7000, 100),
       tilt: num('Bank angle', 10, 0, 30),
     },
-    demo: ({ props: { label, ...props } }) => <ThrusterButton {...props}>{label}</ThrusterButton>,
+    stage: '#9cc3cf',
+    // The button parks on the bottom edge of its box, so the demo gives it ground to stand on
+    demo: ({ props: { label, ...props } }) => (
+      <div className="absolute inset-0 flex flex-col">
+        <div className="relative flex-1">
+          <p className="pt-[12%] text-center text-lg font-semibold text-[#1a0e08]">Bring your cursor up here</p>
+          <ThrusterButton {...props}>{label}</ThrusterButton>
+        </div>
+        <div className="h-[22%] bg-[#c2703d] shadow-[inset_0_10px_0_#a65a2c]" />
+      </div>
+    ),
     usage: ({ label, ...props }) =>
       '<div className="relative h-80 overflow-hidden">\n  ' +
       jsx('ThrusterButton', props, label) +
@@ -60,6 +70,7 @@ export default [
   },
   {
     slug: 'progress-fold-button',
+    stage: '#efe6d8',
     name: 'Progress Fold Button',
     category: 'Buttons',
     description: 'Click to lift the button face and reveal a progress indicator underneath.',
@@ -75,6 +86,7 @@ export default [
   },
   {
     slug: 'bubble-up-button',
+    stage: '#233b35',
     name: 'Bubble Up Button',
     category: 'Buttons',
     description: 'An animated rounded fill rises through the button on hover or focus.',

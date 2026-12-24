@@ -6,21 +6,24 @@ interface TextLoaderProps {
 
 export default function TextLoader({
   text = 'Loading',
-  color = '#c6f432',
-  className = '',
+  color = 'currentColor',
+  className = 'text-4xl font-semibold tracking-tight',
 }: TextLoaderProps) {
   return (
-    <div
-      role="status"
-      aria-label={text}
-      className={`flex font-mono text-lg font-semibold uppercase tracking-[0.3em] ${className}`}
-    >
-      <style>{`@keyframes text-loader-letter { 0%, 100% { opacity: 0.25; transform: translateY(0) } 30% { opacity: 1; transform: translateY(-4px) } }`}</style>
-      {[...text, '.', '.', '.'].map((char, i) => (
+    <div role="status" className={`flex ${className}`} style={{ color }}>
+      <style>{`
+        @keyframes text-loader-letter { 0%, 70%, 100% { opacity: 0.3 } 30% { opacity: 1 } }
+        @media (prefers-reduced-motion: no-preference) {
+          @keyframes text-loader-letter { 0%, 70%, 100% { opacity: 0.3; transform: none } 30% { opacity: 1; transform: translateY(-0.18em) } }
+        }
+      `}</style>
+      <span className="sr-only">{text}</span>
+      {Array.from(`${text}...`).map((char, i) => (
         <span
           key={i}
           aria-hidden
-          style={{ color, animation: `text-loader-letter 1.6s ease-in-out ${i * 0.08}s infinite` }}
+          className="whitespace-pre"
+          style={{ animation: `text-loader-letter 1.6s ease-in-out ${i * 0.08}s infinite both` }}
         >
           {char}
         </span>

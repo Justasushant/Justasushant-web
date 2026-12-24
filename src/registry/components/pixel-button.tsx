@@ -23,10 +23,11 @@ export default function PixelButton({
   const [pops, setPops] = useState<number[]>([])
 
   const press = (e: MouseEvent<HTMLButtonElement>) => {
+    onClick?.(e)
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const id = Math.random()
     setPops((p) => [...p, id])
     setTimeout(() => setPops((p) => p.filter((x) => x !== id)), 500)
-    onClick?.(e)
   }
 
   return (
@@ -40,13 +41,14 @@ export default function PixelButton({
       {/* The shadow is a second stepped shape sitting underneath */}
       <span aria-hidden className="absolute inset-x-0 bottom-0 top-1.5" style={{ clipPath: STEPPED, background: shadowColor }} />
       <button
+        type="button"
         onClick={press}
-        className={`group relative block translate-y-0 font-mono text-sm font-bold uppercase tracking-widest text-white transition-transform duration-150 ease-[steps(2)] active:translate-y-1.5 ${className}`}
+        className={`group relative block translate-y-0 cursor-pointer font-mono text-base font-bold uppercase tracking-widest text-white transition-transform duration-150 ease-[steps(2)] active:translate-y-1.5 ${className}`}
         style={{ clipPath: STEPPED, background: shadowColor, padding: 4 }}
         {...props}
       >
         <span
-          className="block px-6 py-3"
+          className="block px-7 py-3.5 group-focus-visible:underline group-focus-visible:decoration-2 group-focus-visible:underline-offset-4"
           style={{
             clipPath: STEPPED,
             background: color,

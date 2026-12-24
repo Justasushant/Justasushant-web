@@ -29,8 +29,17 @@ export default function FlashlightText({
     let r = 0
     let raf = 0
     const start = performance.now()
+    let last = start
+    // No moving light: just switch the lights on
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      el.style.setProperty('--r', '200vw')
+      return
+    }
 
     const tick = (now: number) => {
+      // The same speed on every display, whatever its refresh rate
+      const step = Math.min(3, (now - last) / 16.7)
+      last = now
       const box = el.getBoundingClientRect()
       if (!pointer) {
         if (wander) {
@@ -41,9 +50,10 @@ export default function FlashlightText({
         }
       }
       const goalR = pointer || wander ? radius : 0
-      pos.x += (target.x - pos.x) * 0.12
-      pos.y += (target.y - pos.y) * 0.12
-      r += (goalR - r) * 0.1
+      const ease = 1 - Math.pow(0.88, step)
+      pos.x += (target.x - pos.x) * ease
+      pos.y += (target.y - pos.y) * ease
+      r += (goalR - r) * ease
       el.style.setProperty('--x', `${pos.x}px`)
       el.style.setProperty('--y', `${pos.y}px`)
       el.style.setProperty('--r', `${r}px`)
@@ -74,11 +84,11 @@ export default function FlashlightText({
     `radial-gradient(circle var(--r, 0px) at var(--x, 50%) var(--y, 50%), black ${stop}, transparent 100%)`
 
   return (
-    <div ref={ref} className={`relative cursor-none select-none p-8 ${className}`}>
+    <div ref={ref} className={`relative cursor-none select-none p-8 motion-reduce:cursor-auto ${className}`}>
       {/* A soft halo where the light lands */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0"
+        className="pointer-events-none absolute inset-0 motion-reduce:hidden"
         style={{
           background: `radial-gradient(circle calc(var(--r, 0px) * 1.2) at var(--x, 50%) var(--y, 50%), color-mix(in srgb, ${colors[0]} 14%, transparent), transparent 70%)`,
         }}

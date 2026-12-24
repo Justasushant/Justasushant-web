@@ -9,23 +9,15 @@ export const tag = (name, { children, ...props }) => jsx(name, props, children)
 
 export const BgTitle = ({ children, sub }) => (
   <div className="pointer-events-none relative z-10 px-6 text-center">
-    <p className="text-4xl font-semibold tracking-tight text-white sm:text-5xl">{children}</p>
-    {sub && <p className="mt-3 font-mono text-xs text-zinc-400">{sub}</p>}
+    <p className="text-[clamp(1.75rem,11cqw,4.5rem)] font-semibold leading-[1.05] tracking-tight text-white">{children}</p>
+    {sub && <p className="mt-3 text-sm text-white/85 @md:text-lg">{sub}</p>}
   </div>
 )
 
-export const bgUsage = (element) => `<div className="relative h-96 overflow-hidden rounded-2xl bg-zinc-950">
+export const bgUsage = (element, stage = '#17110d') => `<div className="relative h-96 overflow-hidden rounded-2xl bg-[${stage}]">
 ${indent(element, 2)}
   <h1 className="relative z-10 text-5xl text-white">Your content</h1>
 </div>`
-
-export const CardContent = ({ title, text }) => (
-  <>
-    <p className="font-mono text-xs text-zinc-500">CONEIZ / LAB</p>
-    <h3 className="mt-3 text-xl font-semibold text-white">{title}</h3>
-    <p className="mt-2 text-sm leading-relaxed text-zinc-400">{text}</p>
-  </>
-)
 
 const pageSections = `<section className="grid h-full place-items-center bg-[#f8f4ee] text-[#1a0e08] text-6xl font-semibold">PAGE 1</section>
 <section className="grid h-full place-items-center bg-[#e8500e] text-[#1a0e08] text-6xl font-semibold">PAGE 2</section>

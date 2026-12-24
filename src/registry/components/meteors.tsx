@@ -1,51 +1,69 @@
-import { useMemo } from 'react'
+import type { CSSProperties } from 'react'
 
 interface MeteorsProps {
   count?: number
   color?: string
+  /** Length of a tail in px */
+  length?: number
+  /** Direction of the fall in degrees. 90 is straight down */
+  angle?: number
   className?: string
 }
 
-export default function Meteors({ count = 26, color = '#ffffff', className = '' }: MeteorsProps) {
-  const meteors = useMemo(
-    () =>
-      Array.from({ length: count }, () => ({
-        left: Math.random() * 110 - 20,
-        top: Math.random() * 40 - 10,
-        delay: Math.random() * 4,
-        duration: 2.5 + Math.random() * 4,
-      })),
-    [count],
-  )
+// The same "random" number for the same meteor every time, so the server and
+// the browser draw the same sky
+const random = (n: number) => {
+  const x = Math.sin(n * 127.1) * 43758.5453
+  return x - Math.floor(x)
+}
 
+export default function Meteors({
+  count = 18,
+  color = '#fff6e0',
+  length = 150,
+  angle = 145,
+  className = '',
+}: MeteorsProps) {
   return (
     <div aria-hidden className={`pointer-events-none absolute inset-0 overflow-hidden ${className}`}>
       <style>{`
-        @keyframes meteors-fall {
-          0% { transform: rotate(215deg) translateX(0); opacity: 1 }
-          70% { opacity: 1 }
-          100% { transform: rotate(215deg) translateX(-900px); opacity: 0 }
+        .meteor { opacity: 0 }
+        @media (prefers-reduced-motion: no-preference) {
+          @keyframes meteors-fall {
+            0% { transform: rotate(var(--angle)) translateX(-20vmax); opacity: 0 }
+            8% { opacity: 1 }
+            45% { opacity: 1 }
+            60%, 100% { transform: rotate(var(--angle)) translateX(110vmax); opacity: 0 }
+          }
+        }
+        /* Without motion a few of them hang in the sky */
+        @media (prefers-reduced-motion: reduce) {
+          .meteor:nth-of-type(3n) { opacity: 0.8; transform: rotate(var(--angle)) translateX(30vmax) }
         }
       `}</style>
-      {meteors.map((m, i) => (
-        <span
-          key={i}
-          className="absolute size-0.5 rounded-full"
-          style={{
-            left: `${m.left}%`,
-            top: `${m.top}%`,
-            background: color,
-            boxShadow: `0 0 6px 1px ${color}`,
-            animation: `meteors-fall ${m.duration}s linear ${m.delay}s infinite`,
-            opacity: 0,
-          }}
-        >
+      {Array.from({ length: count }, (_, i) => {
+        const duration = 3 + random(i + 1) * 5
+        // Bigger ones look closer, so they are brighter too
+        const near = 0.4 + random(i + 51) * 0.6
+        return (
           <span
-            className="absolute left-0 top-1/2 h-px w-28 -translate-y-1/2"
-            style={{ background: `linear-gradient(to right, ${color}, transparent)` }}
+            key={i}
+            className="meteor absolute origin-right rounded-full"
+            style={
+              {
+                '--angle': `${angle}deg`,
+                left: `${random(i + 101) * 150 - (angle > 90 ? 0 : 50)}%`,
+                top: `${random(i + 151) * 50 - 30}%`,
+                width: length * near,
+                height: 3 * near,
+                background: `linear-gradient(to right, transparent, color-mix(in srgb, ${color} ${near * 100}%, transparent))`,
+                // Negative delays: some are already on their way when the page opens
+                animation: `meteors-fall ${duration}s linear ${-random(i + 201) * duration}s infinite`,
+              } as CSSProperties
+            }
           />
-        </span>
-      ))}
+        )
+      })}
     </div>
   )
 }

@@ -34,10 +34,10 @@ export default function MangaButton({
   const text = variant === 'ink' ? paper : ink
 
   const press = (e: MouseEvent<HTMLButtonElement>) => {
+    onClick?.(e)
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const burst = { id: Math.random(), tilt: (Math.random() - 0.5) * 24 }
     setBursts((b) => [...b, burst])
-    setTimeout(() => setBursts((b) => b.filter((x) => x !== burst)), 650)
-    onClick?.(e)
   }
 
   return (
@@ -54,6 +54,7 @@ export default function MangaButton({
         <span
           key={b.id}
           aria-hidden
+          onAnimationEnd={() => setBursts((all) => all.filter((x) => x.id !== b.id))}
           className="pointer-events-none absolute left-1/2 top-1/2 z-10 grid h-20 w-28 place-items-center"
           style={{ '--tilt': `${b.tilt}deg`, animation: 'manga-button-burst 0.65s cubic-bezier(.2,1.4,.4,1) forwards' } as CSSProperties}
         >
@@ -65,15 +66,16 @@ export default function MangaButton({
         </span>
       ))}
       <button
+        type="button"
         onClick={press}
-        className={`group relative overflow-hidden border-[3px] px-7 py-3 text-sm font-black uppercase tracking-wider transition-[transform,box-shadow] duration-100 hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-[3px] active:translate-y-[3px] ${className}`}
+        className={`group relative cursor-pointer overflow-hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current border-[3px] px-7 py-3 text-sm font-black uppercase tracking-wider transition-[transform,box-shadow] duration-100 hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-[3px] active:translate-y-[3px] ${className}`}
         style={{ background: fill, color: text, borderColor: ink, boxShadow: `4px 4px 0 ${ink}` }}
         {...props}
       >
         {/* Screentone sweeps across on hover */}
         <span
           aria-hidden
-          className="absolute inset-0 -translate-x-full transition-transform duration-300 ease-out group-hover:translate-x-0"
+          className="absolute inset-0 -translate-x-full transition-transform duration-300 ease-out group-hover:translate-x-0 group-focus-visible:translate-x-0"
           style={{
             backgroundImage: `radial-gradient(${text} 0.9px, transparent 1.1px)`,
             backgroundSize: '5px 5px',

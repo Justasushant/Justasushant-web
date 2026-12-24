@@ -10,6 +10,7 @@ export default function LiquidText({
   distortion = 0.12,
   colorTint = "#ffffff",
   colorBack = "#090909",
+  className = "size-full",
 }) {
   const [image, setImage] = useState("");
   const [still, setStill] = useState(true);
@@ -36,7 +37,8 @@ export default function LiquidText({
     <div
       role="img"
       aria-label={text}
-      style={{ width: "100%", height: "100%", background: colorBack }}
+      className={className}
+      style={{ background: colorBack }}
     >
       {image && (
         <LiquidMetal

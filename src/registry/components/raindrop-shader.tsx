@@ -33,6 +33,20 @@ export function RaindropShader({
     const ctx = canvas.getContext('2d')
     if (!ctx) return
     const image = new Image()
+    // The frosted picture, blurred once and reused on every frame
+    const frosted = document.createElement('canvas')
+    const frost = () => {
+      frosted.width = Math.max(1, Math.round(w / 2))
+      frosted.height = Math.max(1, Math.round(h / 2))
+      const f = frosted.getContext('2d')
+      if (!f || !image.naturalWidth) return
+      const scale = Math.max(w / image.naturalWidth, h / image.naturalHeight)
+      const iw = image.naturalWidth * scale
+      const ih = image.naturalHeight * scale
+      f.scale(0.5, 0.5)
+      f.filter = 'blur(' + frostBlur / 2 + 'px)'
+      f.drawImage(image, (w - iw) / 2, (h - ih) / 2, iw, ih)
+    }
     const media = matchMedia('(prefers-reduced-motion: reduce)')
     const drops: Drop[] = Array.from({ length: Math.round(85 * density) }, () => ({
       x: Math.random(),
@@ -52,11 +66,13 @@ export function RaindropShader({
       const ratio = Math.min(1.5, devicePixelRatio)
       canvas.width = Math.round(w * ratio)
       canvas.height = Math.round(h * ratio)
+      frost()
+      draw(performance.now())
     }
     function draw(now: number) {
       const delta = Math.min(0.05, (now - last) / 1000)
       last = now
-      if (ctx && visible) {
+      if (ctx) {
         ctx.setTransform(canvas.width / w, 0, 0, canvas.height / h, 0, 0)
         ctx.clearRect(0, 0, w, h)
         const ready = image.complete && image.naturalWidth > 0
@@ -68,9 +84,9 @@ export function RaindropShader({
         ctx.fillStyle = '#253443'
         ctx.fillRect(0, 0, w, h)
         if (ready) {
-          ctx.filter = 'blur(' + frostBlur + 'px)'
+          // The sharp picture underneath hides the soft edge that a blur leaves
           ctx.drawImage(image, ix, iy, iw, ih)
-          ctx.filter = 'none'
+          ctx.drawImage(frosted, 0, 0, w, h)
         }
         ctx.fillStyle = 'rgba(230,245,255,' + frostHaze + ')'
         ctx.fillRect(0, 0, w, h)
@@ -107,7 +123,18 @@ export function RaindropShader({
           ctx.stroke()
         }
       }
-      frame = requestAnimationFrame(draw)
+    }
+    // About 60 frames a second, only while it is on screen and something moves
+    let next = 0
+    const loop = (now: number) => {
+      frame = requestAnimationFrame(loop)
+      if (!visible || paused || media.matches || now < next - 4) return
+      next = Math.max(next + 1000 / 60, now - 16)
+      draw(now)
+    }
+    image.onload = () => {
+      frost()
+      draw(performance.now())
     }
     image.src = src
     const size = new ResizeObserver(resize),
@@ -117,8 +144,9 @@ export function RaindropShader({
     size.observe(canvas)
     viewport.observe(canvas)
     resize()
-    frame = requestAnimationFrame(draw)
+    frame = requestAnimationFrame(loop)
     return () => {
+      image.onload = null
       cancelAnimationFrame(frame)
       size.disconnect()
       viewport.disconnect()

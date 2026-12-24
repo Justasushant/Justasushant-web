@@ -153,7 +153,7 @@ export default function LiquidDrag({
             aria-label="Previous image"
             onClick={() => change(-1)}
             disabled={!loop && index === 0}
-            className="grid size-10 place-items-center rounded-full bg-black/75 text-white disabled:opacity-30"
+            className="grid size-11 cursor-pointer place-items-center rounded-full bg-black/75 text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current disabled:opacity-30"
           >
             ←
           </button>
@@ -162,7 +162,7 @@ export default function LiquidDrag({
             aria-label="Next image"
             onClick={() => change(1)}
             disabled={!loop && index === items.length - 1}
-            className="grid size-10 place-items-center rounded-full bg-black/75 text-white disabled:opacity-30"
+            className="grid size-11 cursor-pointer place-items-center rounded-full bg-black/75 text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current disabled:opacity-30"
           >
             →
           </button>

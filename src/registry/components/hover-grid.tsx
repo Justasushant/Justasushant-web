@@ -10,9 +10,38 @@ interface HoverGridProps {
   className?: string
 }
 
+// Calls draw about 60 times a second, whatever the display's refresh rate, and
+// only while the canvas is on screen. With reduced motion it draws a still picture.
+function animate(canvas: HTMLCanvasElement, resize: () => void, draw: (now: number) => void, stillFrames = 1) {
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  let frame = 0
+  let next = 0
+  const loop = (now: number) => {
+    frame = requestAnimationFrame(loop)
+    if (now < next - 4) return
+    next = Math.max(next + 1000 / 60, now - 16)
+    draw(now)
+  }
+  const size = new ResizeObserver(() => {
+    resize()
+    if (still) for (let i = 0; i < stillFrames; i++) draw(performance.now() + i * 17)
+  })
+  const view = new IntersectionObserver(([entry]) => {
+    cancelAnimationFrame(frame)
+    if (entry.isIntersecting && !still) frame = requestAnimationFrame(loop)
+  })
+  size.observe(canvas)
+  view.observe(canvas)
+  return () => {
+    cancelAnimationFrame(frame)
+    size.disconnect()
+    view.disconnect()
+  }
+}
+
 export default function HoverGrid({
-  color = '#c6f432',
-  lineColor = 'rgba(255, 255, 255, 0.07)',
+  color = '#f4b942',
+  lineColor = 'rgba(255, 255, 255, 0.14)',
   cellSize = 44,
   trail = 0.94,
   className = '',
@@ -31,11 +60,10 @@ export default function HoverGrid({
     let width = 0
     let height = 0
     let heat = new Float32Array(0)
-    let frame = 0
 
     const resize = () => {
-      width = parent.clientWidth
-      height = parent.clientHeight
+      width = canvas.clientWidth
+      height = canvas.clientHeight
       canvas.width = width * dpr
       canvas.height = height * dpr
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
@@ -43,7 +71,6 @@ export default function HoverGrid({
       rows = Math.ceil(height / cellSize)
       heat = new Float32Array(cols * rows)
     }
-    resize()
 
     const light = (col: number, row: number, amount: number) => {
       if (col < 0 || row < 0 || col >= cols || row >= rows) return
@@ -81,9 +108,8 @@ export default function HoverGrid({
       }
       ctx.stroke()
 
-      frame = requestAnimationFrame(draw)
     }
-    frame = requestAnimationFrame(draw)
+    const stop = animate(canvas, resize, draw)
 
     // The cell under the cursor lights fully, its neighbours a little
     const onMove = (e: PointerEvent) => {
@@ -97,13 +123,10 @@ export default function HoverGrid({
       light(col, row - 1, 0.35)
     }
 
-    const observer = new ResizeObserver(resize)
-    observer.observe(parent)
     parent.addEventListener('pointermove', onMove)
 
     return () => {
-      cancelAnimationFrame(frame)
-      observer.disconnect()
+      stop()
       parent.removeEventListener('pointermove', onMove)
     }
   }, [color, lineColor, cellSize, trail])

@@ -1,43 +1,70 @@
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 
 interface BorderBeamCardProps {
   children: ReactNode
-  /** Two beams chase each other around the edge */
-  colors?: [string, string]
+  /** One beam per colour. They chase each other around the edge */
+  colors?: string[]
   /** Seconds per lap */
   duration?: number
+  /** Length of a beam in px */
+  length?: number
+  /** Border width in px */
+  width?: number
+  /** Corner radius in px */
+  radius?: number
+  /** Colour of the card */
+  background?: string
   className?: string
 }
 
 export default function BorderBeamCard({
   children,
-  colors = ['#c6f432', '#22d3ee'],
-  duration = 5,
+  colors = ['#ff7a2e', '#f4b942'],
+  duration = 6,
+  length = 110,
+  width = 2,
+  radius = 18,
+  background = '#211a15',
   className = '',
 }: BorderBeamCardProps) {
-  const [a, b] = colors
-
   return (
-    <div className={`relative overflow-hidden rounded-2xl bg-white/10 p-px ${className}`}>
-      <style>{`@keyframes border-beam-spin { from { transform: translate(-50%, -50%) rotate(0deg) } to { transform: translate(-50%, -50%) rotate(360deg) } }`}</style>
+    <div className={`relative p-6 ${className}`} style={{ background, borderRadius: radius }}>
+      <style>{`
+        .border-beam { offset-distance: var(--start) }
+        @media (prefers-reduced-motion: no-preference) {
+          @keyframes border-beam-run { from { offset-distance: 0% } to { offset-distance: 100% } }
+        }
+      `}</style>
+      {/* The mask hides everything except the border, so the beams only show there */}
       <div
         aria-hidden
-        className="absolute left-1/2 top-1/2 aspect-square w-[250%]"
+        className="pointer-events-none absolute inset-0 overflow-hidden bg-white/10"
         style={{
-          background: `conic-gradient(from 0deg, transparent 0deg 120deg, ${a} 175deg, transparent 180deg 300deg, ${b} 355deg, transparent 360deg)`,
-          animation: `border-beam-spin ${duration}s linear infinite`,
+          borderRadius: radius,
+          padding: width,
+          mask: 'linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0)',
         }}
-      />
-      {/* A soft glow of the same beams just inside the edge */}
-      <div
-        aria-hidden
-        className="absolute left-1/2 top-1/2 aspect-square w-[250%] opacity-40 blur-2xl"
-        style={{
-          background: `conic-gradient(from 0deg, transparent 0deg 120deg, ${a} 175deg, transparent 180deg 300deg, ${b} 355deg, transparent 360deg)`,
-          animation: `border-beam-spin ${duration}s linear infinite`,
-        }}
-      />
-      <div className="relative h-full rounded-[15px] bg-zinc-950/95 p-6">{children}</div>
+      >
+        {/* Each beam follows the outline itself, at the same speed on every side */}
+        {colors.map((color, i) => (
+          <span
+            key={i}
+            className="border-beam absolute left-0 top-0"
+            style={
+              {
+                '--start': `${(i / colors.length) * 100}%`,
+                width: length,
+                height: length,
+                background: `linear-gradient(to left, ${color}, transparent)`,
+                offsetPath: `rect(0 auto auto 0 round ${radius}px)`,
+                offsetAnchor: '90% 50%',
+                animation: `border-beam-run ${duration}s linear ${(-i / colors.length) * duration}s infinite`,
+              } as CSSProperties
+            }
+          />
+        ))}
+      </div>
+      {children}
     </div>
   )
 }

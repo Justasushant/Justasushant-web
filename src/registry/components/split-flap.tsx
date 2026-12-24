@@ -23,6 +23,11 @@ function Flap({ target, color, flapColor }: { target: string; color: string; fla
 
   useEffect(() => {
     if (shown === target) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setPrev(target)
+      setShown(target)
+      return
+    }
     const id = setTimeout(() => {
       const i = CHARS.indexOf(shown)
       setPrev(shown)
@@ -48,7 +53,7 @@ function Flap({ target, color, flapColor }: { target: string; color: string; fla
 
   return (
     <span
-      className="relative inline-block h-[1.5em] w-[1.05em] shadow-[0_4px_10px_rgba(0,0,0,0.5)] [perspective:300px]"
+      className="relative inline-block h-[1.5em] w-[1.05em] [perspective:300px]"
       aria-hidden
     >
       {half(shown, true)}
@@ -70,11 +75,11 @@ export default function SplitFlap({
   words = ['DEPARTING', 'ON TIME', 'BOARDING', 'GATE 42'],
   interval = 3500,
   color = '#fde68a',
-  flapColor = '#18181b',
+  flapColor = '#2a211b',
   className = '',
 }: SplitFlapProps) {
   const [index, setIndex] = useState(0)
-  const length = Math.max(...words.map((w) => w.length))
+  const length = Math.max(1, ...words.map((w) => w.length))
   const word = (words[index % words.length] || '').toUpperCase().padEnd(length, ' ')
 
   useEffect(() => {
@@ -83,10 +88,11 @@ export default function SplitFlap({
   }, [interval])
 
   return (
+    // An image to screen readers: announcing every new word would never stop
     <div
-      role="status"
-      aria-label={word.trim()}
-      className={`inline-flex gap-1 rounded-xl bg-black p-2 font-mono font-bold ${className}`}
+      role="img"
+      aria-label={words.join(', ')}
+      className={`inline-flex max-w-full gap-1 rounded-xl bg-[#0f0b09] p-2 font-mono font-bold ${className}`}
     >
       <style>{`
         @keyframes split-flap-top { from { transform: rotateX(0) } to { transform: rotateX(-90deg) } }

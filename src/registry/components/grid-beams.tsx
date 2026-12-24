@@ -17,11 +17,40 @@ interface Beam {
   length: number
 }
 
+// Calls draw about 60 times a second, whatever the display's refresh rate, and
+// only while the canvas is on screen. With reduced motion it draws a still picture.
+function animate(canvas: HTMLCanvasElement, resize: () => void, draw: (now: number) => void, stillFrames = 1) {
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  let frame = 0
+  let next = 0
+  const loop = (now: number) => {
+    frame = requestAnimationFrame(loop)
+    if (now < next - 4) return
+    next = Math.max(next + 1000 / 60, now - 16)
+    draw(now)
+  }
+  const size = new ResizeObserver(() => {
+    resize()
+    if (still) for (let i = 0; i < stillFrames; i++) draw(performance.now() + i * 17)
+  })
+  const view = new IntersectionObserver(([entry]) => {
+    cancelAnimationFrame(frame)
+    if (entry.isIntersecting && !still) frame = requestAnimationFrame(loop)
+  })
+  size.observe(canvas)
+  view.observe(canvas)
+  return () => {
+    cancelAnimationFrame(frame)
+    size.disconnect()
+    view.disconnect()
+  }
+}
+
 export default function GridBeams({
-  beamColor = '#c6f432',
-  lineColor = 'rgba(255, 255, 255, 0.06)',
+  beamColor = '#ffb27a',
+  lineColor = 'rgba(255, 255, 255, 0.1)',
   cellSize = 56,
-  rate = 4,
+  rate = 8,
   className = '',
 }: GridBeamsProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -35,18 +64,16 @@ export default function GridBeams({
     const dpr = Math.min(window.devicePixelRatio || 1, 2)
     let width = 0
     let height = 0
-    let frame = 0
     let last = performance.now()
     let beams: Beam[] = []
 
     const resize = () => {
-      width = parent.clientWidth
-      height = parent.clientHeight
+      width = canvas.clientWidth
+      height = canvas.clientHeight
       canvas.width = width * dpr
       canvas.height = height * dpr
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     }
-    resize()
 
     const spawn = (vertical: boolean, line: number) => {
       const reverse = Math.random() < 0.5
@@ -67,7 +94,8 @@ export default function GridBeams({
     }
 
     const draw = (now: number) => {
-      if (Math.random() < (rate * (now - last)) / 1000) spawnRandom()
+      // After a pause, carry on instead of catching up
+      if (Math.random() < (rate * Math.min(now - last, 100)) / 1000) spawnRandom()
       last = now
       ctx.clearRect(0, 0, width, height)
 
@@ -84,10 +112,9 @@ export default function GridBeams({
       }
       ctx.stroke()
 
-      // Each beam is a short glowing gradient travelling along a grid line
-      ctx.lineWidth = 2
-      ctx.shadowColor = beamColor
-      ctx.shadowBlur = 12
+      // Each beam is a short streak travelling along a grid line
+      ctx.lineWidth = 2.5
+      ctx.lineCap = 'round'
       for (const b of beams) {
         b.pos += b.speed
         const tail = b.pos - Math.sign(b.speed) * b.length
@@ -103,12 +130,10 @@ export default function GridBeams({
         ctx.lineTo(x2, y2)
         ctx.stroke()
       }
-      ctx.shadowBlur = 0
       beams = beams.filter((b) => b.pos > -300 && b.pos < Math.max(width, height) + 300)
 
-      frame = requestAnimationFrame(draw)
     }
-    frame = requestAnimationFrame(draw)
+    const stop = animate(canvas, resize, draw, 180)
 
     // Moving the cursor fires beams along the nearest grid lines
     let lastSpawn = 0
@@ -123,13 +148,10 @@ export default function GridBeams({
       else spawn(false, y)
     }
 
-    const observer = new ResizeObserver(resize)
-    observer.observe(parent)
     parent.addEventListener('pointermove', onMove)
 
     return () => {
-      cancelAnimationFrame(frame)
-      observer.disconnect()
+      stop()
       parent.removeEventListener('pointermove', onMove)
     }
   }, [beamColor, lineColor, cellSize, rate])

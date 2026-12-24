@@ -10,6 +10,7 @@ interface ScrambleTextProps {
 }
 
 const CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!<>-_/[]{}=+*^?#'
+const STEP_MS = 40
 
 export default function ScrambleText({
   text,
@@ -18,40 +19,36 @@ export default function ScrambleText({
   className = '',
 }: ScrambleTextProps) {
   const [display, setDisplay] = useState(text)
-  const frame = useRef(0)
+  const timer = useRef<ReturnType<typeof setInterval> | undefined>(undefined)
 
   const scramble = useCallback(() => {
-    cancelAnimationFrame(frame.current)
+    clearInterval(timer.current)
+    setDisplay(text)
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const letters = Array.from(text)
     const start = performance.now()
-
-    const tick = (now: number) => {
-      const progress = Math.min((now - start) / duration, 1)
-      const revealed = Math.floor(progress * text.length)
+    timer.current = setInterval(() => {
+      const progress = Math.min((performance.now() - start) / duration, 1)
+      const revealed = Math.floor(progress * letters.length)
       setDisplay(
-        text
-          .split('')
+        letters
           .map((char, i) =>
             i < revealed || char === ' ' ? char : CHARS[Math.floor(Math.random() * CHARS.length)],
           )
           .join(''),
       )
-      if (progress < 1) frame.current = requestAnimationFrame(tick)
-    }
-
-    frame.current = requestAnimationFrame(tick)
+      if (progress === 1) clearInterval(timer.current)
+    }, STEP_MS)
   }, [text, duration])
 
   useEffect(() => {
     scramble()
-    return () => cancelAnimationFrame(frame.current)
+    return () => clearInterval(timer.current)
   }, [scramble])
 
   return (
-    <span
-      aria-label={text}
-      onMouseEnter={scrambleOnHover ? scramble : undefined}
-      className={`inline-block ${className}`}
-    >
+    <span onPointerEnter={scrambleOnHover ? scramble : undefined} className={`inline-block ${className}`}>
+      <span className="sr-only">{text}</span>
       <span aria-hidden>{display}</span>
     </span>
   )

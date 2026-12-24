@@ -4,6 +4,7 @@
 import { site } from '../data/site.js'
 import { licenseFor } from '../data/labLicenses.js'
 import { inspirationFor } from '../data/inspirations.js'
+import { categoryFromSlug, categoryPath, labCategories } from '../data/labCategories.js'
 import { categories, components, getComponent } from '../registry/index.jsx'
 
 // Set VITE_SITE_URL (e.g. in .env) if the site moves to another domain
@@ -14,19 +15,9 @@ export const OG_IMAGE = '/og-sushant-orange-v4.png'
 const count = components.length
 
 // How each Lab category reads in a sentence ("a free React loader")
-const categoryNoun = {
-  Backgrounds: 'background',
-  Buttons: 'button',
-  Cards: 'card',
-  Elements: 'UI element',
-  Footers: 'footer',
-  'Hero Sections': 'hero section',
-  Scenes: 'scroll scene',
-  Templates: 'website template',
-  Loaders: 'loader',
-  Text: 'text effect',
-  Transitions: 'page transition',
-}
+const categoryNoun = Object.fromEntries(
+  Object.entries(labCategories).map(([category, { noun }]) => [category, noun]),
+)
 
 const baseKeywords = [
   'Sushant Sharma',
@@ -160,6 +151,48 @@ const labMeta = () => ({
   },
 })
 
+// One page per category, e.g. /lab/page-transitions
+const categoryMeta = (category) => {
+  const { heading, intro, noun } = labCategories[category]
+  const items = components.filter((c) => c.category === category)
+  const path = categoryPath(category)
+  return {
+    path,
+    title: `${heading}: ${items.length} Free Tailwind Components`,
+    description: clip(`${items.length} free ${heading[0].toLowerCase() === 'a' ? heading[0].toLowerCase() + heading.slice(1) : heading}, built with Tailwind CSS. ${intro}`),
+    keywords: [heading, `React ${noun}`, `Tailwind ${noun}`, `free React ${noun} components`, ...items.map((c) => c.name)],
+    type: 'website',
+    priority: 0.8,
+    changefreq: 'weekly',
+    category,
+    jsonLd: [
+      {
+        '@type': 'CollectionPage',
+        url: absoluteUrl(path),
+        name: heading,
+        description: intro,
+        isPartOf: { '@id': website['@id'] },
+        mainEntity: {
+          '@type': 'ItemList',
+          numberOfItems: items.length,
+          itemListElement: items.map((c, i) => ({
+            '@type': 'ListItem',
+            position: i + 1,
+            name: c.name,
+            url: absoluteUrl(`/lab/${c.slug}`),
+          })),
+        },
+      },
+      breadcrumbs([
+        ['Home', '/'],
+        ['Lab', '/lab'],
+        [heading, path],
+      ]),
+    ],
+    noscript: { heading, text: intro, links: items.map((c) => [c.name, `/lab/${c.slug}`]) },
+  }
+}
+
 const componentMeta = (item) => {
   const rights = licenseFor(item.slug)
   const credit = inspirationFor(item.slug)
@@ -221,6 +254,7 @@ const componentMeta = (item) => {
       breadcrumbs([
         ['Home', '/'],
         ['Lab', '/lab'],
+        [labCategories[item.category]?.heading ?? item.category, categoryPath(item.category)],
         [item.name, `/lab/${item.slug}`],
       ]),
     ],
@@ -283,13 +317,15 @@ export function metaFor(pathname) {
   if (path === '/projects' || path === '/open-source') return projectsMeta()
   // A template's full-page view shares its Lab page's metadata (and canonical URL)
   const match = path.match(/^\/lab\/([\w-]+)$/) || path.match(/^\/templates\/([\w-]+)$/)
+  const category = match && categoryFromSlug(match[1])
+  if (category) return categoryMeta(category)
   const item = match && getComponent(match[1])
   return item ? componentMeta(item) : notFoundMeta(path)
 }
 
 // Every page that should be in the sitemap
 export function allPages() {
-  return [homeMeta(), labMeta(), ...components.map(componentMeta), projectsMeta()]
+  return [homeMeta(), labMeta(), ...categories.map(categoryMeta), ...components.map(componentMeta), projectsMeta()]
 }
 
 export const baseSchema = [website, person, organization]

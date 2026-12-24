@@ -11,21 +11,23 @@ interface ShinyTextProps {
 
 export default function ShinyText({
   children,
-  baseColor = '#71717a',
-  shineColor = '#ffffff',
-  speed = 3,
+  baseColor = '#a08c7a',
+  shineColor = '#fff6e8',
+  speed = 3.5,
   className = '',
 }: ShinyTextProps) {
   return (
     <span
-      className={`inline-block bg-clip-text text-transparent ${className}`}
+      className={`inline-block bg-clip-text pb-[0.1em] text-transparent ${className}`}
       style={{
-        backgroundImage: `linear-gradient(110deg, ${baseColor} 35%, ${shineColor} 50%, ${baseColor} 65%)`,
+        backgroundImage: `linear-gradient(110deg, ${baseColor} 40%, ${shineColor} 50%, ${baseColor} 60%)`,
         backgroundSize: '250% 100%',
-        animation: `shiny-text-sweep ${speed}s linear infinite`,
+        backgroundPosition: '100% 0',
+        animation: `shiny-text-sweep ${speed}s ease-in-out infinite`,
       }}
     >
-      <style>{`@keyframes shiny-text-sweep { from { background-position: 100% 0 } to { background-position: -50% 0 } }`}</style>
+      {/* Sweeps, then rests for a moment, like light catching metal */}
+      <style>{`@media (prefers-reduced-motion: no-preference) { @keyframes shiny-text-sweep { from { background-position: 100% 0 } 70%, to { background-position: 0% 0 } } }`}</style>
       {children}
     </span>
   )

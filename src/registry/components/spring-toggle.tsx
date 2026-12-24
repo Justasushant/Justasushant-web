@@ -4,6 +4,8 @@ interface SpringToggleProps {
   defaultChecked?: boolean
   onChange?: (checked: boolean) => void
   label?: string
+  /** Track colour when it is on */
+  color?: string
   className?: string
 }
 
@@ -11,6 +13,7 @@ export default function SpringToggle({
   defaultChecked = false,
   onChange,
   label = 'Toggle',
+  color = '#e8500e',
   className = '',
 }: SpringToggleProps) {
   const [on, setOn] = useState(defaultChecked)
@@ -22,17 +25,19 @@ export default function SpringToggle({
 
   return (
     <button
+      type="button"
       role="switch"
       aria-checked={on}
       aria-label={label}
       onClick={toggle}
-      className={`relative h-9 w-16 shrink-0 rounded-full transition-colors duration-300 ${
-        on ? 'bg-[#c6f432]' : 'bg-zinc-700'
-      } ${className}`}
+      className={`group relative h-10 w-[72px] shrink-0 cursor-pointer rounded-full bg-[#857668] transition-colors duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current ${className}`}
+      style={{ background: on ? color : undefined }}
     >
+      {/* The knob stretches while it is held, then overshoots like a spring */}
       <span
-        className={`absolute left-1 top-1 size-7 rounded-full bg-white shadow-md transition-transform duration-500 ease-[cubic-bezier(.34,1.8,.64,1)] ${
-          on ? 'translate-x-7' : 'translate-x-0'
+        aria-hidden
+        className={`absolute top-1 h-8 w-8 rounded-full bg-[#fffaf3] shadow-[0_2px_5px_rgba(26,14,8,.3)] transition-[left,right,width] duration-500 ease-[cubic-bezier(.34,1.7,.64,1)] group-active:w-10 motion-reduce:transition-none ${
+          on ? 'left-9 group-active:left-7' : 'left-1'
         }`}
       />
     </button>

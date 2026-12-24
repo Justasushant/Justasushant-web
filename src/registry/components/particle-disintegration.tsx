@@ -2,8 +2,16 @@ import { useEffect, useRef } from "react";
 export default function ParticleDisintegration({
   label = "Dissolve",
   color = "#ff5926",
-  count = 96,
-  onClick = () => {},
+  count = 600,
+  onClick,
+  className = "",
+}: {
+  label?: string;
+  color?: string;
+  /** Roughly how many pieces the button breaks into */
+  count?: number;
+  onClick?: () => void;
+  className?: string;
 }) {
   const face = useRef<HTMLSpanElement>(null);
   const layer = useRef<HTMLCanvasElement>(null);
@@ -15,8 +23,8 @@ export default function ParticleDisintegration({
     [],
   );
   function burst() {
+    onClick?.();
     if (frame.current) return;
-    onClick();
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const el = face.current!,
       canvas = layer.current!,
@@ -44,8 +52,8 @@ export default function ParticleDisintegration({
     canvas.width = Math.ceil((w + 2 * pad) * dpr);
     canvas.height = Math.ceil((h + 2 * pad) * dpr);
     ctx.scale(dpr, dpr);
-    const step = Math.max(2, Math.round(Math.sqrt((w * h) / (count * 7))));
-    const pieces = [];
+    const step = Math.max(2, Math.round(Math.sqrt((w * h) / count)));
+    const pieces: { x: number; y: number; delay: number; dx: number; dy: number }[] = [];
     for (let y = 0; y < h; y += step)
       for (let x = 0; x < w; x += step)
         pieces.push({
@@ -90,7 +98,7 @@ export default function ParticleDisintegration({
   return (
     <button
       type="button"
-      className="relative cursor-pointer rounded-full font-semibold text-white"
+      className={`relative cursor-pointer rounded-full font-semibold text-[#1a0e08] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current ${className}`}
       onClick={burst}
     >
       <span

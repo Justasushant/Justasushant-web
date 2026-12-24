@@ -47,14 +47,17 @@ export default function MangaLoader({
   }
 
   return (
-    <div role="status" aria-label={label} className={`inline-flex flex-col items-center gap-3 ${className}`} style={{ color: ink }}>
+    <div role="status" className={`inline-flex flex-col items-center gap-3 ${className}`} style={{ color: ink }}>
       <style>{`
         ${keyframes}
         @keyframes manga-loader-bang { 0%, 50% { transform: scale(0) rotate(-20deg) } 58% { transform: scale(1.3) rotate(8deg) } 64%, 80% { transform: scale(1) rotate(0) } 90%, 100% { transform: scale(0) } }
+        /* Without motion the page stays fully inked and only the dots blink */
+        @media (prefers-reduced-motion: reduce) { .manga-loader-page * { animation: none !important } }
         @keyframes manga-loader-dot { 0%, 20% { opacity: 0 } 40%, 100% { opacity: 1 } }
       `}</style>
       <div
-        className="grid gap-[5px] p-[5px]"
+        aria-hidden
+        className="manga-loader-page grid gap-[5px] p-[5px]"
         style={{
           width: size,
           height: size * 0.8,
@@ -83,8 +86,9 @@ export default function MangaLoader({
           </div>
         ))}
       </div>
+      <span className="sr-only">{label || 'Loading'}</span>
       {label && (
-        <p className="font-mono text-xs font-bold uppercase tracking-[0.3em]">
+        <p aria-hidden className="text-sm font-black uppercase tracking-wide">
           {label}
           {[0, 1, 2].map((d) => (
             <span key={d} style={{ animation: `manga-loader-dot ${speed / 2}s ${d * 0.15}s infinite` }}>

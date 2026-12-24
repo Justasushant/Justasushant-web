@@ -257,7 +257,7 @@ export default function MangaUI({ className = '' }: { className?: string }) {
       <div className="overflow-hidden border-y-[3px] border-[#22211f] bg-[#22211f] py-3 text-[#f2efe6]">
         <div className="flex w-max gap-8 whitespace-nowrap text-2xl font-black uppercase" style={{ animation: 'manga-ui-marquee 22s linear infinite' }}>
           {Array.from({ length: 2 }, (_, k) =>
-            ['Panels', '✦', 'Screentone', '✦', 'Speed lines', '✦', 'ASCII art', '✦', 'Page flips', '✦', 'Speech bubbles', '✦'].map((w, i) => (
+            ['Panels', '/', 'Screentone', '/', 'Speed lines', '/', 'ASCII art', '/', 'Page flips', '/', 'Speech bubbles', '/'].map((w, i) => (
               <span key={`${k}-${i}`}>{w}</span>
             )),
           )}

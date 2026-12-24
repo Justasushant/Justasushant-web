@@ -12,31 +12,29 @@ export default function TextRollButton({
   className = '',
   ...props
 }: TextRollButtonProps) {
-  const letters = text.split('')
-  const ease = 'cubic-bezier(.65, 0, .35, 1)'
+  const roll =
+    'transition-transform duration-500 group-hover:-translate-y-full group-focus-visible:-translate-y-full motion-reduce:transition-none motion-reduce:transform-none'
 
   return (
     <button
+      type="button"
       aria-label={text}
-      className={`group rounded-full bg-white px-6 py-3 text-sm font-semibold text-zinc-950 ${className}`}
+      className={`group cursor-pointer rounded-full bg-[#f3ece1] px-7 py-3.5 font-semibold text-[#1a0e08] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current ${className}`}
       {...props}
     >
       <span aria-hidden className="flex overflow-hidden">
-        {letters.map((letter, i) => {
-          const char = letter === ' ' ? ' ' : letter
-          const style = { transitionDelay: `${i * stagger}ms`, transitionTimingFunction: ease }
+        {Array.from(text).map((letter, i) => {
+          const char = letter === ' ' ? '\u00a0' : letter
+          const style = {
+            transitionDelay: `${i * stagger}ms`,
+            transitionTimingFunction: 'cubic-bezier(.65, 0, .35, 1)',
+          }
           return (
             <span key={i} className="relative inline-block">
-              <span
-                className="inline-block transition-transform duration-500 group-hover:-translate-y-full"
-                style={style}
-              >
+              <span className={`inline-block ${roll}`} style={style}>
                 {char}
               </span>
-              <span
-                className="absolute left-0 top-full inline-block transition-transform duration-500 group-hover:-translate-y-full"
-                style={style}
-              >
+              <span className={`absolute left-0 top-full inline-block ${roll}`} style={style}>
                 {char}
               </span>
             </span>

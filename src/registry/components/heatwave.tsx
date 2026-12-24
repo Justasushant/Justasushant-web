@@ -38,6 +38,8 @@ export default function Heatwave({
   ...rest
 }: Props) {
   const ref = useRef<HTMLCanvasElement>(null)
+  // Compared by value, so a new array with the same colours does not restart it
+  const colorKey = colors.join()
   useEffect(() => {
     const canvas = ref.current!
     const ctx = canvas.getContext('2d')
@@ -83,7 +85,7 @@ export default function Heatwave({
       const maxRadius = Math.hypot(w, h) / Math.max(1, spread)
       const gap = Math.max(12, Math.min(w, h) * 0.15 * spacing)
       const phase = (((t * speed * 19) % gap) + gap) % gap
-      const palette = colors.length ? colors : ['#ed7841']
+      const palette = colorKey ? colorKey.split(',') : ['#ed7841']
       for (let r = phase; r < maxRadius; r += gap) {
         if (r < 3) continue
         const shift = Math.sin(r * 0.04 - t * speed) * shimmer * 10 + pulse * 9
@@ -126,9 +128,13 @@ export default function Heatwave({
       canvas.height = Math.max(1, Math.round(h * ratio))
       draw(performance.now())
     }
+    // About 60 frames a second on every display, and none while it is off screen or still
+    let next = 0
     const loop = (now: number) => {
-      if (visible) draw(now)
       frame = requestAnimationFrame(loop)
+      if (!visible || media.matches || now < next - 4) return
+      next = Math.max(next + 1000 / 60, now - 16)
+      draw(now)
     }
     const size = new ResizeObserver(resize),
       viewport = new IntersectionObserver(([entry]) => {
@@ -152,7 +158,7 @@ export default function Heatwave({
       canvas.removeEventListener('pointerdown', click)
     }
   }, [
-    colors,
+    colorKey,
     source,
     backgroundColor,
     spacing,

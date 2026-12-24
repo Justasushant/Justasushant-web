@@ -23,25 +23,30 @@ interface TerminalLoopProps {
 }
 
 const toneColor = {
-  default: '#a1a1aa',
-  success: '#c6f432',
-  error: '#fb7185',
-  muted: '#71717a',
+  default: '#d9cfc3',
+  success: '#9cc48a',
+  error: '#ff8f7a',
+  muted: '#a5988b',
 }
 
 export default function TerminalLoop({
   lines,
   title = '~/projects',
-  prompt = '❯',
+  prompt = '$',
   typingSpeed = 55,
   pause = 3500,
-  accent = '#c6f432',
+  accent = '#ff9a5c',
   className = '',
 }: TerminalLoopProps) {
   // Where the animation is: which line, how many characters typed, output shown yet
   const [step, setStep] = useState({ line: 0, chars: 0, output: false })
 
   useEffect(() => {
+    // Without motion the finished session is simply there
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      if (step.line < lines.length) setStep({ line: lines.length, chars: 0, output: false })
+      return
+    }
     const current = lines[step.line]
     let delay: number
     let next: typeof step
@@ -65,42 +70,57 @@ export default function TerminalLoop({
     return () => clearTimeout(timeout)
   }, [step, lines, typingSpeed, pause])
 
+  // Takes no room of its own, so the text around it stays put
+  const cursor = (
+    <span
+      className="-mr-2 inline-block h-[1.1em] w-2 translate-y-[0.2em] animate-pulse motion-reduce:animate-none"
+      style={{ background: accent }}
+    />
+  )
+
   return (
     <div
-      className={`w-full max-w-xl overflow-hidden rounded-2xl border border-white/10 bg-zinc-950 font-mono text-[13px] leading-relaxed shadow-2xl ${className}`}
+      className={`w-full max-w-xl overflow-hidden rounded-xl bg-[#1d1713] text-left font-mono text-[13px] leading-relaxed text-[#f3ece1] ${className}`}
     >
-      <div className="flex items-center gap-2 border-b border-white/10 px-4 py-3">
-        <span className="size-3 rounded-full bg-[#ff5f57]" />
-        <span className="size-3 rounded-full bg-[#febc2e]" />
-        <span className="size-3 rounded-full bg-[#28c840]" />
-        <span className="ml-3 truncate text-xs text-zinc-500">{title}</span>
+      <p className="truncate bg-[#2f2620] px-5 py-2.5 text-xs text-[#c4b8ab]">{title}</p>
+      {/* Screen readers get the whole session at once instead of letter by letter */}
+      <div className="sr-only">
+        {lines.map((line, i) => (
+          <p key={i}>
+            {line.command}. {line.output}
+          </p>
+        ))}
       </div>
-      <div className="min-h-64 space-y-1.5 p-5">
-        {lines.slice(0, step.line + 1).map((line, i) => {
+      <div aria-hidden className="space-y-1.5 p-5">
+        {/* Every line takes up its space from the start, so the window never grows */}
+        {lines.map((line, i) => {
           const isCurrent = i === step.line
-          const typed = isCurrent ? line.command.slice(0, step.chars) : line.command
-          const showOutput = line.output && (!isCurrent || step.output)
+          const typed = isCurrent ? step.chars : line.command.length
+          const showOutput = i < step.line || (isCurrent && step.output)
           return (
-            <div key={i}>
-              <p className="font-semibold text-zinc-100">
+            <div key={i} className={i > step.line ? 'invisible' : ''}>
+              <p className="relative break-words font-semibold">
                 <span className="mr-2" style={{ color: accent }}>
                   {prompt}
                 </span>
-                {typed}
-                {isCurrent && !step.output && (
-                  <span
-                    className="ml-0.5 inline-block h-4 w-2 animate-pulse align-middle"
-                    style={{ background: accent }}
-                  />
-                )}
+                {line.command.slice(0, typed)}
+                {isCurrent && !step.output && cursor}
+                <span className="invisible">{line.command.slice(typed)}</span>
               </p>
-              {showOutput && <p style={{ color: line.tone === 'success' ? accent : toneColor[line.tone ?? 'default'] }}>{line.output}</p>}
+              {line.output && (
+                <p
+                  className={showOutput ? '' : 'invisible'}
+                  style={{ color: toneColor[line.tone ?? 'default'] }}
+                >
+                  {line.output}
+                </p>
+              )}
             </div>
           )
         })}
-        {step.line >= lines.length && (
-          <span className="inline-block h-4 w-2 animate-pulse align-middle" style={{ background: accent }} />
-        )}
+        <p className={step.line >= lines.length ? '' : 'invisible'} style={{ color: accent }}>
+          {prompt} {cursor}
+        </p>
       </div>
     </div>
   )

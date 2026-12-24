@@ -9,6 +9,9 @@ interface StackScrollProps {
   className?: string
 }
 
+const scrollBehavior = (): ScrollBehavior =>
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
+
 export default function StackScroll({ children, autoPlay, className = '' }: StackScrollProps) {
   const pages = Children.toArray(children)
   const scrollRef = useRef<HTMLDivElement>(null)
@@ -18,9 +21,10 @@ export default function StackScroll({ children, autoPlay, className = '' }: Stac
   useEffect(() => {
     const el = scrollRef.current
     if (!el) return
+    if (scrollBehavior() === 'instant') return
     let frame = 0
     const update = () => {
-      const h = el.clientHeight
+      const h = Math.max(1, el.clientHeight)
       cardRefs.current.forEach((card, i) => {
         if (!card) return
         const covered = Math.min(Math.max((el.scrollTop - i * h) / h, 0), 1)
@@ -35,7 +39,10 @@ export default function StackScroll({ children, autoPlay, className = '' }: Stac
     }
     update()
     el.addEventListener('scroll', onScroll, { passive: true })
+    const observer = new ResizeObserver(onScroll)
+    observer.observe(el)
     return () => {
+      observer.disconnect()
       el.removeEventListener('scroll', onScroll)
       cancelAnimationFrame(frame)
     }
@@ -46,7 +53,7 @@ export default function StackScroll({ children, autoPlay, className = '' }: Stac
     if (!autoPlay || !el) return
     const id = setInterval(() => {
       const atEnd = el.scrollTop + el.clientHeight >= el.scrollHeight - 2
-      el.scrollTo({ top: atEnd ? 0 : el.scrollTop + el.clientHeight, behavior: 'smooth' })
+      el.scrollTo({ top: atEnd ? 0 : el.scrollTop + el.clientHeight, behavior: scrollBehavior() })
     }, autoPlay)
     return () => clearInterval(id)
   }, [autoPlay])
@@ -54,7 +61,10 @@ export default function StackScroll({ children, autoPlay, className = '' }: Stac
   return (
     <div
       ref={scrollRef}
-      className={`relative size-full overflow-y-auto overscroll-contain bg-black [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${className}`}
+      role="region"
+      aria-label="Pages"
+      tabIndex={0}
+      className={`relative size-full overflow-y-auto bg-neutral-950 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-orange-400 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${className}`}
     >
       {pages.map((page, i) => (
         <div key={i} className="sticky top-0 h-full overflow-hidden">

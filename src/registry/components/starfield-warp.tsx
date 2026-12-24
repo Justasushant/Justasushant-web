@@ -10,9 +10,38 @@ interface StarfieldWarpProps {
   className?: string
 }
 
+// Calls draw about 60 times a second, whatever the display's refresh rate, and
+// only while the canvas is on screen. With reduced motion it draws a still picture.
+function animate(canvas: HTMLCanvasElement, resize: () => void, draw: (now: number) => void, stillFrames = 1) {
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  let frame = 0
+  let next = 0
+  const loop = (now: number) => {
+    frame = requestAnimationFrame(loop)
+    if (now < next - 4) return
+    next = Math.max(next + 1000 / 60, now - 16)
+    draw(now)
+  }
+  const size = new ResizeObserver(() => {
+    resize()
+    if (still) for (let i = 0; i < stillFrames; i++) draw(performance.now() + i * 17)
+  })
+  const view = new IntersectionObserver(([entry]) => {
+    cancelAnimationFrame(frame)
+    if (entry.isIntersecting && !still) frame = requestAnimationFrame(loop)
+  })
+  size.observe(canvas)
+  view.observe(canvas)
+  return () => {
+    cancelAnimationFrame(frame)
+    size.disconnect()
+    view.disconnect()
+  }
+}
+
 export default function StarfieldWarp({
   count = 500,
-  color = '#ffffff',
+  color = '#fff6e0',
   speed = 2,
   warpSpeed = 45,
   className = '',
@@ -29,22 +58,20 @@ export default function StarfieldWarp({
     const DEPTH = 1000
     let width = 0
     let height = 0
-    let frame = 0
     let current = speed
     let warping = false
     // The vanishing point leans toward the cursor
     const center = { x: 0, y: 0, tx: 0, ty: 0 }
 
     const resize = () => {
-      width = parent.clientWidth
-      height = parent.clientHeight
+      width = canvas.clientWidth
+      height = canvas.clientHeight
       canvas.width = width * dpr
       canvas.height = height * dpr
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
       center.x = center.tx = width / 2
       center.y = center.ty = height / 2
     }
-    resize()
 
     const spawn = (z = Math.random() * DEPTH) => ({
       x: (Math.random() - 0.5) * 2000,
@@ -78,7 +105,7 @@ export default function StarfieldWarp({
         const py = center.y + s.y * prevScale
 
         ctx.globalAlpha = Math.min(1, (1 - s.z / DEPTH) * 1.4)
-        ctx.lineWidth = Math.max(0.6, (1 - s.z / DEPTH) * 2.6)
+        ctx.lineWidth = Math.max(0.8, (1 - s.z / DEPTH) * 3.4)
         ctx.beginPath()
         ctx.moveTo(px, py)
         ctx.lineTo(x + 0.1, y + 0.1)
@@ -86,9 +113,8 @@ export default function StarfieldWarp({
       }
 
       ctx.globalAlpha = 1
-      frame = requestAnimationFrame(draw)
     }
-    frame = requestAnimationFrame(draw)
+    const stop = animate(canvas, resize, draw)
 
     const onMove = (e: PointerEvent) => {
       const r = canvas.getBoundingClientRect()
@@ -98,21 +124,21 @@ export default function StarfieldWarp({
     const onDown = () => {
       warping = true
     }
+    // A cancelled touch never sends pointerup, which would leave it stuck in warp
     const onUp = () => {
       warping = false
     }
-    const observer = new ResizeObserver(resize)
-    observer.observe(parent)
     parent.addEventListener('pointermove', onMove)
     parent.addEventListener('pointerdown', onDown)
     window.addEventListener('pointerup', onUp)
+    window.addEventListener('pointercancel', onUp)
 
     return () => {
-      cancelAnimationFrame(frame)
-      observer.disconnect()
+      stop()
       parent.removeEventListener('pointermove', onMove)
       parent.removeEventListener('pointerdown', onDown)
       window.removeEventListener('pointerup', onUp)
+      window.removeEventListener('pointercancel', onUp)
     }
   }, [count, color, speed, warpSpeed])
 

@@ -38,6 +38,8 @@ function useSceneProgress(ref: React.RefObject<HTMLElement | null>, auto: boolea
     const el = ref.current
     if (!el) return
     if (auto) {
+      // Without motion the preview rests on the final picture
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return setState((s) => ({ ...s, p: 1 }))
       let raf = 0
       const start = performance.now()
       const loop = (now: number) => {
@@ -91,7 +93,8 @@ export default function ClosingScene({
 }: ClosingSceneProps) {
   const section = useRef<HTMLElement>(null)
   const { p, vh } = useSceneProgress(section, autoPlay)
-  const appear = smooth(0, 0.14, p)
+  // Already half there when the scene pins, so it never opens on an empty screen
+  const appear = smooth(-0.14, 0.08, p)
   // The dark panel sweeps down the screen. Where its edge is, the first line
   // is covered and the second line is revealed, in the very same spot.
   const night = smooth(0.34, 0.74, p)

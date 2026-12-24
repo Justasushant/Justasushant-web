@@ -26,26 +26,30 @@ export default function BlurInText({ text, stagger = 0.08, className = '' }: Blu
   }, [])
 
   return (
-    <span ref={ref} aria-label={text} className={className}>
+    <span ref={ref} className={`inline-block ${className}`}>
+      {/* Hidden only when motion is welcome, so nobody is left with blank text */}
       <style>{`
-        @keyframes blur-in-text {
-          from { opacity: 0; filter: blur(12px); transform: translateY(10px) }
-          to { opacity: 1; filter: blur(0); transform: translateY(0) }
+        @media (prefers-reduced-motion: no-preference) {
+          .blur-in-text-word { opacity: 0 }
+          @keyframes blur-in-text {
+            from { opacity: 0; filter: blur(12px); transform: translateY(10px) }
+            to { opacity: 1; filter: blur(0); transform: translateY(0) }
+          }
         }
       `}</style>
-      {text.split(' ').map((word, i) => (
-        <span
-          key={i}
-          aria-hidden
-          className="mr-[0.25em] inline-block"
-          style={{
-            opacity: 0,
-            animation: visible ? `blur-in-text 0.8s ease-out ${i * stagger}s forwards` : 'none',
-          }}
-        >
-          {word}
-        </span>
-      ))}
+      <span className="sr-only">{text}</span>
+      <span aria-hidden>
+        {text.split(' ').map((word, i) => (
+          <span key={i}>
+            <span
+              className="blur-in-text-word inline-block"
+              style={{ animation: visible ? `blur-in-text 0.8s ease-out ${i * stagger}s forwards` : undefined }}
+            >
+              {word}
+            </span>{' '}
+          </span>
+        ))}
+      </span>
     </span>
   )
 }

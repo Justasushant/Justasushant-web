@@ -11,6 +11,9 @@ interface HorizontalScrollProps {
   className?: string
 }
 
+const scrollBehavior = (): ScrollBehavior =>
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
+
 export default function HorizontalScroll({
   children,
   snap = true,
@@ -53,7 +56,7 @@ export default function HorizontalScroll({
     if (!autoPlay || !el) return
     const id = setInterval(() => {
       const atEnd = el.scrollTop + el.clientHeight >= el.scrollHeight - 2
-      el.scrollTo({ top: atEnd ? 0 : el.scrollTop + el.clientHeight, behavior: 'smooth' })
+      el.scrollTo({ top: atEnd ? 0 : el.scrollTop + el.clientHeight, behavior: scrollBehavior() })
     }, autoPlay)
     return () => clearInterval(id)
   }, [autoPlay])
@@ -61,7 +64,10 @@ export default function HorizontalScroll({
   return (
     <div
       ref={scrollRef}
-      className={`relative size-full overflow-y-auto overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
+      role="region"
+      aria-label="Panels"
+      tabIndex={0}
+      className={`relative size-full overflow-y-auto focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-orange-400 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
         snap ? 'snap-y snap-mandatory' : ''
       } ${className}`}
     >
@@ -88,8 +94,8 @@ export default function HorizontalScroll({
               </div>
             ))}
           </div>
-          <div className="absolute inset-x-0 bottom-0 h-1 bg-white/10">
-            <div ref={barRef} className="h-full origin-left bg-white mix-blend-difference" />
+          <div className="absolute inset-x-0 bottom-0 h-1 bg-[#1a0e08]/30">
+            <div ref={barRef} className="h-full origin-left bg-white" />
           </div>
         </div>
       </div>

@@ -11,9 +11,38 @@ interface DotGridProps {
 
 const SHOCK_MS = 1200
 
+// Calls draw about 60 times a second, whatever the display's refresh rate, and
+// only while the canvas is on screen. With reduced motion it draws a still picture.
+function animate(canvas: HTMLCanvasElement, resize: () => void, draw: (now: number) => void, stillFrames = 1) {
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  let frame = 0
+  let next = 0
+  const loop = (now: number) => {
+    frame = requestAnimationFrame(loop)
+    if (now < next - 4) return
+    next = Math.max(next + 1000 / 60, now - 16)
+    draw(now)
+  }
+  const size = new ResizeObserver(() => {
+    resize()
+    if (still) for (let i = 0; i < stillFrames; i++) draw(performance.now() + i * 17)
+  })
+  const view = new IntersectionObserver(([entry]) => {
+    cancelAnimationFrame(frame)
+    if (entry.isIntersecting && !still) frame = requestAnimationFrame(loop)
+  })
+  size.observe(canvas)
+  view.observe(canvas)
+  return () => {
+    cancelAnimationFrame(frame)
+    size.disconnect()
+    view.disconnect()
+  }
+}
+
 export default function DotGrid({
-  dotColor = 'rgba(255, 255, 255, 0.22)',
-  glowColor = '#c6f432',
+  dotColor = 'rgba(255, 255, 255, 0.45)',
+  glowColor = '#f4b942',
   gap = 24,
   radius = 140,
   className = '',
@@ -32,11 +61,10 @@ export default function DotGrid({
     let shocks: { x: number; y: number; start: number }[] = []
     let width = 0
     let height = 0
-    let frame = 0
 
     const resize = () => {
-      width = parent.clientWidth
-      height = parent.clientHeight
+      width = canvas.clientWidth
+      height = canvas.clientHeight
       canvas.width = width * dpr
       canvas.height = height * dpr
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
@@ -45,7 +73,6 @@ export default function DotGrid({
         for (let x = gap / 2; x < width; x += gap) dots.push({ x, y, ox: 0, oy: 0 })
       }
     }
-    resize()
 
     const draw = (now: number) => {
       ctx.clearRect(0, 0, width, height)
@@ -88,14 +115,13 @@ export default function DotGrid({
         ctx.fillStyle = lit ? glowColor : dotColor
         ctx.globalAlpha = lit ? 0.35 + glow * 0.65 : 1
         ctx.beginPath()
-        ctx.arc(d.x + d.ox, d.y + d.oy, 1.2 + glow * 1.8, 0, Math.PI * 2)
+        ctx.arc(d.x + d.ox, d.y + d.oy, 1.5 + glow * 2.5, 0, Math.PI * 2)
         ctx.fill()
       }
 
       ctx.globalAlpha = 1
-      frame = requestAnimationFrame(draw)
     }
-    frame = requestAnimationFrame(draw)
+    const stop = animate(canvas, resize, draw)
 
     const toLocal = (e: PointerEvent) => {
       const r = canvas.getBoundingClientRect()
@@ -105,15 +131,12 @@ export default function DotGrid({
     const onLeave = () => Object.assign(mouse, { x: -9999, y: -9999 })
     const onDown = (e: PointerEvent) => shocks.push({ ...toLocal(e), start: performance.now() })
 
-    const observer = new ResizeObserver(resize)
-    observer.observe(parent)
     parent.addEventListener('pointermove', onMove)
     parent.addEventListener('pointerleave', onLeave)
     parent.addEventListener('pointerdown', onDown)
 
     return () => {
-      cancelAnimationFrame(frame)
-      observer.disconnect()
+      stop()
       parent.removeEventListener('pointermove', onMove)
       parent.removeEventListener('pointerleave', onLeave)
       parent.removeEventListener('pointerdown', onDown)

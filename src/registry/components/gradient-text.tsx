@@ -10,20 +10,20 @@ interface GradientTextProps {
 
 export default function GradientText({
   children,
-  colors = ['#c6f432', '#22d3ee', '#a855f7', '#f472b6'],
-  speed = 5,
+  colors = ['#ff5b14', '#f4b942', '#ffe3b8', '#d9485f'],
+  speed = 8,
   className = '',
 }: GradientTextProps) {
   return (
     <span
-      className={`inline-block bg-clip-text text-transparent ${className}`}
+      className={`inline-block bg-clip-text pb-[0.1em] text-transparent ${className}`}
       style={{
         backgroundImage: `linear-gradient(90deg, ${[...colors, colors[0]].join(', ')})`,
         backgroundSize: '200% auto',
         animation: `gradient-text-flow ${speed}s linear infinite`,
       }}
     >
-      <style>{`@keyframes gradient-text-flow { to { background-position: 200% center } }`}</style>
+      <style>{`@media (prefers-reduced-motion: no-preference) { @keyframes gradient-text-flow { to { background-position: 200% center } } }`}</style>
       {children}
     </span>
   )

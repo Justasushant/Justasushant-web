@@ -32,9 +32,38 @@ const HEADINGS: Record<'up' | 'down' | 'left' | 'right', number> = {
 }
 const MAX_PARTICLES = 9000
 
+// Calls draw about 60 times a second, whatever the display's refresh rate, and
+// only while the canvas is on screen. With reduced motion it draws a still picture.
+function animate(canvas: HTMLCanvasElement, resize: () => void, draw: (now: number) => void, stillFrames = 1) {
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  let frame = 0
+  let next = 0
+  const loop = (now: number) => {
+    frame = requestAnimationFrame(loop)
+    if (now < next - 4) return
+    next = Math.max(next + 1000 / 60, now - 16)
+    draw(now)
+  }
+  const size = new ResizeObserver(() => {
+    resize()
+    if (still) for (let i = 0; i < stillFrames; i++) draw(performance.now() + i * 17)
+  })
+  const view = new IntersectionObserver(([entry]) => {
+    cancelAnimationFrame(frame)
+    if (entry.isIntersecting && !still) frame = requestAnimationFrame(loop)
+  })
+  size.observe(canvas)
+  view.observe(canvas)
+  return () => {
+    cancelAnimationFrame(frame)
+    size.disconnect()
+    view.disconnect()
+  }
+}
+
 export default function FlowField({
   density = 110,
-  colors = ['#c6f432', '#22d3ee', '#ffffff'],
+  colors = ['#ff7a2e', '#f4b942', '#f3ece1'],
   size = 1.2,
   speed = 1,
   direction = 'flow',
@@ -57,7 +86,6 @@ export default function FlowField({
     let particles: Particle[] = []
     let width = 0
     let height = 0
-    let frame = 0
     let t = 0
 
     const spawn = (p: Particle) => {
@@ -70,8 +98,8 @@ export default function FlowField({
 
     // The particle count follows the canvas area, so big screens stay full
     const resize = () => {
-      width = parent.clientWidth
-      height = parent.clientHeight
+      width = canvas.clientWidth
+      height = canvas.clientHeight
       canvas.width = width * dpr
       canvas.height = height * dpr
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
@@ -81,7 +109,6 @@ export default function FlowField({
       }
       particles = particles.slice(0, target)
     }
-    resize()
 
     // A smooth, slowly changing angle for every point on the canvas
     const angleAt = (x: number, y: number) =>
@@ -142,9 +169,8 @@ export default function FlowField({
       }
 
       ctx.globalAlpha = 1
-      frame = requestAnimationFrame(draw)
     }
-    frame = requestAnimationFrame(draw)
+    const stop = animate(canvas, resize, draw, 90)
 
     const onMove = (e: PointerEvent) => {
       const r = canvas.getBoundingClientRect()
@@ -155,14 +181,11 @@ export default function FlowField({
       mouse.x = -9999
       mouse.y = -9999
     }
-    const observer = new ResizeObserver(resize)
-    observer.observe(parent)
     parent.addEventListener('pointermove', onMove)
     parent.addEventListener('pointerleave', onLeave)
 
     return () => {
-      cancelAnimationFrame(frame)
-      observer.disconnect()
+      stop()
       parent.removeEventListener('pointermove', onMove)
       parent.removeEventListener('pointerleave', onLeave)
     }

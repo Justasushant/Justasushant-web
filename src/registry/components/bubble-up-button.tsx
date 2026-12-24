@@ -106,7 +106,7 @@ export default function BubbleUpButton({
       }}
       disabled={disabled}
       className={cn(
-        "relative isolate flex h-fit w-fit cursor-pointer overflow-clip rounded-2xl bg-[#f3eee7] text-[#21190f] px-16 py-2",
+        "relative isolate flex h-fit w-fit cursor-pointer overflow-clip rounded-2xl bg-[#f3eee7] text-[#21190f] px-9 py-3.5 font-semibold",
         "transition-opacity duration-[var(--sona-duration-feedback,220ms)]",
         "focus-visible:ring-2 focus-visible:ring-[#f26936] focus-visible:ring-offset-2 focus-visible:ring-offset-[#201c18] focus:outline-none",
         disabled && "cursor-not-allowed opacity-50",
@@ -120,7 +120,7 @@ export default function BubbleUpButton({
         className="absolute left-0 top-0 h-full w-full bg-[#f26936]"
         aria-hidden="true"
       />
-      <span className="relative text-white mix-blend-difference">
+      <span className="relative">
         {children}
       </span>
     </button>

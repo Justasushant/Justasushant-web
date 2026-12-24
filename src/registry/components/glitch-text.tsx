@@ -9,6 +9,7 @@ export default function GlitchText({ text, speed = 2.5, className = '' }: Glitch
   return (
     <span className={`relative inline-block ${className}`}>
       <style>{`
+        @media (prefers-reduced-motion: no-preference) {
         @keyframes glitch-text-a {
           0% { clip-path: inset(20% 0 60% 0); transform: translate(-4px, 1px) }
           4% { clip-path: inset(65% 0 10% 0); transform: translate(4px, -1px) }
@@ -23,19 +24,23 @@ export default function GlitchText({ text, speed = 2.5, className = '' }: Glitch
           12% { clip-path: inset(5% 0 85% 0); transform: translate(-3px, 0) }
           16%, 100% { clip-path: inset(50% 0 50% 0); transform: none }
         }
+        }
       `}</style>
       {text}
       <span
         aria-hidden
         className="absolute inset-0 text-cyan-400 mix-blend-screen"
-        style={{ animation: `glitch-text-a ${speed}s steps(1) infinite` }}
+        style={{ clipPath: 'inset(50% 0)', animation: `glitch-text-a ${speed}s steps(1) infinite` }}
       >
         {text}
       </span>
       <span
         aria-hidden
         className="absolute inset-0 text-rose-500 mix-blend-screen"
-        style={{ animation: `glitch-text-b ${speed}s steps(1) ${speed * 0.03}s infinite` }}
+        style={{
+          clipPath: 'inset(50% 0)',
+          animation: `glitch-text-b ${speed}s steps(1) ${speed * 0.03}s infinite`,
+        }}
       >
         {text}
       </span>

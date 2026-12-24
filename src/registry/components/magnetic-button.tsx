@@ -16,8 +16,11 @@ export default function MagneticButton({
 
   const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
     const el = ref.current
-    if (!el) return
-    const r = el.getBoundingClientRect()
+    if (!el || e.pointerType === 'touch') return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    // Measure the field, not the button: the button moves, and measuring it
+    // while it moves would make the pull chase itself
+    const r = e.currentTarget.getBoundingClientRect()
     const x = e.clientX - (r.left + r.width / 2)
     const y = e.clientY - (r.top + r.height / 2)
     el.style.transform = `translate(${x * strength}px, ${y * strength}px)`
@@ -32,7 +35,8 @@ export default function MagneticButton({
     <div onPointerMove={onPointerMove} onPointerLeave={reset} className="inline-block p-8">
       <button
         ref={ref}
-        className={`rounded-full bg-[#c6f432] px-6 py-3 text-sm font-semibold text-zinc-950 shadow-lg shadow-[#c6f432]/20 transition-transform duration-200 ease-out ${className}`}
+        type="button"
+        className={`cursor-pointer rounded-full bg-[#ff6a2b] px-7 py-3.5 font-semibold text-[#1a0e08] transition-transform duration-300 ease-out focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current ${className}`}
         {...props}
       >
         {children}

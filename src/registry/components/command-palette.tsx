@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import type { KeyboardEvent as ReactKeyboardEvent, ReactNode } from 'react'
 
 interface Command {
@@ -26,19 +26,26 @@ export default function CommandPalette({
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(0)
-  const inputRef = useRef<HTMLInputElement>(null)
+  const [shortcut, setShortcut] = useState('Ctrl K')
+  const input = useRef<HTMLInputElement>(null)
+  const trigger = useRef<HTMLButtonElement>(null)
+  const list = useRef<HTMLDivElement>(null)
+  const id = useId()
 
-  const results = commands.filter((c) => c.label.toLowerCase().includes(query.trim().toLowerCase()))
-  const groups = [...new Set(results.map((c) => c.group))]
+  const words = query.trim().toLowerCase().split(/\s+/)
+  const matches = commands.filter((c) => words.every((word) => `${c.label} ${c.group}`.toLowerCase().includes(word)))
+  const groups = [...new Set(matches.map((c) => c.group))]
+  // One flat list in the order it is drawn, so the arrow keys follow what you see
+  const results = groups.flatMap((group) => matches.filter((c) => c.group === group))
 
-  // ⌘K / Ctrl+K toggles the palette from anywhere
   useEffect(() => {
+    if (/mac|iphone|ipad/i.test(navigator.userAgent)) setShortcut('⌘K')
+    // ⌘K / Ctrl+K toggles the palette from anywhere
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault()
         setOpen((o) => !o)
       }
-      if (e.key === 'Escape') setOpen(false)
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -46,24 +53,45 @@ export default function CommandPalette({
 
   useEffect(() => {
     if (!open) return
+    const button = trigger.current
     setQuery('')
     setActive(0)
-    requestAnimationFrame(() => inputRef.current?.focus())
+    input.current?.focus({ preventScroll: true })
+    // Hand the focus back when the palette closes
+    return () => button?.focus({ preventScroll: true })
   }, [open])
 
+  // Keep the active row in view inside the list, without scrolling the page
+  useEffect(() => {
+    const box = list.current
+    const row = box?.querySelector<HTMLElement>('[aria-selected="true"]')
+    if (!box || !row) return
+    const above = row.offsetTop - box.scrollTop
+    if (above < 0) box.scrollTop = row.offsetTop
+    else if (above + row.offsetHeight > box.clientHeight) box.scrollTop = row.offsetTop + row.offsetHeight - box.clientHeight
+  }, [active, query, open])
+
   const choose = (command: Command) => {
-    command.onSelect?.()
     setOpen(false)
+    command.onSelect?.()
   }
 
   const onInputKey = (e: ReactKeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'ArrowDown') {
+    const last = results.length - 1
+    if (e.key === 'Escape') {
+      e.stopPropagation()
+      setOpen(false)
+    } else if (e.key === 'Tab') {
+      // The input is the only stop, so Tab stays inside the dialog
       e.preventDefault()
-      setActive((a) => Math.min(a + 1, results.length - 1))
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault()
+      setActive((a) => (a >= last ? 0 : a + 1))
     } else if (e.key === 'ArrowUp') {
       e.preventDefault()
-      setActive((a) => Math.max(a - 1, 0))
+      setActive((a) => (a <= 0 ? Math.max(0, last) : a - 1))
     } else if (e.key === 'Enter' && results[active]) {
+      e.preventDefault()
       choose(results[active])
     }
   }
@@ -71,32 +99,36 @@ export default function CommandPalette({
   return (
     <>
       <button
+        ref={trigger}
+        type="button"
+        aria-haspopup="dialog"
         onClick={() => setOpen(true)}
-        className={`flex w-64 items-center gap-3 rounded-xl border border-white/10 bg-zinc-900 px-3 py-2.5 text-sm text-zinc-400 transition-colors hover:border-white/20 ${className}`}
+        className={`flex w-64 cursor-pointer items-center gap-3 rounded-xl border border-white/10 bg-[#211a15] px-3 py-2.5 text-sm text-[#c4b8ab] transition-colors hover:border-white/25 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ff7a2e] ${className}`}
       >
-        <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2">
+        <svg aria-hidden viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
           <circle cx="11" cy="11" r="7" />
           <path d="m20 20-3.5-3.5" />
         </svg>
         Search…
-        <kbd className="ml-auto rounded-md border border-white/10 px-1.5 font-mono text-[11px]">⌘K</kbd>
+        <kbd className="ml-auto rounded-md border border-white/15 px-1.5 font-sans text-xs">{shortcut}</kbd>
       </button>
 
       {open && (
         <div
           onClick={() => setOpen(false)}
-          className={`${contained ? 'absolute' : 'fixed'} inset-0 z-50 flex items-start justify-center bg-black/60 p-4 pt-[10%] backdrop-blur-sm`}
+          className={`${contained ? 'absolute' : 'fixed'} inset-0 z-50 flex items-start justify-center bg-[#0d0805]/70 p-4 pt-[8%]`}
         >
-          <style>{`@keyframes command-palette-in { from { opacity: 0; transform: scale(0.96) translateY(-8px) } }`}</style>
+          <style>{`@media (prefers-reduced-motion: no-preference) { @keyframes command-palette-in { from { opacity: 0; transform: scale(0.96) translateY(-8px) } } }`}</style>
           <div
             onClick={(e) => e.stopPropagation()}
             role="dialog"
+            aria-modal="true"
             aria-label="Command palette"
-            className="w-full max-w-lg overflow-hidden rounded-2xl border border-white/10 bg-zinc-900 shadow-2xl"
+            className="flex max-h-full w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-white/15 bg-[#211a15] shadow-2xl"
             style={{ animation: 'command-palette-in 0.18s ease-out' }}
           >
             <input
-              ref={inputRef}
+              ref={input}
               value={query}
               onChange={(e) => {
                 setQuery(e.target.value)
@@ -104,45 +136,51 @@ export default function CommandPalette({
               }}
               onKeyDown={onInputKey}
               placeholder={placeholder}
-              className="w-full border-b border-white/10 bg-transparent px-5 py-4 text-sm text-white outline-none placeholder:text-zinc-500"
+              role="combobox"
+              aria-label={placeholder}
+              aria-expanded
+              aria-controls={`${id}-list`}
+              aria-activedescendant={results[active] ? `${id}-${active}` : undefined}
+              autoComplete="off"
+              className="w-full shrink-0 border-b border-white/10 bg-transparent px-5 py-4 text-base text-white outline-none placeholder:text-[#9c8f82]"
             />
-            <div className="max-h-72 overflow-y-auto p-2">
+            <div ref={list} id={`${id}-list`} role="listbox" aria-label="Commands" className="relative max-h-72 min-h-0 overflow-y-auto p-2">
               {results.length === 0 && (
-                <p className="px-3 py-8 text-center text-sm text-zinc-500">No results for “{query}”</p>
+                <p className="px-3 py-8 text-center text-sm text-[#b5a89b]">Nothing matches “{query}”</p>
               )}
               {groups.map((group) => (
-                <div key={group} className="mb-1">
-                  <p className="px-3 py-1.5 font-mono text-[10px] uppercase tracking-widest text-zinc-500">
+                <div key={group} role="group" aria-label={group} className="mb-1">
+                  <p aria-hidden className="px-3 pb-1 pt-2 text-xs font-medium text-[#9c8f82]">
                     {group}
                   </p>
-                  {results
-                    .filter((c) => c.group === group)
-                    .map((command) => {
-                      const index = results.indexOf(command)
-                      return (
-                        <button
-                          key={command.label}
-                          onMouseEnter={() => setActive(index)}
-                          onClick={() => choose(command)}
-                          className={`flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm transition-colors ${
-                            index === active ? 'bg-white/10 text-white' : 'text-zinc-300'
-                          }`}
-                        >
-                          <span className="w-5 text-center">{command.icon}</span>
-                          {command.label}
-                          {command.shortcut && (
-                            <kbd className="ml-auto font-mono text-[11px] text-zinc-500">{command.shortcut}</kbd>
-                          )}
-                        </button>
-                      )
-                    })}
+                  {results.map((command, index) =>
+                    command.group !== group ? null : (
+                      <div
+                        key={command.label}
+                        id={`${id}-${index}`}
+                        role="option"
+                        aria-selected={index === active}
+                        onPointerMove={() => setActive(index)}
+                        onClick={() => choose(command)}
+                        className={`flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-sm ${
+                          index === active ? 'bg-white/10 text-white' : 'text-[#d9cfc3]'
+                        }`}
+                      >
+                        {command.icon && <span className="grid w-5 place-items-center">{command.icon}</span>}
+                        {command.label}
+                        {command.shortcut && (
+                          <kbd className="ml-auto font-sans text-xs text-[#9c8f82]">{command.shortcut}</kbd>
+                        )}
+                      </div>
+                    ),
+                  )}
                 </div>
               ))}
             </div>
-            <div className="flex gap-4 border-t border-white/10 px-4 py-2.5 font-mono text-[10px] text-zinc-500">
-              <span>↑↓ navigate</span>
-              <span>↵ select</span>
-              <span>esc close</span>
+            <div className="hidden shrink-0 gap-4 border-t border-white/10 px-5 py-2.5 text-xs text-[#9c8f82] sm:flex">
+              <span>↑↓ to move</span>
+              <span>Enter to run</span>
+              <span>Esc to close</span>
             </div>
           </div>
         </div>

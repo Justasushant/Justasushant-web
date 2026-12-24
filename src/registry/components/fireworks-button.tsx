@@ -17,10 +17,13 @@ interface Spark {
   rocket: boolean
 }
 
+const WIDTH = 360
+const HEIGHT = 320
+
 // Every click launches rockets that burst into fireworks above the button
 export default function FireworksButton({
   children,
-  colors = ['#c6f432', '#22d3ee', '#f472b6', '#facc15', '#ffffff'],
+  colors = ['#ff7a2e', '#f4b942', '#ffe3b8', '#ef5a5a', '#8fd0c4'],
   rockets = 3,
   className = '',
   onClick,
@@ -29,22 +32,29 @@ export default function FireworksButton({
   const canvas = useRef<HTMLCanvasElement>(null)
   const sparks = useRef<Spark[]>([])
   const raf = useRef(0)
+  const last = useRef(0)
 
   useEffect(() => () => cancelAnimationFrame(raf.current), [])
 
-  const run = () => {
-    const el = canvas.current
-    const ctx = el?.getContext('2d')
-    if (!el || !ctx) return
-    ctx.clearRect(0, 0, el.width, el.height)
+  const run = (now: number) => {
+    const ctx = canvas.current?.getContext('2d')
+    if (!ctx) return
+    // Measured in 60 fps frames, so fast displays do not speed the show up
+    const step = Math.min(3, (now - last.current) / 16.7)
+    last.current = now
+    ctx.clearRect(0, 0, WIDTH, HEIGHT)
+    ctx.lineCap = 'round'
     const next: Spark[] = []
     for (const s of sparks.current) {
-      s.x += s.vx
-      s.y += s.vy
-      s.vy += s.rocket ? 0.12 : 0.06
-      s.vx *= s.rocket ? 1 : 0.97
-      s.vy *= s.rocket ? 1 : 0.97
-      s.life -= s.rocket ? 0 : 0.016
+      s.x += s.vx * step
+      s.y += s.vy * step
+      s.vy += (s.rocket ? 0.12 : 0.06) * step
+      if (!s.rocket) {
+        const drag = Math.pow(0.97, step)
+        s.vx *= drag
+        s.vy *= drag
+        s.life -= 0.016 * step
+      }
       // A rocket bursts at the top of its climb
       if (s.rocket && s.vy >= -0.6) {
         for (let i = 0; i < 36; i++) {
@@ -55,10 +65,9 @@ export default function FireworksButton({
         continue
       }
       if (s.life <= 0) continue
-      ctx.globalAlpha = Math.max(0, s.life)
+      ctx.globalAlpha = s.life
       ctx.strokeStyle = s.color
       ctx.lineWidth = s.rocket ? 2 : 1.6
-      ctx.lineCap = 'round'
       ctx.beginPath()
       ctx.moveTo(s.x, s.y)
       ctx.lineTo(s.x - s.vx * 3, s.y - s.vy * 3)
@@ -71,26 +80,28 @@ export default function FireworksButton({
   }
 
   const launch = (e: MouseEvent<HTMLButtonElement>) => {
-    const el = canvas.current
-    if (el) {
-      el.width = el.clientWidth
-      el.height = el.clientHeight
-      const x = el.width / 2
-      const y = el.height - 40
-      for (let i = 0; i < rockets; i++) {
-        sparks.current.push({
-          x: x + (Math.random() - 0.5) * 30,
-          y,
-          vx: (i - (rockets - 1) / 2) * 1.1 + (Math.random() - 0.5) * 0.6,
-          vy: -7 - Math.random() * 1.2,
-          life: 1,
-          color: colors[Math.floor(Math.random() * colors.length)],
-          rocket: true,
-        })
-      }
-      if (!raf.current) raf.current = requestAnimationFrame(run)
-    }
     onClick?.(e)
+    const el = canvas.current
+    if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    for (let i = 0; i < rockets; i++) {
+      sparks.current.push({
+        x: WIDTH / 2 + (Math.random() - 0.5) * 30,
+        y: HEIGHT - 40,
+        vx: (i - (rockets - 1) / 2) * 1.1 + (Math.random() - 0.5) * 0.6,
+        vy: -7 - Math.random() * 1.2,
+        life: 1,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        rocket: true,
+      })
+    }
+    if (raf.current) return
+    // Resizing clears the canvas, so only do it between shows
+    const dpr = Math.min(window.devicePixelRatio || 1, 2)
+    el.width = WIDTH * dpr
+    el.height = HEIGHT * dpr
+    el.getContext('2d')?.scale(dpr, dpr)
+    last.current = performance.now()
+    raf.current = requestAnimationFrame(run)
   }
 
   return (
@@ -98,12 +109,13 @@ export default function FireworksButton({
       <canvas
         ref={canvas}
         aria-hidden
-        className="pointer-events-none absolute bottom-0 left-1/2 h-[320px] w-[360px] -translate-x-1/2"
-        style={{ marginBottom: -20 }}
+        className="pointer-events-none absolute -bottom-5 left-1/2 max-w-none -translate-x-1/2"
+        style={{ width: WIDTH, height: HEIGHT }}
       />
       <button
+        type="button"
         onClick={launch}
-        className={`relative rounded-full bg-gradient-to-b from-zinc-800 to-zinc-950 px-7 py-3 font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.15),0_8px_24px_-8px_rgba(0,0,0,0.8)] ring-1 ring-white/10 transition-transform active:scale-95 ${className}`}
+        className={`relative cursor-pointer rounded-full bg-[#f3ece1] px-8 py-3.5 font-semibold text-[#1a0e08] transition-transform focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current active:scale-95 ${className}`}
         {...props}
       >
         {children}

@@ -2,51 +2,36 @@ import type { ReactNode } from 'react'
 
 interface GlassCardProps {
   children: ReactNode
-  /** Show the floating colour orbs behind the card */
-  showOrbs?: boolean
   /** How frosted the glass is, in px */
   blur?: number
+  /** Colour of the glass */
+  tint?: string
+  /** How strong the tint is, from 0 (clear) to 100 (solid) */
+  opacity?: number
   className?: string
 }
 
+// Glass needs something to look through: place it over a photo or a drawing
 export default function GlassCard({
   children,
-  showOrbs = true,
-  blur = 24,
+  blur = 16,
+  tint = '#1a0e08',
+  opacity = 32,
   className = '',
 }: GlassCardProps) {
+  const filter = `blur(${blur}px) saturate(1.4)`
   return (
-    <div className="relative">
-      <style>{`
-        @keyframes glass-card-float {
-          0%, 100% { transform: translate(0, 0) }
-          50% { transform: translate(14px, -18px) }
-        }
-      `}</style>
-      {showOrbs && (
-        <>
-          <div
-            aria-hidden
-            className="absolute -left-10 -top-10 size-32 rounded-full bg-[#c6f432]"
-            style={{ animation: 'glass-card-float 6s ease-in-out infinite' }}
-          />
-          <div
-            aria-hidden
-            className="absolute -bottom-12 -right-8 size-40 rounded-full bg-fuchsia-500"
-            style={{ animation: 'glass-card-float 7s ease-in-out -2s infinite reverse' }}
-          />
-        </>
-      )}
-      <div
-        className={`relative overflow-hidden rounded-2xl border border-white/20 bg-white/10 p-6 shadow-[0_8px_32px_rgba(0,0,0,0.35)] ${className}`}
-        style={{ backdropFilter: `blur(${blur}px)`, WebkitBackdropFilter: `blur(${blur}px)` }}
-      >
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/60 to-transparent"
-        />
-        {children}
-      </div>
+    <div
+      className={`relative rounded-2xl p-6 ${className}`}
+      style={{
+        background: `color-mix(in srgb, ${tint} ${opacity}%, transparent)`,
+        backdropFilter: filter,
+        WebkitBackdropFilter: filter,
+        // A bright top edge and a dim lower one, like light on the rim of a pane
+        boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.45), inset 0 0 0 1px rgba(255,255,255,0.16)',
+      }}
+    >
+      {children}
     </div>
   )
 }

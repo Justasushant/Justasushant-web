@@ -21,11 +21,11 @@ interface ChatLoopProps {
 
 export default function ChatLoop({
   messages,
-  contact = 'Sushant',
-  status = 'online',
+  contact = 'Meera',
+  status = 'Online',
   typingTime = 1100,
   pause = 3500,
-  accent = '#c6f432',
+  accent = '#ff8a4c',
   className = '',
 }: ChatLoopProps) {
   // How many messages are visible, and whether the other side is "typing"
@@ -34,6 +34,11 @@ export default function ChatLoop({
   const scrollRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
+    // Without motion the whole conversation is simply there
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setShown(messages.length)
+      return
+    }
     const next = messages[shown]
     let delay: number
     let step: () => void
@@ -57,37 +62,47 @@ export default function ChatLoop({
   }, [shown, typing, messages, typingTime, pause])
 
   useEffect(() => {
-    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' })
+    const el = scrollRef.current
+    el?.scrollTo({ top: el.scrollHeight, behavior: shown ? 'smooth' : 'auto' })
   }, [shown, typing])
 
   return (
     <div
-      className={`flex h-96 w-full max-w-sm flex-col overflow-hidden rounded-3xl border border-white/10 bg-zinc-950 shadow-2xl ${className}`}
+      className={`flex h-96 w-full max-w-sm flex-col overflow-hidden rounded-2xl bg-[#fffaf2] text-left text-[#1a0e08] shadow-[0_18px_40px_-22px_rgba(0,0,0,0.45)] ${className}`}
     >
       <style>{`
-        @keyframes chat-loop-in { from { opacity: 0; transform: translateY(8px) scale(0.96) } }
+        @media (prefers-reduced-motion: no-preference) {
+          @keyframes chat-loop-in { from { opacity: 0; transform: translateY(8px) scale(0.96) } }
+        }
         @keyframes chat-loop-dot { 0%, 60%, 100% { opacity: 0.3; transform: translateY(0) } 30% { opacity: 1; transform: translateY(-3px) } }
       `}</style>
-      <div className="flex items-center gap-3 border-b border-white/10 px-4 py-3">
+      <div className="flex items-center gap-3 border-b border-black/10 px-4 py-3">
         <div
-          className="grid size-9 place-items-center rounded-full text-sm font-bold text-zinc-950"
+          className="grid size-9 place-items-center rounded-full text-sm font-bold"
+          aria-hidden
           style={{ background: accent }}
         >
           {contact.slice(0, 1).toUpperCase()}
         </div>
         <div>
-          <p className="text-sm font-semibold text-white">{contact}</p>
-          <p className="text-xs text-zinc-500">{typing ? 'typing…' : status}</p>
+          <p className="text-sm font-semibold">{contact}</p>
+          <p className="text-xs text-[#6f6156]">{typing ? 'Typing…' : status}</p>
         </div>
       </div>
-      <div ref={scrollRef} className="flex flex-1 flex-col gap-2 overflow-y-auto p-4 [scrollbar-width:none]">
+      <div
+        ref={scrollRef}
+        className="flex flex-1 flex-col gap-2 overflow-y-auto p-4 [scrollbar-width:none]"
+        // Focusable, so keyboard users can scroll back up
+        tabIndex={0}
+        role="log"
+        aria-live="off"
+        aria-label={`Chat with ${contact}`}
+      >
         {messages.slice(0, shown).map((m, i) => (
           <p
             key={i}
             className={`max-w-[80%] rounded-2xl px-3.5 py-2 text-sm leading-snug ${
-              m.from === 'me'
-                ? 'self-end rounded-br-md text-zinc-950'
-                : 'self-start rounded-bl-md bg-zinc-800 text-zinc-100'
+              m.from === 'me' ? 'self-end rounded-br-sm' : 'self-start rounded-bl-sm bg-[#efe6d8]'
             }`}
             style={{
               background: m.from === 'me' ? accent : undefined,
@@ -99,14 +114,14 @@ export default function ChatLoop({
         ))}
         {typing && (
           <span
-            aria-label="typing"
-            className="flex gap-1 self-start rounded-2xl rounded-bl-md bg-zinc-800 px-3.5 py-3"
+            aria-hidden
+            className="flex gap-1 self-start rounded-2xl rounded-bl-sm bg-[#efe6d8] px-3.5 py-3"
             style={{ animation: 'chat-loop-in 0.3s ease-out' }}
           >
             {[0, 1, 2].map((i) => (
               <span
                 key={i}
-                className="size-1.5 rounded-full bg-zinc-300"
+                className="size-1.5 rounded-full bg-[#6f6156]"
                 style={{ animation: `chat-loop-dot 1s ease-in-out ${i * 0.15}s infinite` }}
               />
             ))}

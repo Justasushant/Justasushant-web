@@ -29,10 +29,12 @@ export default function DiagonalSwitch({
     <div
       data-pager
       ref={ref}
+      role="region"
+      aria-label="Pages"
       tabIndex={0}
-      className={`relative size-full touch-pan-x overflow-hidden bg-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-400 ${className}`}
+      className={`relative size-full touch-pan-x overflow-hidden bg-neutral-950 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-orange-400 ${className}`}
     >
-      <style>{`@media(prefers-reduced-motion:reduce){[data-pager] *{animation:none!important;transition:none!important}} @keyframes diagonal-switch-slash { 0% { opacity: 0; transform: translate(-50%, -50%) rotate(-45deg) translateY(-650%) } 12% { opacity: 1 } 88% { opacity: 1 } 100% { opacity: 0; transform: translate(-50%, -50%) rotate(-45deg) translateY(650%) } }`}</style>
+      <style>{`@media (prefers-reduced-motion: reduce) { [data-pager] * { animation: none !important; transition: none !important } } @keyframes diagonal-switch-slash { 0% { opacity: 0; transform: translate(-50%, -50%) rotate(-45deg) translateY(-650%) } 12% { opacity: 1 } 88% { opacity: 1 } 100% { opacity: 0; transform: translate(-50%, -50%) rotate(-45deg) translateY(650%) } }`}</style>
       {pages.map((page, i) => (
         <div
           key={i}
@@ -82,27 +84,28 @@ function PageDots({
   onSelect: (i: number) => void
 }) {
   return (
-    <div className="absolute right-4 top-1/2 z-30 flex -translate-y-1/2 flex-col gap-2 mix-blend-difference">
+    <div className="absolute right-2 top-1/2 z-30 flex -translate-y-1/2 flex-col">
       {Array.from({ length: count }, (_, i) => (
         <button
           key={i}
+          type="button"
           aria-label={`Go to page ${i + 1}`}
-          onClick={() => onSelect(i)}
           aria-current={i === index ? 'step' : undefined}
-          style={{
-            minWidth: 24,
-            minHeight: 24,
-            border: '8px solid transparent',
-            backgroundClip: 'padding-box',
-          }}
-          className={`w-1.5 rounded-full bg-white transition-all duration-500 ${
-            i === index ? 'h-7' : 'h-1.5 opacity-50 hover:opacity-90'
-          }`}
-        />
+          onClick={() => onSelect(i)}
+          className="group grid size-6 cursor-pointer place-items-center rounded-full focus-visible:outline focus-visible:bg-[#1a0e08] focus-visible:outline-2 focus-visible:outline-white"
+        >
+          <span
+            className={`w-1.5 rounded-full bg-[#1a0e08] shadow-[0_0_0_1.5px_rgba(255,255,255,0.8)] transition-all duration-500 ${
+              i === index ? 'h-5' : 'h-1.5 opacity-60 group-hover:opacity-100'
+            }`}
+          />
+        </button>
       ))}
     </div>
   )
 }
+
+const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 // Pages through with the wheel, swipes, arrow keys or a timer. Ignores input
 // while a switch is running, and lets the wheel scroll the surrounding page
@@ -113,23 +116,26 @@ function usePager(count: number, cooldown: number, autoPlay?: number) {
   const current = useRef(0)
   const locked = useRef(false)
   const unlock = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
-  useEffect(() => () => clearTimeout(unlock.current), [])
+  useEffect(
+    () => () => {
+      clearTimeout(unlock.current)
+      locked.current = false
+    },
+    [],
+  )
 
   const go = useCallback(
     (next: number) => {
-      if (
-        locked.current ||
-        next < 0 ||
-        next >= count ||
-        next === current.current
-      )
-        return
+      if (locked.current || next < 0 || next >= count || next === current.current) return
       locked.current = true
       current.current = next
       setIndex(next)
-      unlock.current = setTimeout(() => {
-        locked.current = false
-      }, cooldown)
+      unlock.current = setTimeout(
+        () => {
+          locked.current = false
+        },
+        reducedMotion() ? 200 : cooldown,
+      )
     },
     [count, cooldown],
   )
@@ -141,8 +147,7 @@ function usePager(count: number, cooldown: number, autoPlay?: number) {
     let lastWheel = 0
     const step = (dir: number) => go(current.current + dir)
     const atEdge = (dir: number) =>
-      (dir < 0 && current.current === 0) ||
-      (dir > 0 && current.current === count - 1)
+      (dir < 0 && current.current === 0) || (dir > 0 && current.current === count - 1)
 
     const onWheel = (e: WheelEvent) => {
       if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return
@@ -151,7 +156,7 @@ function usePager(count: number, cooldown: number, autoPlay?: number) {
       const now = performance.now()
       const fresh = now - lastWheel > 220
       lastWheel = now
-      // Swallow momentum until the gesture ends, including at the final page.
+      // Swallow momentum until the gesture ends, including at the final page
       if (locked.current || !fresh) {
         e.preventDefault()
         return
@@ -173,7 +178,8 @@ function usePager(count: number, cooldown: number, autoPlay?: number) {
         : ['ArrowUp', 'PageUp'].includes(e.key)
           ? -1
           : 0
-      if (!dir || atEdge(dir)) return
+      // Leave the arrow keys to form fields inside a page
+      if (!dir || atEdge(dir) || (e.target as Element).closest('input, textarea, select')) return
       e.preventDefault()
       step(dir)
     }

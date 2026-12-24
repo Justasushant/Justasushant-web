@@ -56,6 +56,7 @@ export default function SpiderSenseText({
       className={`relative inline-block cursor-default ${className}`}
     >
       <style>{`
+        @media (prefers-reduced-motion: no-preference) {
         @keyframes spider-sense-tingle {
           0%, 100% { opacity: 0; transform: rotate(var(--a)) scale(calc(var(--s) * 0.5)) }
           35%, 65% { opacity: 1; transform: rotate(var(--a)) scale(var(--s)) }
@@ -66,6 +67,7 @@ export default function SpiderSenseText({
           25% { transform: translate(-1.5px, 1px) }
           50% { transform: translate(1.5px, -1px) }
           75% { transform: translate(-1px, -1.5px) }
+        }
         }
       `}</style>
       {on &&
@@ -88,11 +90,19 @@ export default function SpiderSenseText({
                     '--a': `${ray.angle}deg`,
                     '--s': ray.scale,
                     transformOrigin: '0 50%',
+                    transform: 'rotate(var(--a)) scale(var(--s))',
                     animation: `spider-sense-tingle 0.8s ease-in-out ${ray.delay + j * 90}ms infinite both`,
                   } as CSSProperties
                 }
               >
-                <path d={ZIGZAG} fill="none" stroke={stroke} strokeWidth={j ? 2 : 3.5} strokeLinecap="round" strokeLinejoin="round" />
+                <path
+                  d={ZIGZAG}
+                  fill="none"
+                  stroke={stroke}
+                  strokeWidth={j ? 2 : 3.5}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
               </svg>
             ))}
           </span>

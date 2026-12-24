@@ -1,22 +1,21 @@
-import { useSearchParams } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import Footer from '../components/Footer.jsx'
 import LabCard from '../components/LabCard.jsx'
 import LabSidebar from '../components/LabSidebar.jsx'
 import TemplatesSoon from '../components/TemplatesSoon.jsx'
 import { allCategories, comingSoon, components } from '../registry/index.jsx'
 import { site } from '../data/site.js'
+import { categoryPath, labCategories } from '../data/labCategories.js'
 
-export default function LabIndex() {
+// `pageCategory` is set on the category pages (/lab/page-transitions and so on)
+export default function LabIndex({ pageCategory }) {
+  const navigate = useNavigate()
+  const page = labCategories[pageCategory]
   // The category lives in the URL (/lab?category=Templates) so the sidebar can link to it
   const [params, setParams] = useSearchParams()
-  const category = params.get('category') || 'All'
+  const category = params.get('category') || pageCategory || 'All'
   const setCategory = (value) =>
-    setParams((prev) => {
-      const next = new URLSearchParams(prev)
-      if (value === 'All') next.delete('category')
-      else next.set('category', value)
-      return next
-    })
+    navigate(value === 'All' ? '/lab' : categoryPath(value))
   // The search text lives in the URL too, so the sidebar's search box drives this page
   const query = params.get('q') || ''
   const setQuery = (value) =>
@@ -52,11 +51,12 @@ export default function LabIndex() {
         <main className="min-w-0 pb-24">
           <div>
           <h1 className="text-[clamp(2.6rem,7vw,4.5rem)] leading-none tracking-[-0.04em]">
-            The Lab
+            {page ? page.heading : 'The Lab'}
           </h1>
           <p className="mt-4 max-w-xl text-lg text-zinc-400">
-            Page transitions, buttons, backgrounds, text effects, cards, loaders
-            and more. Built with React and Tailwind CSS.
+            {page
+              ? page.intro
+              : 'Page transitions, buttons, backgrounds, text effects, cards, loaders and more. Built with React and Tailwind CSS.'}{' '}
             Open any component to grab its code.
           </p>
 
@@ -117,7 +117,7 @@ export default function LabIndex() {
               {(query || category !== 'All') && (
                 <button
                   className="min-h-11 px-2 text-accent"
-                  onClick={() => setParams({})}
+                  onClick={() => navigate('/lab')}
                 >
                   Clear filters
                 </button>
@@ -138,7 +138,7 @@ export default function LabIndex() {
               {groups.map(({ cat, items, soon }) => (
                 <section key={cat} className="pt-12">
                   <h2 className="flex items-baseline gap-3 pb-1 text-2xl tracking-tight">
-                    {cat}
+                    {soon ? cat : <Link to={categoryPath(cat)} className="hover:text-accent">{cat}</Link>}
                     <span className="font-mono text-xs font-normal text-zinc-500">
                       {soon ? '0 / 0 · coming soon' : items.length}
                     </span>

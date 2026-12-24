@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import CheckList from '../components/check-list.tsx'
 import Dock from '../components/dock.tsx'
 import AnimatedTabs from '../components/animated-tabs.tsx'
@@ -10,21 +11,21 @@ import { bool, color, indent, jsx, num, text } from '../controls.js'
 import { Icon } from './icons.jsx'
 
 const dockItems = [
-  { label: 'Home', icon: <Icon name="home" />, color: '#3b82f6', active: true },
-  { label: 'Projects', icon: <Icon name="folder" />, color: '#0ea5e9' },
-  { label: 'Design', icon: <Icon name="pen" />, color: '#ec4899', active: true },
-  { label: 'Music', icon: <Icon name="music" />, color: '#f43f5e' },
-  { label: 'Messages', icon: <Icon name="chat" />, color: '#22c55e', active: true },
-  { label: 'Code', icon: <Icon name="code" />, color: '#8b5cf6' },
-  { label: 'Settings', icon: <Icon name="settings" />, color: '#52525b' },
+  { label: 'Home', icon: <Icon name="home" />, color: '#e8500e', active: true },
+  { label: 'Projects', icon: <Icon name="folder" />, color: '#2f6f8f' },
+  { label: 'Design', icon: <Icon name="pen" />, color: '#c93f58', active: true },
+  { label: 'Music', icon: <Icon name="music" />, color: '#b7791f' },
+  { label: 'Messages', icon: <Icon name="chat" />, color: '#3a7d55', active: true },
+  { label: 'Code', icon: <Icon name="code" />, color: '#5a4f86' },
+  { label: 'Settings', icon: <Icon name="settings" />, color: '#6b5d51' },
 ]
 
-const tabs = ['Overview', 'Components', 'Pricing', 'Docs']
+const tabs = ['Week', 'Month', 'Year', 'All time']
 
 const faq = [
-  { title: 'Is everything here free?', content: 'Yes. Copy any component in TSX or JSX and use it however you like.' },
-  { title: 'Do I need any libraries?', content: 'Just React and Tailwind CSS. No animation libraries, no extra packages.' },
-  { title: 'Did you invent all of these?', content: 'Nope. Most are inspired by the best of the internet, then rebuilt and fine-tuned.' },
+  { title: 'Is everything here free?', content: 'Yes. Copy any component as TSX or JSX. Its page lists the licence, because a few are adapted from other people’s work.' },
+  { title: 'Do I need any libraries?', content: 'React and Tailwind CSS. A few also need Motion or a shader package, and their pages say so.' },
+  { title: 'Did you invent all of these?', content: 'No. Many rebuild an idea I liked somewhere else, and each page credits where it came from.' },
 ]
 
 const commands = [
@@ -37,32 +38,44 @@ const commands = [
 ]
 
 const toastMessages = [
-  ['Changes saved', 'Your component is safe and sound.'],
-  ['Copied to clipboard', 'Paste it wherever you like.'],
-  ['Deployed!', 'It is live on the internet now.'],
-  ['New follower', 'Someone likes your buttons.'],
-  ['Coffee break', 'You have earned it.'],
+  ['Draft saved', 'Last edited just now'],
+  ['Link copied', 'Anyone with it can view'],
+  ['Photo uploaded', 'IMG_2041.jpg, 3.2 MB'],
+  ['Invite sent', 'Meera will get an email'],
+  ['Backup finished', '1,204 files'],
 ]
 
 const people = [
-  { name: 'Aarav Mehta', color: '#c6f432' },
-  { name: 'Diya Kapoor', color: '#22d3ee' },
-  { name: 'Kabir Singh', color: '#f472b6' },
-  { name: 'Meera Iyer', color: '#a78bfa' },
-  { name: 'Rohan Das', color: '#facc15' },
+  { name: 'Aarav Mehta', color: '#ff7a2e' },
+  { name: 'Diya Kapoor', color: '#f4b942' },
+  { name: 'Kabir Singh', color: '#8fd0c4' },
+  { name: 'Meera Iyer', color: '#e9a7a0' },
+  { name: 'Rohan Das', color: '#b9c7f0' },
   { name: 'Ishita Rao' },
   { name: 'Vihaan Shah' },
 ]
+
+// Shows which command ran, so choosing one does something
+function PaletteDemo(props) {
+  const [ran, setRan] = useState('')
+  return (
+    <div className="flex flex-col items-center gap-4">
+      <CommandPalette {...props} contained commands={commands.map((c) => ({ ...c, onSelect: () => setRan(c.label) }))} />
+      <p className="h-5 text-sm text-[#b5a89b]">{ran && `You ran “${ran}”`}</p>
+    </div>
+  )
+}
 
 export default [
   {
     slug: 'dock',
     name: 'Dock',
+    stage: '#233b35',
     category: 'Elements',
     description: 'macOS-style dock: icons swell smoothly near the cursor and bounce when clicked.',
     controls: {
-      size: num('Icon size (px)', 44, 24, 72),
-      magnification: num('Magnification', 1.8, 1, 3, 0.1),
+      size: num('Icon size (px)', 48, 24, 72),
+      magnification: num('Magnification', 1.7, 1, 3, 0.1),
       distance: num('Reach (px)', 120, 40, 300, 5),
     },
     demo: ({ props }) => <Dock {...props} items={dockItems} />,
@@ -71,9 +84,9 @@ export default [
   magnification={${p.magnification}}
   distance={${p.distance}}
   items={[
-    { label: 'Home', icon: <HomeIcon />, color: '#3b82f6', active: true },
-    { label: 'Music', icon: <MusicIcon />, color: '#f43f5e' },
-    { label: 'Settings', icon: <SettingsIcon />, color: '#52525b' },
+    { label: 'Home', icon: <HomeIcon />, color: '#e8500e', active: true },
+    { label: 'Music', icon: <MusicIcon />, color: '#b7791f' },
+    { label: 'Settings', icon: <SettingsIcon />, color: '#6b5d51' },
   ]}
 />`,
   },
@@ -84,18 +97,19 @@ export default [
     description: 'Segmented tabs with a springy pill that slides between them.',
     controls: {
       defaultIndex: num('Starting tab', 0, 0, 3),
-      pillColor: color('Pill colour', '#ffffff'),
-      activeTextColor: color('Active text colour', '#09090b'),
+      pillColor: color('Pill colour', '#f3ece1'),
+      activeTextColor: color('Active text colour', '#1a0e08'),
     },
     demo: ({ props }) => <AnimatedTabs {...props} tabs={tabs} />,
     usage: (p) => jsx('AnimatedTabs', { tabs, ...p }),
   },
   {
     slug: 'accordion',
+    cardScale: 0.66,
     name: 'Accordion',
     category: 'Elements',
     description: 'Smooth auto-height accordion with a plus that turns into a cross.',
-    controls: { accent: color('Accent colour', '#c6f432') },
+    controls: { accent: color('Accent colour', '#ff7a2e') },
     demo: ({ props }) => <Accordion {...props} className="mx-6" items={faq} />,
     usage: (p) => jsx('Accordion', { ...p, items: faq.slice(0, 2) }),
   },
@@ -103,16 +117,21 @@ export default [
     slug: 'toast-stack',
     name: 'Toast Stack',
     category: 'Elements',
-    description: 'Stacked notifications that fan out on hover. Call toast() from anywhere.',
-    controls: { duration: num('Visible for (ms)', 4000, 1000, 15000, 250) },
+    description: 'Stacked notifications that fan out and wait while you hover. Call toast() from anywhere.',
+    stage: '#efe6d8',
+    controls: {
+      duration: num('Visible for (ms)', 4000, 1000, 15000, 250),
+      accent: color('Tick colour', '#ff7a2e'),
+    },
     demo: ({ props }) => (
       <>
         <button
+          type="button"
           onClick={() => {
             const [title, description] = toastMessages[Math.floor(Math.random() * toastMessages.length)]
             toast(title, description)
           }}
-          className="rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-zinc-950 transition-transform active:scale-95"
+          className="cursor-pointer rounded-full bg-[#1a0e08] px-6 py-3 font-semibold text-[#f3ece1] transition-transform active:scale-95"
         >
           Show a toast
         </button>
@@ -133,7 +152,7 @@ export default [
     fill: true,
     description: 'A ⌘K command menu with search, groups and full keyboard control.',
     controls: { placeholder: text('Placeholder', 'Type a command or search…') },
-    demo: ({ props }) => <CommandPalette {...props} contained commands={commands} />,
+    demo: ({ props }) => <PaletteDemo {...props} />,
     usage: (p) => `<CommandPalette
   placeholder="${p.placeholder}"
   commands={[
@@ -151,7 +170,7 @@ export default [
     controls: {
       max: num('Stars', 5, 3, 10),
       defaultValue: num('Starting value', 0, 0, 10),
-      color: color('Star colour', '#facc15'),
+      color: color('Star colour', '#f4b942'),
     },
     demo: ({ props }) => <Rating {...props} />,
     usage: (p) => jsx('Rating', p),
@@ -163,21 +182,23 @@ export default [
     description: 'Overlapping avatars that spread apart on hover, with name tags.',
     controls: {
       max: num('Visible avatars', 5, 1, 7),
-      size: num('Size (px)', 44, 24, 80),
+      size: num('Size (px)', 48, 24, 80),
     },
     demo: ({ props }) => <AvatarStack {...props} people={people} />,
     usage: (p) => jsx('AvatarStack', { ...p, people: people.slice(0, 3) }),
   },
   {
     slug: 'check-list',
+    cardScale: 0.75,
     name: 'Check List',
+    stage: '#d9a441',
     category: 'Elements',
     description: 'A crisp to-do list: the tick draws itself, the label strikes through and the progress bar snaps forward.',
     controls: {
       title: text('Title', 'Today'),
-      color: color('Accent colour', '#c6f432'),
+      color: color('Accent colour', '#ff7a2e'),
     },
     demo: ({ props }) => <CheckList {...props} />,
-    usage: (p) => jsx('CheckList', { ...p, items: ['Sketch the idea', 'Build it', 'Ship it'] }),
+    usage: (p) => jsx('CheckList', { ...p, items: ['Sketch three rough ideas', 'Build it', 'Test it on a phone'] }),
   },
 ]

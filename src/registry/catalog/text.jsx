@@ -16,9 +16,9 @@ import MarqueeText from '../components/marquee-text.tsx'
 import { bool, color, colors, indent, jsx, num, text } from '../controls.js'
 import { tag } from './shared.jsx'
 
-const typewriterWords = ['interfaces.', 'experiments.', 'products.']
-const rotateWords = ['faster', 'smoother', 'bolder', 'yours']
-const marqueeItems = ['React', 'Motion', 'Interfaces', 'Tailwind', 'Details']
+const typewriterWords = ['buttons.', 'page transitions.', 'loaders.', 'too many buttons.']
+const rotateWords = ['five minutes', 'an hour', 'a week', 'spring']
+const marqueeItems = ['Open late', 'Filter coffee', 'Cash or card', 'No wifi']
 
 export default [
   {
@@ -27,12 +27,12 @@ export default [
     category: 'Text',
     description: 'Decodes from random characters. Hover to scramble again.',
     controls: {
-      text: text('Text', 'HOVER TO DECODE'),
+      text: text('Text', 'MEET ME AT PLATFORM 9'),
       duration: num('Decode time (ms)', 900, 100, 4000, 50),
       scrambleOnHover: bool('Scramble on hover', true),
     },
     demo: ({ props }) => (
-      <ScrambleText {...props} className="font-mono text-3xl font-semibold text-white" />
+      <ScrambleText {...props} className="px-4 text-center font-mono text-[clamp(1rem,6cqw,2.25rem)] font-semibold text-[#ffd9a0]" />
     ),
     usage: (p) => jsx('ScrambleText', { ...p, className: 'font-mono text-3xl' }),
   },
@@ -42,12 +42,12 @@ export default [
     category: 'Text',
     description: 'A highlight that sweeps across the letters like light on metal.',
     controls: {
-      children: text('Text', 'Shiny new thing'),
-      baseColor: color('Base colour', '#71717a'),
-      shineColor: color('Shine colour', '#ffffff'),
-      speed: num('Seconds per sweep', 3, 0.5, 10, 0.5),
+      children: text('Text', 'Freshly polished'),
+      baseColor: color('Base colour', '#a08c7a'),
+      shineColor: color('Shine colour', '#fff6e8'),
+      speed: num('Seconds per sweep', 3.5, 0.5, 10, 0.5),
     },
-    demo: ({ props }) => <ShinyText {...props} className="text-4xl font-semibold" />,
+    demo: ({ props }) => <ShinyText {...props} className="text-center text-4xl font-semibold @md:text-6xl" />,
     usage: (p) => tag('ShinyText', { ...p, className: 'text-4xl font-semibold' }),
   },
   {
@@ -61,36 +61,38 @@ export default [
       pause: num('Pause on full word (ms)', 1400, 0, 5000, 100),
     },
     demo: ({ props }) => (
-      <p className="text-3xl font-semibold text-white">
-        I build <Typewriter {...props} words={typewriterWords} className="text-[#c6f432]" />
+      <p className="px-4 text-[clamp(1.2rem,6.2cqw,2.25rem)] font-semibold text-white">
+        I make <Typewriter {...props} words={typewriterWords} className="text-[#ff7a2e]" />
       </p>
     ),
     usage: (p) => `<p className="text-3xl">
-  I build{' '}
+  I make{' '}
 ${indent(jsx('Typewriter', { words: typewriterWords, ...p }), 2)}
 </p>`,
   },
   {
     slug: 'word-rotate',
     name: 'Word Rotate',
+    stage: '#f3ece1',
     category: 'Text',
-    description: 'Swaps words in place with a blurred slide-up.',
+    description: 'Swaps words in place. The slot glides to each new width, so the sentence never jumps.',
     controls: {
       interval: num('Time per word (ms)', 2200, 400, 6000, 100),
     },
     demo: ({ props }) => (
-      <p className="text-3xl font-semibold text-white">
-        Make it <WordRotate {...props} words={rotateWords} className="text-[#c6f432]" />
+      <p className="px-4 text-center text-[clamp(1.4rem,7.5cqw,3rem)] font-semibold">
+        Back in <WordRotate {...props} words={rotateWords} className="text-[#a8380b]" />
       </p>
     ),
     usage: (p) => `<p className="text-3xl">
-  Make it{' '}
+  Back in{' '}
 ${indent(jsx('WordRotate', { words: rotateWords, ...p }), 2)}
 </p>`,
   },
   {
     slug: 'blur-in-text',
     name: 'Blur In Text',
+    stage: '#233b35',
     category: 'Text',
     description: 'Words fade in from a blur one by one when scrolled into view.',
     controls: {
@@ -107,18 +109,19 @@ ${indent(jsx('WordRotate', { words: rotateWords, ...p }), 2)}
     name: 'Gradient Text',
     category: 'Text',
     fill: true,
-    description: 'A colourful gradient that keeps flowing through the text.',
+    description: 'Sunset colours that keep flowing through the text. Pick your own.',
     controls: {
-      children: text('Text', 'Gradient'),
-      colors: colors('Colours', ['#c6f432', '#22d3ee', '#a855f7', '#f472b6']),
-      speed: num('Seconds per loop', 5, 1, 20, 0.5),
+      children: text('Text', 'Golden hour'),
+      colors: colors('Colours', ['#ff5b14', '#f4b942', '#ffe3b8', '#d9485f']),
+      speed: num('Seconds per loop', 8, 1, 20, 0.5),
     },
-    demo: ({ props }) => <GradientText {...props} className="text-5xl font-bold" />,
+    demo: ({ props }) => <GradientText {...props} className="text-center text-[clamp(2.25rem,14cqw,4.5rem)] font-bold tracking-tight" />,
     usage: (p) => tag('GradientText', { ...p, className: 'text-5xl font-bold' }),
   },
   {
     slug: 'wavy-text',
     name: 'Wavy Text',
+    stage: '#1f5f8b',
     category: 'Text',
     description: 'Letters bob up and down in a travelling wave.',
     controls: {
@@ -126,7 +129,7 @@ ${indent(jsx('WordRotate', { words: rotateWords, ...p }), 2)}
       height: num('Wave height (em)', 0.25, 0, 1, 0.05),
       speed: num('Seconds per wave', 1.6, 0.3, 5, 0.1),
     },
-    demo: ({ props }) => <WavyText {...props} className="text-4xl font-semibold text-white" />,
+    demo: ({ props }) => <WavyText {...props} className="px-6 text-center text-5xl font-semibold text-white" />,
     usage: (p) => jsx('WavyText', { ...p, className: 'text-4xl' }),
   },
   {
@@ -139,26 +142,27 @@ ${indent(jsx('WordRotate', { words: rotateWords, ...p }), 2)}
       speed: num('Seconds between bursts', 2.5, 0.5, 8, 0.5),
     },
     demo: ({ props }) => (
-      <GlitchText {...props} className="text-5xl font-black tracking-tight text-white" />
+      <GlitchText {...props} className="text-center text-[clamp(1.75rem,11cqw,3.75rem)] font-black tracking-tight text-white" />
     ),
     usage: (p) => jsx('GlitchText', { ...p, className: 'text-5xl font-black' }),
   },
   {
     slug: 'number-ticker',
     name: 'Number Ticker',
+    stage: '#f4b942',
     category: 'Text',
     description: 'Counts up to a value with easing when it comes into view.',
     controls: {
       value: num('Value', 12840, 0, 1000000, 10),
       duration: num('Duration (ms)', 2000, 200, 6000, 100),
       decimals: num('Decimals', 0, 0, 3),
-      prefix: text('Prefix', '$'),
+      prefix: text('Prefix', ''),
       suffix: text('Suffix', ''),
     },
     demo: ({ props }) => (
       <div className="text-center">
-        <NumberTicker {...props} className="text-5xl font-semibold text-white" />
-        <p className="mt-2 text-sm text-zinc-500">revenue this month</p>
+        <NumberTicker {...props} className="text-7xl font-semibold tracking-tight" />
+        <p className="mt-2 text-lg">steps today</p>
       </div>
     ),
     usage: (p) => jsx('NumberTicker', { ...p, className: 'text-5xl font-semibold' }),
@@ -166,37 +170,41 @@ ${indent(jsx('WordRotate', { words: rotateWords, ...p }), 2)}
   {
     slug: 'marquee-text',
     name: 'Marquee Text',
+    stage: '#e8500e',
     category: 'Text',
-    description: 'Endless scrolling headline with alternating outlined words.',
+    description: 'An endless scrolling headline with every other word outlined. Hover to pause it.',
     controls: {
-      speed: num('Seconds per loop', 20, 4, 80),
+      speed: num('Seconds per loop', 24, 4, 80),
       reverse: bool('Reverse', false),
-      outlineColor: color('Outline colour', '#fafafa'),
-      separator: text('Separator', '✦'),
+      outlineColor: color('Outline colour', '#1a0e08'),
+      outlineFill: color('Outline fill', '#e8500e'),
+      separator: text('Separator', '/'),
+      separatorColor: color('Separator colour', '#fff1db'),
     },
     demo: ({ props }) => (
       <MarqueeText
         {...props}
         items={marqueeItems}
-        className="w-full text-5xl font-bold uppercase text-white"
+        className="w-full text-5xl font-bold tracking-tight text-[#1a0e08] @md:text-7xl"
       />
     ),
     usage: (p) =>
-      jsx('MarqueeText', { items: marqueeItems, ...p, className: 'text-5xl font-bold uppercase' }),
+      jsx('MarqueeText', { items: marqueeItems, ...p, className: 'text-6xl font-bold' }),
   },
   {
     slug: 'highlight-text',
     name: 'Highlight Text',
+    stage: '#f3ece1',
     category: 'Text',
     description: 'A marker highlight that sweeps in behind words when they scroll into view.',
     controls: {
       children: text('Highlighted words', 'as little design'),
-      color: color('Marker colour', '#c6f432'),
+      color: color('Marker colour', '#f9c74f'),
       delay: num('Delay (ms)', 200, 0, 2000, 50),
     },
     demo: ({ props }) => (
-      <p className="max-w-md px-6 text-center text-3xl font-semibold leading-snug text-white">
-        Good design is <HighlightText {...props} className="text-zinc-950" /> as possible.
+      <p className="max-w-lg px-6 text-center text-2xl font-semibold leading-snug @md:text-4xl">
+        Good design is <HighlightText {...props} /> as possible.
       </p>
     ),
     usage: (p) => `<p className="text-3xl">
@@ -220,7 +228,7 @@ ${indent(tag('HighlightText', p), 2)}{' '}
     demo: ({ props }) => (
       <FlashlightText
         {...props}
-        className="w-full max-w-3xl text-center text-5xl font-black leading-none tracking-tight sm:text-6xl"
+        className="w-full max-w-3xl text-center text-4xl font-black leading-none tracking-tight @md:text-6xl"
       />
     ),
     usage: (p) => jsx('FlashlightText', { ...p, className: 'text-6xl font-black' }),
@@ -228,6 +236,7 @@ ${indent(tag('HighlightText', p), 2)}{' '}
   {
     slug: 'spider-sense-text',
     name: 'Spider Sense Text',
+    stage: '#f3ece1',
     category: 'Text',
     description: 'Hover and zigzag tingle lines burst around the text while it shivers. Spider-Man knows.',
     controls: {
@@ -238,21 +247,22 @@ ${indent(tag('HighlightText', p), 2)}{' '}
       always: bool('Always on', false),
     },
     demo: ({ preview, props }) => (
-      <SpiderSenseText {...props} always={preview || props.always} className={`whitespace-nowrap font-black tracking-tight text-white ${preview ? "text-3xl" : "text-5xl sm:text-6xl"}`} />
+      <SpiderSenseText {...props} always={preview || props.always} className={`whitespace-nowrap font-black tracking-tight text-[clamp(1.75rem,9cqw,3.75rem)]`} />
     ),
     usage: (p) => jsx('SpiderSenseText', { ...p, className: 'text-6xl font-black' }),
   },
   {
     slug: 'split-flap',
     name: 'Split Flap',
+    stage: '#8a9a94',
     category: 'Text',
     description: 'An airport departures board. Every letter clacks through the alphabet to spell the next word.',
     controls: {
-      interval: num('Each word stays (ms)', 3500, 1500, 10000, 250),
+      interval: num('Each word stays (ms)', 3500, 2500, 10000, 250),
       color: color('Letter colour', '#fde68a'),
-      flapColor: color('Flap colour', '#18181b'),
+      flapColor: color('Flap colour', '#2a211b'),
     },
-    demo: ({ preview, props }) => <SplitFlap {...props} className={preview ? "text-xl" : "text-3xl sm:text-5xl"} />,
+    demo: ({ preview, props }) => <SplitFlap {...props} className="text-[clamp(1.25rem,7cqw,3rem)]" />,
     usage: (p) => jsx('SplitFlap', { ...p, words: ['DEPARTING', 'ON TIME', 'BOARDING'], className: 'text-5xl' }),
   },
   {
@@ -268,7 +278,7 @@ ${indent(tag('HighlightText', p), 2)}{' '}
     },
     demo: ({ props }) => (
       <div className="grid size-full place-items-center overflow-hidden bg-[#f2efe6]">
-        <MangaText {...props} className="text-6xl sm:text-8xl" />
+        <MangaText {...props} className="whitespace-nowrap text-[clamp(2.75rem,15cqw,6rem)]" />
       </div>
     ),
     usage: (p) => jsx('MangaText', { ...p, className: 'text-8xl' }),

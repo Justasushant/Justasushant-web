@@ -9,10 +9,14 @@ import { components, getComponent, loadSource, usageSnippet, componentName } fro
 import { defaultsOf } from '../registry/controls.js'
 import { inspirationFor } from '../data/inspirations.js'
 import { licenseFor } from '../data/labLicenses.js'
+import { categoryFromSlug, categoryPath } from '../data/labCategories.js'
+import LabIndex from './LabIndex.jsx'
 import './LabComponent.css'
 
 export default function LabComponent() {
   const { slug } = useParams()
+  const category = categoryFromSlug(slug)
+  if (category) return <LabIndex key={slug} pageCategory={category} />
   const item = getComponent(slug)
   return item ? <ComponentView key={slug} item={item} /> : <Navigate to="/lab" replace />
 }
@@ -79,7 +83,7 @@ function ComponentView({ item }) {
         <header className="lab-document__heading">
           <Link to="/lab" className="detail-button">← Back to Lab</Link>
           <div className="lab-document__navigation"><button className="detail-button lg:hidden" onClick={() => setDrawer(true)}>All components</button><Link className="detail-button" to={`/lab/${previous.slug}`} aria-label={`Previous: ${previous.name}`}>←</Link><Link className="detail-button" to={`/lab/${next.slug}`} aria-label={`Next: ${next.name}`}>→</Link></div>
-          <p className="lab-document__category">Lab / {item.category}</p><h1>{item.name}</h1><p>{item.description}</p>
+          <p className="lab-document__category"><Link to="/lab">Lab</Link> / <Link to={categoryPath(item.category)}>{item.category}</Link></p><h1>{item.name}</h1><p>{item.description}</p>
           <p className="lab-document__credit">{credit.url ? <>{rights.kind === 'Adapted source' ? 'Adapted from ' : 'Visual reference: '}<a href={credit.url} target="_blank" rel="noreferrer">{credit.name} ↗</a></> : credit.name}</p>
           <p className="lab-document__credit">{rights.kind} by {rights.author} · <a href={rights.url} target="_blank" rel="noreferrer">{rights.license} licence ↗</a>{rights.source && <> · <a href={rights.source} target="_blank" rel="noreferrer">Upstream source ↗</a></>}{rights.dependency && <> · <a href={rights.dependencyUrl} target="_blank" rel="noreferrer">{rights.dependency} ↗</a></>}{' · '}<a href="/lab-licenses.txt" target="_blank" rel="noreferrer">Notices & media credits ↗</a></p>
           {item.moreButtons && <p className="lab-document__credit">For more buttons like this, visit <a href={credit.url} target="_blank" rel="noreferrer">the full Codrops collection ↗</a>.</p>}

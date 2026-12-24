@@ -127,7 +127,7 @@ export default [
     MosaicSwitch,
     'A diagonal wave of tiles covers the screen, then peels away on the new page.',
     {
-      tileColor: color('Tile colour', '#c6f432'),
+      tileColor: color('Tile colour', '#f4b942'),
       columns: num('Columns', 10, 2, 24),
       rows: num('Rows', 6, 2, 16),
     },
@@ -150,8 +150,8 @@ export default [
     'parallax-scroll',
     'Parallax Scroll',
     ParallaxScroll,
-    'A measured depth offset keeps each study readable as the next sheet moves into view.',
-    { showShapes: bool('Floating shapes (optional)', false) },
+    'Each page moves slower than the scroll, so the next one slides up over it.',
+    { depth: num('Depth', 0.3, 0, 0.5, 0.05) },
   ),
   transition(
     'diagonal-switch',

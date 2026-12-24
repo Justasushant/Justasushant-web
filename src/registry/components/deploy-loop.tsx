@@ -25,7 +25,7 @@ export default function DeployLoop({
   url = 'sushant.coneiz.com',
   stepTime = 1200,
   pause = 3500,
-  accent = '#c6f432',
+  accent = '#8fc79a',
   className = '',
 }: DeployLoopProps) {
   // Index of the step that is running; steps.length means everything is done
@@ -33,6 +33,11 @@ export default function DeployLoop({
   const done = current >= steps.length
 
   useEffect(() => {
+    // Without motion the finished deploy is simply there
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setCurrent(steps.length)
+      return
+    }
     const timeout = setTimeout(
       () => setCurrent((c) => (c >= steps.length ? 0 : c + 1)),
       done ? pause : stepTime,
@@ -44,29 +49,27 @@ export default function DeployLoop({
 
   return (
     <div
-      className={`w-full max-w-md overflow-hidden rounded-2xl border border-white/10 bg-zinc-950 shadow-2xl ${className}`}
+      className={`w-full max-w-md overflow-hidden rounded-xl bg-[#1d1713] text-left text-[#f3ece1] ${className}`}
     >
       <style>{`@keyframes deploy-loop-spin { to { transform: rotate(360deg) } }`}</style>
-      <div className="flex items-center justify-between gap-3 border-b border-white/10 px-5 py-4">
+      <div className="flex items-center justify-between gap-3 px-5 pb-4 pt-5">
         <div className="min-w-0">
-          <p className="truncate text-sm font-semibold text-white">Deploying {project}</p>
-          <p className="font-mono text-xs text-zinc-500">main · {done ? 'ready' : 'building'}</p>
+          <p className="truncate font-semibold">
+            {done ? 'Deployed' : 'Deploying'} {project}
+          </p>
+          <p className="text-sm text-[#b5a89b]">from branch main</p>
         </div>
         <span
-          className="rounded-full px-2.5 py-1 font-mono text-[11px] font-semibold"
-          style={
-            done
-              ? { background: accent, color: '#09090b' }
-              : { background: 'rgba(251, 191, 36, 0.15)', color: '#fcd34d' }
-          }
+          className="shrink-0 text-sm font-semibold tabular-nums"
+          style={{ color: done ? accent : '#f4b942' }}
         >
-          {done ? 'Ready' : 'Building'}
+          {done ? 'Ready' : `${current} of ${steps.length}`}
         </span>
       </div>
 
-      <div className="h-1 bg-white/5">
+      <div className="h-1 bg-white/10">
         <div
-          className="h-full transition-[width] duration-700 ease-out"
+          className="h-full transition-[width] duration-700 ease-out motion-reduce:transition-none"
           style={{ width: `${progress * 100}%`, background: accent }}
         />
       </div>
@@ -78,7 +81,15 @@ export default function DeployLoop({
             <li key={i} className="flex items-start gap-3">
               <span className="mt-0.5 grid size-4 shrink-0 place-items-center">
                 {state === 'done' && (
-                  <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke={accent} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                  <svg
+                    viewBox="0 0 24 24"
+                    className="size-4"
+                    fill="none"
+                    stroke={accent}
+                    strokeWidth="3"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
                     <path d="M5 12l5 5L20 7" />
                   </svg>
                 )}
@@ -88,12 +99,14 @@ export default function DeployLoop({
                     style={{ borderTopColor: accent, animation: 'deploy-loop-spin 0.7s linear infinite' }}
                   />
                 )}
-                {state === 'waiting' && <span className="size-1.5 rounded-full bg-zinc-700" />}
+                {state === 'waiting' && <span className="size-1.5 rounded-full bg-[#6b5d51]" />}
               </span>
               <span className="min-w-0">
-                <span className={state === 'waiting' ? 'text-zinc-600' : 'text-zinc-100'}>{step.label}</span>
-                {state === 'done' && step.detail && (
-                  <span className="block text-xs text-zinc-500">{step.detail}</span>
+                <span className={state === 'waiting' ? 'text-[#9c8f82]' : ''}>{step.label}</span>
+                {step.detail && (
+                  <span className={`block break-all text-xs text-[#b5a89b] ${state === 'done' ? '' : 'invisible'}`}>
+                    {step.detail}
+                  </span>
                 )}
               </span>
             </li>
@@ -102,14 +115,21 @@ export default function DeployLoop({
       </ul>
 
       <div
-        className={`flex items-center justify-between border-t border-white/10 px-5 py-3 text-xs transition-opacity duration-500 ${
-          done ? 'opacity-100' : 'opacity-0'
+        className={`flex items-center justify-between gap-4 bg-[#2f2620] px-5 py-3 text-sm transition-opacity duration-500 ${
+          done ? 'opacity-100' : 'pointer-events-none opacity-0'
         }`}
       >
-        <span className="text-zinc-500">Live at</span>
-        <span className="font-mono" style={{ color: accent }}>
-          {url} ↗
-        </span>
+        <span className="text-[#c4b8ab]">Live at</span>
+        <a
+          href={`https://${url}`}
+          target="_blank"
+          rel="noreferrer"
+          tabIndex={done ? 0 : -1}
+          className="truncate font-semibold underline underline-offset-4"
+          style={{ color: accent }}
+        >
+          {url}
+        </a>
       </div>
     </div>
   )

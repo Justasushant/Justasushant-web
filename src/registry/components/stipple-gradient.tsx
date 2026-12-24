@@ -41,8 +41,8 @@ export default function StippleGradient({
             (((Math.sin(x * 127.1 + y * 311.7) * 43758.5453) % 1) + 1) % 1
           const density = (fold + 1) * 0.5
           if (noise < density) {
-            ctx.globalAlpha = 0.25 + density * 0.7
-            ctx.fillRect(x + noise * gap * 0.6, y + noise * gap * 0.5, 1.1, 1.1)
+            ctx.globalAlpha = 0.4 + density * 0.6
+            ctx.fillRect(x + noise * gap * 0.6, y + noise * gap * 0.5, 1.8, 1.8)
           }
         }
       ctx.globalAlpha = 1

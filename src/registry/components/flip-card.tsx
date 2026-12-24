@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { CSSProperties, ReactNode } from 'react'
+import type { KeyboardEvent, MouseEvent, ReactNode } from 'react'
 
 interface FlipCardProps {
   front: ReactNode
@@ -8,6 +8,10 @@ interface FlipCardProps {
   direction?: 'horizontal' | 'vertical'
   /** Flip length in ms */
   duration?: number
+  /** Also flip when a mouse hovers over the card */
+  flipOnHover?: boolean
+  /** Read out by screen readers */
+  label?: string
   className?: string
 }
 
@@ -16,28 +20,45 @@ export default function FlipCard({
   back,
   direction = 'horizontal',
   duration = 700,
-  className = '',
+  flipOnHover = true,
+  label = 'Flip the card',
+  className = 'h-72 w-56',
 }: FlipCardProps) {
-  // Hover flips on desktop, tap flips on touch screens
   const [flipped, setFlipped] = useState(false)
-  const flip = direction === 'vertical' ? 'rotateX(180deg)' : 'rotateY(180deg)'
+  const turn = direction === 'vertical' ? 'rotateX(180deg)' : 'rotateY(180deg)'
 
-  const face =
-    'absolute inset-0 overflow-hidden rounded-2xl border border-white/10 [backface-visibility:hidden]'
+  // Links and buttons on the back keep working without turning the card over
+  const onClick = (e: MouseEvent<HTMLDivElement>) => {
+    if ((e.target as HTMLElement).closest('a, button, input')) return
+    setFlipped((f) => !f)
+  }
+  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.target !== e.currentTarget || (e.key !== 'Enter' && e.key !== ' ')) return
+    e.preventDefault()
+    setFlipped((f) => !f)
+  }
 
+  const face = 'absolute inset-0 overflow-hidden rounded-xl [backface-visibility:hidden]'
   return (
     <div
-      onClick={() => setFlipped(!flipped)}
-      className={`group h-64 w-52 cursor-pointer [perspective:1000px] ${className}`}
+      role="button"
+      tabIndex={0}
+      aria-pressed={flipped}
+      aria-label={label}
+      onClick={onClick}
+      onKeyDown={onKeyDown}
+      onPointerEnter={(e) => flipOnHover && e.pointerType === 'mouse' && setFlipped(true)}
+      onPointerLeave={(e) => flipOnHover && e.pointerType === 'mouse' && setFlipped(false)}
+      className={`relative cursor-pointer rounded-xl [perspective:1200px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current ${className}`}
     >
       <div
-        className={`relative size-full ease-[cubic-bezier(.4,.2,.2,1)] [transform-style:preserve-3d] [transition-property:transform] group-hover:[transform:var(--flip)] ${
-          flipped ? '[transform:var(--flip)]' : ''
-        }`}
-        style={{ '--flip': flip, transitionDuration: `${duration}ms` } as CSSProperties}
+        className="relative size-full transition-transform ease-[cubic-bezier(.4,.2,.2,1)] [transform-style:preserve-3d] motion-reduce:!transition-none"
+        style={{ transform: flipped ? turn : undefined, transitionDuration: `${duration}ms` }}
       >
-        <div className={face}>{front}</div>
-        <div className={face} style={{ transform: flip }}>
+        <div className={face} inert={flipped}>
+          {front}
+        </div>
+        <div className={face} style={{ transform: turn }} inert={!flipped}>
           {back}
         </div>
       </div>

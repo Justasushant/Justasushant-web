@@ -5,14 +5,17 @@ export default function PixelPromptButton({
   label = "Copy prompt",
   prompt = "Build a responsive interface with React and Tailwind CSS.",
   color = "#fa7637",
+  className = "",
 }: {
   label?: string;
   prompt?: string;
   color?: string;
+  className?: string;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const pointer = useRef({ x: -100, y: -100 });
   const pulse = useRef(-10000);
+  const wake = useRef(() => {});
   const [status, setStatus] = useState<"idle" | "copied" | "failed">("idle");
   const reset = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => {
@@ -40,17 +43,26 @@ export default function PixelPromptButton({
           ctx.globalAlpha = Math.min(0.95, 0.15 + local * 0.55 + ring * 0.9);
           ctx.fillRect(x, y, 2.5, 2.5);
         }
-      frame = requestAnimationFrame(paint);
+      // Nothing moves once the pointer has left and the ripple has passed
+      const busy = t < 700 || pointer.current.x > -100;
+      frame = busy ? requestAnimationFrame(paint) : 0;
     };
-    frame = requestAnimationFrame(paint);
+    wake.current = () => {
+      if (!frame) frame = requestAnimationFrame(paint);
+    };
+    wake.current();
+    const observer = new ResizeObserver(() => wake.current());
+    observer.observe(el);
     return () => {
       cancelAnimationFrame(frame);
-      clearTimeout(reset.current);
+      observer.disconnect();
     };
   }, [color]);
+  useEffect(() => () => clearTimeout(reset.current), []);
   async function copy() {
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
       pulse.current = performance.now();
+    wake.current();
     try {
       await navigator.clipboard.writeText(prompt);
       setStatus("copied");
@@ -67,11 +79,12 @@ export default function PixelPromptButton({
       onPointerMove={(e) => {
         const rect = e.currentTarget.getBoundingClientRect();
         pointer.current = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+        wake.current();
       }}
       onPointerLeave={() => {
         pointer.current = { x: -100, y: -100 };
       }}
-      className="relative isolate overflow-hidden rounded-full border border-white/15 bg-[#151313] px-6 py-4 text-sm font-semibold text-[#fff7ed]"
+      className={`relative isolate cursor-pointer overflow-hidden rounded-full border border-white/15 bg-[#151313] px-6 py-4 font-semibold text-[#fff7ed] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current ${className}`}
     >
       <canvas
         ref={canvas}
@@ -83,7 +96,7 @@ export default function PixelPromptButton({
         aria-live="polite"
       >
         {status === "copied"
-          ? "✓ Copied"
+          ? "Copied"
           : status === "failed"
             ? "Try again"
             : label}

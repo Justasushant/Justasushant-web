@@ -25,6 +25,7 @@ export default function GrainGradient({
   return (
     <div aria-hidden className={`pointer-events-none absolute inset-0 overflow-hidden ${className}`}>
       <style>{`
+        @media (prefers-reduced-motion: no-preference) {
         @keyframes grain-gradient-jitter {
           0% { transform: translate(0, 0) }
           20% { transform: translate(-3%, 2%) }
@@ -32,6 +33,7 @@ export default function GrainGradient({
           60% { transform: translate(-2%, -1%) }
           80% { transform: translate(3%, 3%) }
           100% { transform: translate(0, 0) }
+        }
         }
       `}</style>
       <div

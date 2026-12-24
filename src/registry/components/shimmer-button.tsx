@@ -8,24 +8,25 @@ interface ShimmerButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 export default function ShimmerButton({
   children,
   shimmerColor = '#ffffff',
-  background = '#09090b',
+  background = '#1a0e08',
   className = '',
   style,
   ...props
 }: ShimmerButtonProps) {
   return (
     <button
-      className={`group relative inline-flex items-center justify-center overflow-hidden rounded-full border border-white/15 px-6 py-3 text-sm font-medium text-white transition-transform duration-300 hover:scale-[1.03] active:scale-95 ${className}`}
+      type="button"
+      className={`group relative inline-flex cursor-pointer items-center justify-center overflow-hidden rounded-full border border-white/15 px-7 py-3.5 font-medium text-white transition-transform duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current hover:scale-[1.03] active:scale-95 motion-reduce:transition-none ${className}`}
       style={{ background, ...style }}
       {...props}
     >
-      <style>{`@keyframes shimmer-button-sweep { from { transform: translateX(-120%) } to { transform: translateX(120%) } }`}</style>
+      <style>{`@keyframes shimmer-button-sweep { from { translate: -100% } 55%, to { translate: 100% } }`}</style>
       <span
         aria-hidden
-        className="absolute inset-0"
+        className="absolute inset-0 -translate-x-full motion-reduce:hidden"
         style={{
           background: `linear-gradient(110deg, transparent 30%, color-mix(in srgb, ${shimmerColor} 40%, transparent) 50%, transparent 70%)`,
-          animation: 'shimmer-button-sweep 2.6s ease-in-out infinite',
+          animation: 'shimmer-button-sweep 3.6s ease-in-out infinite',
         }}
       />
       <span

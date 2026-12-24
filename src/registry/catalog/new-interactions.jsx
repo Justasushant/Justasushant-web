@@ -118,7 +118,7 @@ export default [
       iconOnly: bool("Icon only", false),
     },
     () => import("../components/paper-plane-send.tsx"),
-    { dependency: "motion" },
+    { dependency: "motion", stage: "#dbe7e6" },
   ),
   component(
     "pixel-prompt-button",
@@ -167,6 +167,7 @@ export default [
     },
     () => import("../components/liquid-drag.tsx"),
     {
+      cardScale: 0.55,
       fill: true,
       dependency: "motion",
       demoProps: { items: liquidDragItems },

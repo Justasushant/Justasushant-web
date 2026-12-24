@@ -17,18 +17,27 @@ export default function Typewriter({
   className = '',
 }: TypewriterProps) {
   const [index, setIndex] = useState(0)
-  const [text, setText] = useState('')
+  const [length, setLength] = useState(0)
   const [deleting, setDeleting] = useState(false)
+  const word = words[index % words.length] ?? ''
 
   useEffect(() => {
-    const word = words[index % words.length]
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     let delay = deleting ? deleteSpeed : typeSpeed
-    let next = () => setText(deleting ? word.slice(0, text.length - 1) : word.slice(0, text.length + 1))
+    let next = () => setLength((n) => n + (deleting ? -1 : 1))
 
-    if (!deleting && text === word) {
+    if (still) {
+      // Without typing, whole words simply take turns
+      if (length < word.length) return setLength(word.length)
+      delay = pause + 1000
+      next = () => {
+        setLength(words[(index + 1) % words.length].length)
+        setIndex((i) => i + 1)
+      }
+    } else if (!deleting && length >= word.length) {
       delay = pause
       next = () => setDeleting(true)
-    } else if (deleting && text === '') {
+    } else if (deleting && length === 0) {
       next = () => {
         setDeleting(false)
         setIndex((i) => i + 1)
@@ -37,17 +46,19 @@ export default function Typewriter({
 
     const timeout = setTimeout(next, delay)
     return () => clearTimeout(timeout)
-  }, [text, deleting, index, words, typeSpeed, deleteSpeed, pause])
+  }, [length, deleting, index, word, words, typeSpeed, deleteSpeed, pause])
 
   return (
     <span className={className}>
       <style>{`@keyframes typewriter-blink { 50% { opacity: 0 } }`}</style>
-      {text}
-      <span
-        aria-hidden
-        className="ml-0.5 inline-block h-[1em] w-[2px] translate-y-[0.12em] bg-current"
-        style={{ animation: 'typewriter-blink 1s steps(1) infinite' }}
-      />
+      <span className="sr-only">{words.join(', ')}</span>
+      <span aria-hidden>
+        {word.slice(0, length)}
+        <span
+          className="ml-0.5 inline-block h-[1em] w-[2px] translate-y-[0.12em] bg-current motion-reduce:hidden"
+          style={{ animation: 'typewriter-blink 1s steps(1) infinite' }}
+        />
+      </span>
     </span>
   )
 }

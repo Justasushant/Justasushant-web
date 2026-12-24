@@ -36,6 +36,8 @@ export default function LineSpiral({
   ...rest
 }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null)
+  // Compared by value, so a new array with the same colours does not restart it
+  const colorKey = colors.join()
   useEffect(() => {
     const el = canvas.current!
     const context = el.getContext('2d')
@@ -81,7 +83,7 @@ export default function LineSpiral({
       context.fillRect(0, 0, w, h)
       const scale = Math.hypot(w, h) * 0.57
       const pulse = Math.max(0, 1 - (now - burst) / 1100)
-      const palette = colors.length ? colors : ['#ff9a52']
+      const palette = colorKey ? colorKey.split(',') : ['#ff9a52']
       const cx = w / 2 + x,
         cy = h / 2 + y
       context.globalAlpha = intro && !media.matches && !paused ? Math.min(1, t * 1.5 + 0.2) : 1
@@ -119,9 +121,13 @@ export default function LineSpiral({
       }
       context.globalAlpha = 1
     }
+    // About 60 frames a second on every display, and none while it is off screen or still
+    let next = 0
     const loop = (now: number) => {
-      if (visible) draw(now)
       frame = requestAnimationFrame(loop)
+      if (!visible || media.matches || now < next - 4) return
+      next = Math.max(next + 1000 / 60, now - 16)
+      draw(now)
     }
     const observer = new ResizeObserver(resize)
     const viewport = new IntersectionObserver(([entry]) => {
@@ -145,7 +151,7 @@ export default function LineSpiral({
       el.removeEventListener('pointerdown', click)
     }
   }, [
-    colors,
+    colorKey,
     lines,
     layers,
     twist,
