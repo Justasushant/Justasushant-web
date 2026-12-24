@@ -2,3 +2,11 @@
 @media(max-width:1023px){.lab-document__layout{display:block;padding:0 24px}.lab-document__sidebar{display:none}}@media(max-width:640px){.lab-document{padding-top:90px}.lab-document__layout{padding:0 16px}.lab-document__navigation{float:none;margin-top:12px}.lab-detail-preview{height:440px}.lab-detail-preview--fullscreen{height:100dvh}.detail-steps ol{grid-template-columns:1fr;gap:4px}.preview-tools{gap:5px;top:10px;right:10px}.preview-tools button,.preview-tools a{padding:7px 9px;font-size:11px}}
 
 @media(min-width:1024px){.lab-document__navigation>button{display:none}}
+
+.detail-related{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.detail-related a{display:block;height:100%;padding:16px 18px;border:1px solid #ded6cd;border-radius:14px;transition:border-color .2s}
+.detail-related a:hover{border-color:#d4480c}
+.detail-related strong{display:block;font-weight:600}
+.detail-related span{display:-webkit-box;margin-top:4px;font-size:13px;line-height:1.55;color:#6f5c4e;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.detail-related__all{margin-top:16px;font-size:14px}
+.detail-related__all a{color:#c2410c;text-decoration:underline;text-underline-offset:3px}

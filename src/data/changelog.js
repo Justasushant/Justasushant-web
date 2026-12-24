@@ -3,6 +3,8 @@
 // and an "Updated" badge for one week after `updated`.
 
 const added = {
+  'silk-ridges': '2026-12-24',
+  'smoky-button': '2026-12-24',
   'thruster-button': '2026-12-20',
   'progress-fold-button': '2026-12-20',
   'bubble-up-button': '2026-12-20',
@@ -174,6 +176,10 @@ const updated = {
   'zoom-switch': '2026-12-24',
   'vinyl-album-card': '2026-12-20',
 }
+
+// The last day a component changed, for the sitemap and structured data
+export const addedOn = (slug) => added[slug]
+export const updatedOn = (slug) => [added[slug], updated[slug]].filter(Boolean).sort().at(-1)
 
 const DAY = 24 * 60 * 60 * 1000
 const within = (date, days) =>

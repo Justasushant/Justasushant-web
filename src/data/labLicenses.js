@@ -7,6 +7,15 @@ const original = {
 }
 
 const editions = {
+  // Shown as a demo only: its licence allows use on a website, not handing out
+  // the code, so the page links to the official source instead.
+  'liquid-drag': {
+    author: 'David Haz',
+    kind: 'Adapted source',
+    license: 'MIT + Commons Clause',
+    url: 'https://github.com/DavidHDev/react-bits/blob/main/LICENSE.md',
+    source: 'https://reactbits.dev/components/liquid-drag',
+  },
   'thruster-button': {
     author: 'Radium Coders',
     kind: 'Adapted source',
@@ -123,7 +132,6 @@ const reviewedLabImplementations = new Set([
   'iphone',
   'line-spiral',
   'liquid-button',
-  'liquid-drag',
   'magnetic-button',
   'manga-button',
   'manga-loader',
@@ -153,6 +161,8 @@ const reviewedLabImplementations = new Set([
   'scroll-drum',
   'shimmer-button',
   'shiny-text',
+  'silk-ridges',
+  'smoky-button',
   'slide-fill-button',
   'snap-scroll',
   'sparkle-button',

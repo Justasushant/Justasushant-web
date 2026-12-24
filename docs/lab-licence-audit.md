@@ -51,14 +51,15 @@ The licence column applies to current copyable code. Dependency obligations are 
 | fluted-glass | Backgrounds | Lab wrapper; Paper Shaders · Apache-2.0 | MIT | [Paper Shaders](https://shaders.paper.design/fluted-glass) | b4a7aafc |
 | grain-gradient | Backgrounds | Lab implementation; visual reference only | MIT | [Skiper UI](https://skiper-ui.com) | ba9c1cb5 |
 | grid-beams | Backgrounds | Lab implementation; visual reference only | MIT | [Aceternity UI](https://ui.aceternity.com/components) | ba9c1cb5 |
-| heatwave | Backgrounds | Independent replacement | MIT | [React Bits · Heatwave (free)](https://reactbits.dev/backgrounds/heatwave) | b4a7aafc |
+| heatwave | Backgrounds | Independent implementation; visual reference only | MIT | [React Bits · Heatwave](https://reactbits.dev/backgrounds/heatwave) | rewritten 2026-12-24 |
 | hover-grid | Backgrounds | Lab implementation; visual reference only | MIT | [Aceternity UI](https://ui.aceternity.com/components) | ba9c1cb5 |
-| line-spiral | Backgrounds | Independent replacement | MIT | [React Bits · Line Spiral (free)](https://reactbits.dev/backgrounds/line-spiral) | b4a7aafc |
+| line-spiral | Backgrounds | Independent implementation; visual reference only | MIT | [React Bits · Line Spiral](https://reactbits.dev/backgrounds/line-spiral) | rewritten 2026-12-24 |
 | liquid-metal | Backgrounds | Lab wrapper; Paper Shaders · Apache-2.0 | MIT | [Paper Shaders](https://shaders.paper.design/liquid-metal) | b4a7aafc |
 | matrix-rain | Backgrounds | Lab implementation; visual reference only | MIT | [React Bits](https://reactbits.dev) | ba9c1cb5 |
 | meteors | Backgrounds | Lab implementation; visual reference only | MIT | [Aceternity UI](https://ui.aceternity.com/components) | ba9c1cb5 |
-| raindrop-shader | Backgrounds | Independent replacement | MIT | [Aceternity UI](https://ui.aceternity.com/components/raindrop-shader) | 03fbf819 |
+| raindrop-shader | Backgrounds | Independent implementation; visual reference only | MIT | [Aceternity UI](https://ui.aceternity.com/components/raindrop-shader) | rewritten 2026-12-24 |
 | ripple-tank | Backgrounds | Permissive upstream source | MIT | [Vitrine · Hamza Al-Bulushi](https://21st.dev/@ham7a311/components/ripple-tank/paper-theme) | New in this audit |
+| silk-ridges | Backgrounds | Independent implementation; visual reference only | MIT | [React Bits Pro · Glowing Ridges](https://pro.reactbits.dev/docs/components/glowing-ridges) | added 2026-12-24 |
 | smoke-ring | Backgrounds | Lab wrapper; Paper Shaders · Apache-2.0 | MIT | [Paper Shaders](https://shaders.paper.design/smoke-ring) | b4a7aafc |
 | speed-lines | Backgrounds | Lab implementation; visual reference only | MIT | Sushant Sharma · Lab implementation | 9083ab9b |
 | starfield-warp | Backgrounds | Lab implementation; visual reference only | MIT | [React Bits](https://reactbits.dev) | ba9c1cb5 |
@@ -85,6 +86,7 @@ The licence column applies to current copyable code. Dependency obligations are 
 | ripple-button | Buttons | Lab implementation; visual reference only | MIT | [Magic UI](https://magicui.design/docs/components) | ba9c1cb5 |
 | shimmer-button | Buttons | Lab implementation; visual reference only | MIT | [Magic UI](https://magicui.design/docs/components) | ba9c1cb5 |
 | slide-fill-button | Buttons | Lab implementation; visual reference only | MIT | [uiverse.io](https://uiverse.io) | ba9c1cb5 |
+| smoky-button | Buttons | Independent implementation; visual reference only | MIT | [21st.dev · Smoky Button by LRan](https://21st.dev/@lran1028/components/smoky-button) | added 2026-12-24 |
 | sparkle-button | Buttons | Lab implementation; visual reference only | MIT | [uiverse.io](https://uiverse.io) | ba9c1cb5 |
 | spring-toggle | Buttons | Lab implementation; visual reference only | MIT | [uiverse.io](https://uiverse.io) | ba9c1cb5 |
 | text-roll-button | Buttons | Lab implementation; visual reference only | MIT | [Skiper UI](https://skiper-ui.com) | ba9c1cb5 |
@@ -118,7 +120,7 @@ The licence column applies to current copyable code. Dependency obligations are 
 | reveal-footer | Footers | Lab implementation; visual reference only | MIT | Sushant Sharma · Lab implementation | 9083ab9b |
 | burn-carousel | Galleries | Lab implementation; visual reference only | MIT | [Aceternity UI · original interpretation](https://ui.aceternity.com/interactions/burn-carousel) | 03fbf819 |
 | infinite-image-field | Galleries | Permissive upstream source | MIT | [Componentry · Harsh Jadhav](https://21st.dev/@harshjadhavconnect/components/infinite-image-field) | 03fbf819 |
-| liquid-drag | Galleries | Independent replacement | MIT | [React Bits · David Haz](https://reactbits.dev/components/liquid-drag) | 03fbf819 |
+| liquid-drag | Galleries | Original component, demo only; code not redistributed | MIT + Commons Clause | [React Bits · David Haz](https://reactbits.dev/components/liquid-drag) | restored 2026-12-24 |
 | bars-loader | Loaders | Lab implementation; visual reference only | MIT | [uiverse.io](https://uiverse.io) | ba9c1cb5 |
 | cube-loader | Loaders | Lab implementation; visual reference only | MIT | [uiverse.io](https://uiverse.io) | ba9c1cb5 |
 | dots-loader | Loaders | Lab implementation; visual reference only | MIT | [uiverse.io](https://uiverse.io) | ba9c1cb5 |
@@ -174,3 +176,11 @@ The licence column applies to current copyable code. Dependency obligations are 
 ## Verification
 
 All 125 current source files were found and formatted to both TSX and JSX. Imported upstream source notices survived both transformations. Current source contains no unverified Lab cat, game-cover or premium Unsplash paths. The affected previews and four new components were checked in a real Chromium browser at desktop and mobile widths; code copy and interaction checks passed. The current licence texts are available at [public/lab-licenses.txt](../public/lab-licenses.txt).
+
+## Update, 2026-12-24
+
+Heatwave and Line Spiral were rewritten as new WebGL shaders, and Silk Ridges and Smoky Button were added (127 entries). Only the public demos of the components named in the table were looked at, for the idea and the movement. Their source was not opened or copied. Each version has its own maths, palette, controls and additions: embers and a source direction for Heatwave, a tilted disc with separate comet tails for Line Spiral, and a cursor lamp with satin shading for Silk Ridges.
+
+Liquid Drag went back to the original React Bits component at the owner's request. The React Bits licence allows using a component as part of a website but not redistributing it, so the Lab shows a live demo only: the page has no Code tab, the source is left out of the build's copyable sources, and visitors are sent to the official page.
+
+Raindrop Shader was rewritten as a rain simulation drawn with WebGL, with its own street scene (`public/images/scenes/rainy-street.webp`, drawn for this site). Smoky Button follows the idea of the 21st.dev button (smoke at one end of a pill) with its own shader, palette, arrow and click effect.

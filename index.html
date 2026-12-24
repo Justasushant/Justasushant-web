@@ -13,19 +13,25 @@
     <style>
       html, body { background: #f8f4ee; }
     </style>
+    <!-- Anything that waits for an entrance animation is simply shown without JavaScript -->
+    <noscript><style>
+      .reveal { opacity: 1 !important; transform: none !important; }
+      .portrait-hero .portrait-hero__name { visibility: visible !important; }
+      .portrait-hero .portrait-hero__letter { opacity: 1 !important; }
+      .portrait-hero .portrait-hero__portrait { opacity: 1 !important; translate: 0 0 !important; }
+    </style></noscript>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preload" href="/fonts/sushant-hero.ttf" as="font" type="font/ttf" crossorigin />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:ROND,wght@0..100,100..1000&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   </head>
   <body>
-    <div id="root"></div>
-    <!-- seo:noscript -->
+    <div id="root"><!-- app --></div>
+    <noscript><p style="padding: 24px; text-align: center">Live demos and the Customize panel need JavaScript.</p></noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

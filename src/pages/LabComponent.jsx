@@ -5,11 +5,11 @@ import ControlsPanel from '../components/ControlsPanel.jsx'
 import LabSidebar from '../components/LabSidebar.jsx'
 import Modal from '../components/Modal.jsx'
 import { Stage } from '../components/Preview.jsx'
-import { components, getComponent, loadSource, usageSnippet, componentName } from '../registry/index.jsx'
+import { components, getComponent, loadSource, relatedTo, usageSnippet, componentName } from '../registry/index.jsx'
 import { defaultsOf } from '../registry/controls.js'
 import { inspirationFor } from '../data/inspirations.js'
 import { licenseFor } from '../data/labLicenses.js'
-import { categoryFromSlug, categoryPath } from '../data/labCategories.js'
+import { categoryFromSlug, categoryPath, labCategories } from '../data/labCategories.js'
 import LabIndex from './LabIndex.jsx'
 import './LabComponent.css'
 
@@ -117,6 +117,11 @@ function ComponentView({ item }) {
           <li><h3>Import it and use your props</h3><p>Copy the Usage example into your page. Update the import path to match your project. Customization changes are included in that example. Give backgrounds a container with an explicit height. Keep the licence notices and use images you have permission to reuse.</p></li>
           <li><h3>Working with an AI assistant?</h3><p>Open the dropdown next to Copy and choose “Copy prompt for AI”. It includes the current usage, setup instructions, and the complete component code—or the official source link for upstream components.</p></li>
         </ol></section>
+
+        <section className="detail-section" aria-labelledby="related-title"><h2 id="related-title">Related components</h2>
+          <ul className="detail-related">{relatedTo(item).map(entry => <li key={entry.slug}><Link to={`/lab/${entry.slug}`}><strong>{entry.name}</strong><span>{entry.description}</span></Link></li>)}</ul>
+          <p className="detail-related__all"><Link to={categoryPath(item.category)}>All {labCategories[item.category].heading.replace(/^Animated/, 'animated')}</Link></p>
+        </section>
       </main>
     </div>
     {drawer && <Modal title="Browse components" onClose={() => setDrawer(false)}><LabSidebar onNavigate={() => setDrawer(false)} /></Modal>}

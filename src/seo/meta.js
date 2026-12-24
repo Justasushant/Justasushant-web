@@ -5,6 +5,8 @@ import { site } from '../data/site.js'
 import { licenseFor } from '../data/labLicenses.js'
 import { inspirationFor } from '../data/inspirations.js'
 import { categoryFromSlug, categoryPath, labCategories } from '../data/labCategories.js'
+import { addedOn, updatedOn } from '../data/changelog.js'
+import { searchText } from './search.js'
 import { categories, components, getComponent } from '../registry/index.jsx'
 
 // Set VITE_SITE_URL (e.g. in .env) if the site moves to another domain
@@ -13,6 +15,10 @@ export const SITE_NAME = `${site.name} · UI Lab`
 export const OG_IMAGE = '/og-sushant-orange-v4.png'
 
 const count = components.length
+
+// Share images are made by scripts/make-og.mjs, one per Lab page
+const labImage = (slug) => `/og/${slug}.jpg`
+const newest = (items) => items.map((c) => updatedOn(c.slug)).sort().at(-1)
 
 // How each Lab category reads in a sentence ("a free React loader")
 const categoryNoun = Object.fromEntries(
@@ -93,22 +99,16 @@ const homeMeta = () => ({
   priority: 1,
   changefreq: 'weekly',
   jsonLd: [website, person, organization, { '@type': 'ProfilePage', '@id': `${SITE_URL}/#profile`, url: absoluteUrl('/'), name: site.name, isPartOf: { '@id': website['@id'] }, mainEntity: { '@id': person['@id'] } }],
-  noscript: {
-    heading: `${site.name}, frontend developer`,
-    text: site.tagline,
-    links: [
-      ['UI component Lab', '/lab'],
-      ['Projects', '/projects'],
-    ],
-  },
 })
 
 const labMeta = () => ({
   path: '/lab',
-  title: `${count} Free React & Tailwind UI Components | ${site.name}`,
-  description: clip(
-    `${count} free React + Tailwind components: buttons, backgrounds, cards, loaders, text effects and page transitions. Live demos, editable props, TSX and JSX code.`,
-  ),
+  title: `${count} Free Animated React Components for Tailwind CSS`,
+  description:
+    'Copy-paste animated React components for Tailwind CSS: backgrounds, buttons, text animations, loaders and page transitions. Live demos, TSX and JSX.',
+  image: labImage('lab'),
+  imageAlt: `A grid of animated React components from ${site.name}'s Lab`,
+  lastmod: newest(components),
   keywords: [
     ...baseKeywords,
     'React component library',
@@ -144,22 +144,21 @@ const labMeta = () => ({
       ['Lab', '/lab'],
     ]),
   ],
-  noscript: {
-    heading: `${count} free React UI components`,
-    text: 'Buttons, backgrounds, cards, loaders, text effects and page transitions, each with TSX and JSX code.',
-    links: components.map((c) => [`${c.name} (${c.category})`, `/lab/${c.slug}`]),
-  },
 })
 
 // One page per category, e.g. /lab/page-transitions
 const categoryMeta = (category) => {
-  const { heading, intro, noun } = labCategories[category]
+  const { heading, intro, noun, title, description } = labCategories[category]
   const items = components.filter((c) => c.category === category)
   const path = categoryPath(category)
   return {
     path,
-    title: `${heading}: ${items.length} Free Tailwind Components`,
-    description: clip(`${items.length} free ${heading[0].toLowerCase() === 'a' ? heading[0].toLowerCase() + heading.slice(1) : heading}, built with Tailwind CSS. ${intro}`),
+    // "18 React Page Transitions", but no number where it would look thin
+    title: items.length > 5 ? `${items.length} ${title}` : title,
+    description,
+    image: labImage(labCategories[category].slug),
+    imageAlt: `${heading}: previews from ${site.name}'s Lab`,
+    lastmod: newest(items),
     keywords: [heading, `React ${noun}`, `Tailwind ${noun}`, `free React ${noun} components`, ...items.map((c) => c.name)],
     type: 'website',
     priority: 0.8,
@@ -189,7 +188,6 @@ const categoryMeta = (category) => {
         [heading, path],
       ]),
     ],
-    noscript: { heading, text: intro, links: items.map((c) => [c.name, `/lab/${c.slug}`]) },
   }
 }
 
@@ -197,27 +195,26 @@ const componentMeta = (item) => {
   const rights = licenseFor(item.slug)
   const credit = inspirationFor(item.slug)
   const noun = categoryNoun[item.category] ?? 'component'
-  const lower = item.name.toLowerCase()
-  const long = `${item.name}: Free React ${noun[0].toUpperCase()}${noun.slice(1)} Component | ${site.name}`
+  const [name, title, summary] = searchText[item.slug] ?? [item.name, `${item.name}: Free React ${noun}`, item.description]
+  const lower = name.toLowerCase()
   return {
     path: `/lab/${item.slug}`,
-    title: long.length <= 70 ? long : `${item.name}: Free React ${noun} component`,
-    // Use the longest second sentence that still fits in a search snippet
-    description: clip(
-      (item.sourceUrl ? [
-        'A React + Tailwind CSS live demo with editable props and official source installation instructions.',
-        'React + Tailwind live demo and official source installation.',
-        'React demo and setup instructions.',
-      ] : [
-        `A free React + Tailwind CSS ${noun} with a live demo, editable props and copy-paste TSX or JSX code.`,
-        `Free React + Tailwind ${noun} with a live demo and TSX/JSX code.`,
-        `Free React ${noun}, TSX and JSX.`,
-      ])
-        .map((suffix) => `${item.description} ${suffix}`)
-        .find((text) => text.length <= 158) ?? item.description,
-    ),
+    title,
+    image: labImage(item.slug),
+    imageAlt: `${name}, a React ${noun} from ${site.name}'s Lab`,
+    lastmod: updatedOn(item.slug),
+    // The longest second sentence that still fits in a search snippet
+    description:
+      (item.sourceUrl
+        ? ['Live demo with a link to the original component.', 'Live demo.']
+        : item.dependency
+        ? ['Live demo with free TSX and JSX code.', 'Free TSX and JSX code.']
+        : ['Live demo, free TSX and JSX code, no extra packages.', 'Live demo with free TSX and JSX code.', 'Free TSX and JSX code.']
+      )
+        .map((suffix) => `${summary} ${suffix}`)
+        .find((text) => text.length <= 155) ?? clip(summary),
     keywords: [
-      item.name,
+      ...new Set([item.name, name]),
       `React ${lower}`,
       `${lower} component`,
       `Tailwind ${lower}`,
@@ -238,7 +235,12 @@ const componentMeta = (item) => {
         '@type': 'SoftwareSourceCode',
         '@id': `${absoluteUrl(`/lab/${item.slug}`)}#source`,
         name: item.name,
+        ...(name !== item.name ? { alternateName: name } : {}),
         description: item.description,
+        image: absoluteUrl(labImage(item.slug)),
+        datePublished: addedOn(item.slug),
+        dateModified: updatedOn(item.slug),
+        ...(item.sourceUrl ? {} : { codeSampleType: 'full solution' }),
         url: absoluteUrl(`/lab/${item.slug}`),
         mainEntityOfPage: absoluteUrl(`/lab/${item.slug}`),
         programmingLanguage: ['TypeScript', 'JavaScript'],
@@ -258,11 +260,6 @@ const componentMeta = (item) => {
         [item.name, `/lab/${item.slug}`],
       ]),
     ],
-    noscript: {
-      heading: `${item.name}, a React ${noun}`,
-      text: item.description,
-      links: [['All components', '/lab']],
-    },
   }
 }
 
@@ -288,14 +285,6 @@ const projectsMeta = () => ({
       ['Projects', '/projects'],
     ]),
   ],
-  noscript: {
-    heading: 'Projects',
-    text: 'Listen Together is a Chrome extension for listening to music with friends in sync.',
-    links: [
-      ['Listen Together on GitHub', 'https://github.com/Justasushant/listen-together'],
-      ['UI component Lab', '/lab'],
-    ],
-  },
 })
 
 export const notFoundMeta = (path = '/404') => ({
@@ -306,7 +295,6 @@ export const notFoundMeta = (path = '/404') => ({
   type: 'website',
   noindex: true,
   jsonLd: [],
-  noscript: { heading: 'Page not found', text: '', links: [['Home', '/'], ['Lab', '/lab']] },
 })
 
 // The metadata for whatever page is at `pathname`

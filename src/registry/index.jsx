@@ -52,11 +52,25 @@ export const componentName = (slug) =>
 
 export const getComponent = (slug) => components.find((c) => c.slug === slug)
 
-// Exact source of each component, loaded on demand (see scripts/source-plugin.js)
+// Four neighbours for the end of a component page: the next ones in the same
+// category, then the closest category when there are too few. Going round in
+// order means every component gets linked equally often.
+const nearby = { Scenes: 'Transitions', Footers: 'Text', Devices: 'Cards', Galleries: 'Cards' }
+export const relatedTo = (item) => {
+  const same = components.filter((c) => c.category === item.category)
+  const at = same.indexOf(item)
+  const next = [...same.slice(at + 1), ...same.slice(0, at)]
+  const others = components.filter((c) => c.category === nearby[item.category])
+  return [...next, ...others].slice(0, 4)
+}
+
+// Exact source of each component, loaded on demand (see scripts/source-plugin.js).
+// Liquid Drag is left out: its licence covers showing it, not handing out the code.
 const tsxSources = import.meta.glob(
   [
     './components/*.tsx',
     '!./components/manga-ui.tsx',
+    '!./components/liquid-drag.tsx',
   ],
   {
     query: '?tsx-src',
@@ -67,6 +81,7 @@ const jsxSources = import.meta.glob(
   [
     './components/*.tsx',
     '!./components/manga-ui.tsx',
+    '!./components/liquid-drag.tsx',
   ],
   {
     query: '?jsx-src',

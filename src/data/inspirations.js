@@ -7,11 +7,11 @@ export const inspirationNote =
 
 const sites = {
   heatwave: {
-    name: 'React Bits · Heatwave (free)',
+    name: 'React Bits · Heatwave',
     url: 'https://reactbits.dev/backgrounds/heatwave',
   },
   linespiral: {
-    name: 'React Bits · Line Spiral (free)',
+    name: 'React Bits · Line Spiral',
     url: 'https://reactbits.dev/backgrounds/line-spiral',
   },
   reactbitspro: {
@@ -167,6 +167,8 @@ const references = {
   'pixel-prompt-button': { name: 'Aceternity UI · original interpretation', url: 'https://ui.aceternity.com/interactions/pixel-prompt-button' },
   'infinite-image-field': { name: 'Componentry · Harsh Jadhav', url: 'https://21st.dev/@harshjadhavconnect/components/infinite-image-field' },
   'liquid-drag': { name: 'React Bits · David Haz', url: 'https://reactbits.dev/components/liquid-drag' },
+  'smoky-button': { name: '21st.dev · Smoky Button by LRan', url: 'https://21st.dev/@lran1028/components/smoky-button' },
+  'silk-ridges': { name: 'React Bits Pro · Glowing Ridges', url: 'https://pro.reactbits.dev/docs/components/glowing-ridges' },
   'liquid-text': { name: 'Paper Shaders', url: 'https://shaders.paper.design/liquid-metal' },
 'water':{name:'Paper Shaders',url:'https://shaders.paper.design/water'},
 'liquid-metal':{name:'Paper Shaders',url:'https://shaders.paper.design/liquid-metal'},

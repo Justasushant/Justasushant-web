@@ -5,6 +5,8 @@ import './index.css'
 import './components/Profile.css'
 import App from './App.jsx'
 
+// The build puts the finished page inside #root (see scripts/seo-build.mjs).
+// React swaps in the live version on its first render.
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter>

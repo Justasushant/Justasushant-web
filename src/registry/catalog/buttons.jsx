@@ -1,6 +1,7 @@
 import MangaButton from '../components/manga-button.tsx'
 import PixelButton from '../components/pixel-button.tsx'
 import ComicButton from '../components/comic-button.tsx'
+import SmokyButton from '../components/smoky-button.tsx'
 import ShimmerButton from '../components/shimmer-button.tsx'
 import HoldButton from '../components/hold-button.tsx'
 import SparkleButton from '../components/sparkle-button.tsx'
@@ -36,6 +37,18 @@ const button = (slug, name, Component, description, controls, stage) => ({
 const label = (value) => text('Label', value)
 
 export default [
+  { ...button('smoky-button', 'Smoky Button', SmokyButton, 'Silky smoke drifts in from one end of a paper pill. Your cursor stirs it and a click sends a puff through.', {
+    children: label('Start a project'),
+    hint: text('Second line', 'Usually replies in a day'),
+    colors: colors('Smoke colours', ['#e8500e', '#f6a13c', '#7c2438', '#1c1420']),
+    surface: color('Paper', '#fffaf2'),
+    textColor: color('Text', '#1a0e08'),
+    arrowColor: color('Arrow', '#fffaf2'),
+    showArrow: bool('Show the arrow', true),
+    reach: num('Reach', 0.42, 0.1, 0.7, 0.02),
+    swirl: num('Swirl', 1, 0.2, 2, 0.1),
+    speed: num('Speed', 1, 0, 3, 0.1),
+  }, '#e9dfd0'), cardScale: 0.85 },
   button('shimmer-button', 'Shimmer Button', ShimmerButton, 'A dark pill with a light sweep that glides across it now and then.', {
     children: label('Read the story'),
     shimmerColor: color('Shimmer colour', '#ffffff'),

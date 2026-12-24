@@ -157,10 +157,11 @@ export default [
     'diagonal-switch',
     'Diagonal Switch',
     DiagonalSwitch,
-    'A bright slash cuts across the screen and the next page wipes in diagonally behind it.',
+    'A slash cuts across the screen corner to corner, and the next page wipes in right behind it.',
     {
       duration: duration(900),
-      slashColor: color('Slash colour', '#f2efe6'),
+      slashColor: color('Slash colour', '#1a0e08'),
+      slashWidth: num('Slash width', 10, 0, 40, 1),
     },
   ),
   transition(
@@ -191,6 +192,7 @@ export default [
     {
       duration: num('Duration (ms)', 1400, 700, 3000, 50),
       ink: color('Ink colour', '#22211f'),
+      border: num('Border width', 3, 0, 10, 1),
       paper: color('Gutter colour', '#f2efe6'),
     },
   ),

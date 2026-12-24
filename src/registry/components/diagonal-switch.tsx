@@ -1,4 +1,4 @@
-import { Children, useCallback, useEffect, useRef, useState } from 'react'
+import { Children, Fragment, useCallback, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 
 interface DiagonalSwitchProps {
@@ -8,16 +8,28 @@ interface DiagonalSwitchProps {
   duration?: number
   /** Colour of the slash that leads the wipe */
   slashColor?: string
+  /** Thickness of the slash in px */
+  slashWidth?: number
   /** Go to the next page automatically every n ms */
   autoPlay?: number
   className?: string
+}
+
+// A diagonal strip whose far side lies `at` along both edges. At 0% it is still
+// just outside the top-left corner.
+const band = (at: string, width: number) => {
+  // Measured along the page's edges, so a 45 degree strip is this much wider
+  const back = `calc(${at} - ${(width * 1.41).toFixed(1)}px)`
+  const front = `calc(${at} + 0px)`
+  return `polygon(${back} 0%, ${front} 0%, 0% ${front}, 0% ${back})`
 }
 
 // A hard diagonal slash cuts across the screen and the next page wipes in behind it
 export default function DiagonalSwitch({
   children,
   duration = 900,
-  slashColor = '#f2efe6',
+  slashColor = '#1a0e08',
+  slashWidth = 10,
   autoPlay,
   className = '',
 }: DiagonalSwitchProps) {
@@ -34,41 +46,47 @@ export default function DiagonalSwitch({
       tabIndex={0}
       className={`relative size-full touch-pan-x overflow-hidden bg-neutral-950 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-orange-400 ${className}`}
     >
-      <style>{`@media (prefers-reduced-motion: reduce) { [data-pager] * { animation: none !important; transition: none !important } } @keyframes diagonal-switch-slash { 0% { opacity: 0; transform: translate(-50%, -50%) rotate(-45deg) translateY(-650%) } 12% { opacity: 1 } 88% { opacity: 1 } 100% { opacity: 0; transform: translate(-50%, -50%) rotate(-45deg) translateY(650%) } }`}</style>
-      {pages.map((page, i) => (
-        <div
-          key={i}
-          aria-hidden={i > index}
-          inert={i !== index}
-          className="absolute inset-0"
-          style={{
-            zIndex: i,
-            // A triangle from the top-left corner that grows past the opposite corner
-            clipPath:
-              i === 0
-                ? undefined
-                : i <= index
-                  ? 'polygon(0 0, 220% 0, 0 220%)'
-                  : 'polygon(0 0, 0 0, 0 0)',
-            transition: `clip-path ${duration}ms cubic-bezier(.7, 0, .2, 1)`,
-          }}
-        >
-          {page}
-        </div>
-      ))}
-      {/* The slash: a thin solid bar that crosses the screen with the wipe, then fades */}
-      <div
-        key={index}
-        aria-hidden
-        className="pointer-events-none absolute left-1/2 top-1/2 z-40 h-[1.6%] w-[300%]"
-        style={{
-          background: slashColor,
-          opacity: 0,
-          animation: index
-            ? `diagonal-switch-slash ${duration}ms cubic-bezier(.7, 0, .2, 1) forwards`
-            : 'none',
-        }}
-      />
+      <style>{`@media (prefers-reduced-motion: reduce) { [data-pager] * { animation: none !important; transition: none !important } }`}</style>
+      {pages.map((page, i) => {
+        const open = i <= index
+        const transition = `clip-path ${duration}ms cubic-bezier(.7, 0, .2, 1)`
+        return (
+          <Fragment key={i}>
+            <div
+              aria-hidden={!open}
+              inert={i !== index}
+              className="absolute inset-0"
+              style={{
+                zIndex: i,
+                // A triangle from the top-left corner that grows past the opposite corner
+                clipPath:
+                  i === 0
+                    ? undefined
+                    : open
+                      ? 'polygon(0% 0%, 220% 0%, 0% 220%)'
+                      : 'polygon(0% 0%, 0% 0%, 0% 0%)',
+                transition,
+              }}
+            >
+              {page}
+            </div>
+            {/* The slash: a band on the wipe's own edge, moved by the same transition.
+                It starts and ends outside the page, so nothing is left behind. */}
+            {i > 0 && (
+              <div
+                aria-hidden
+                className="pointer-events-none absolute inset-0"
+                style={{
+                  zIndex: i,
+                  background: slashColor,
+                  clipPath: band(open ? '220%' : '0%', slashWidth),
+                  transition,
+                }}
+              />
+            )}
+          </Fragment>
+        )
+      })}
       <PageDots count={count} index={index} onSelect={go} />
     </div>
   )

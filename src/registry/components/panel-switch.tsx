@@ -1,5 +1,5 @@
 import { Children, useCallback, useEffect, useRef, useState } from 'react'
-import type { CSSProperties, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 
 interface PanelSwitchProps {
   /** Each child is one full-size page */
@@ -8,6 +8,8 @@ interface PanelSwitchProps {
   duration?: number
   /** Colour of the panel borders */
   ink?: string
+  /** Thickness of the panel borders in px */
+  border?: number
   /** Colour of the gutters between panels */
   paper?: string
   /** Go to the next page automatically every n ms */
@@ -15,31 +17,48 @@ interface PanelSwitchProps {
   className?: string
 }
 
-const FULL = 'polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)'
+type Point = [number, number]
 
-// A manga page of five panels with slanted gutters, and where each panel flies in from
-const PANELS = [
+// A manga page of five panels with slanted gutters. `panel` is the shape with
+// gutters around it, `tile` the shape once the gutters have closed (the tiles
+// meet exactly), and `from` is where the panel flies in from.
+const PANELS: { panel: Point[]; tile: Point[]; from: string }[] = [
   {
-    clip: 'polygon(0% 0%, 58% 0%, 54% 46%, 0% 46%)',
+    panel: [[0, 0], [58, 0], [54, 46], [0, 46]],
+    tile: [[0, 0], [58.8, 0], [54.8, 47], [0, 47]],
     from: 'translate(-30%, -10%)',
   },
   {
-    clip: 'polygon(59.6% 0%, 100% 0%, 100% 46%, 55.6% 46%)',
+    panel: [[59.6, 0], [100, 0], [100, 46], [55.6, 46]],
+    tile: [[58.8, 0], [100, 0], [100, 47], [54.8, 47]],
     from: 'translate(20%, -30%)',
   },
   {
-    clip: 'polygon(0% 48%, 34% 48%, 31% 100%, 0% 100%)',
+    panel: [[0, 48], [34, 48], [31, 100], [0, 100]],
+    tile: [[0, 47], [34.8, 47], [31.8, 100], [0, 100]],
     from: 'translate(-25%, 30%)',
   },
   {
-    clip: 'polygon(35.6% 48%, 71% 48%, 69% 100%, 32.6% 100%)',
+    panel: [[35.6, 48], [71, 48], [69, 100], [32.6, 100]],
+    tile: [[34.8, 47], [71.8, 47], [69.8, 100], [31.8, 100]],
     from: 'translate(0%, 40%)',
   },
   {
-    clip: 'polygon(72.6% 48%, 100% 48%, 100% 100%, 70.6% 100%)',
+    panel: [[72.6, 48], [100, 48], [100, 100], [70.6, 100]],
+    tile: [[71.8, 47], [100, 47], [100, 100], [69.8, 100]],
     from: 'translate(30%, 20%)',
   },
 ]
+
+// Moves the inner sides of a shape by `by` px (negative makes it smaller). Sides
+// on the edge of the page stay where they are.
+const shape = (points: Point[], by: number) => {
+  const side = (v: number, positive: boolean) =>
+    v <= 0 || v >= 100 ? `${v}%` : `calc(${v}% ${positive ? '+' : '-'} ${by}px)`
+  return `polygon(${points
+    .map(([x, y], i) => `${side(x, i === 1 || i === 2)} ${side(y, i > 1)}`)
+    .join(', ')})`
+}
 
 // The next page arrives as manga panels: the screen turns to paper, the page
 // slams in panel by panel with focus lines flashing, then the gutters close up
@@ -47,13 +66,14 @@ export default function PanelSwitch({
   children,
   duration = 1400,
   ink = '#22211f',
+  border = 3,
   paper = '#f2efe6',
   autoPlay,
   className = '',
 }: PanelSwitchProps) {
   const pages = Children.toArray(children)
   const count = pages.length
-  const { ref, index, go } = usePager(count, duration + 450, autoPlay)
+  const { ref, index, go } = usePager(count, duration + 200, autoPlay)
   const [from, setFrom] = useState<{ page: number; id: number } | null>(null)
   const shown = useRef(0)
 
@@ -63,22 +83,26 @@ export default function PanelSwitch({
     shown.current = index
     if (reducedMotion()) return
     setFrom({ page: previous, id: Math.random() })
-    const timer = setTimeout(() => setFrom(null), duration + 230)
+    const timer = setTimeout(() => setFrom(null), duration + 40)
     return () => clearTimeout(timer)
   }, [index, duration])
 
-  // Every panel has its own keyframes: fly in, hold as a panel, then open up to the full page
-  const keyframes = PANELS.map(
-    (p, i) => `@keyframes panel-switch-${i} {
-      0% { clip-path: ${p.clip}; transform: ${p.from} scale(0.9); opacity: 0 }
-      ${18 + i * 7}% { opacity: 1 }
-      ${30 + i * 7}% { clip-path: ${p.clip}; transform: none }
-      78% { clip-path: ${p.clip}; transform: none }
-      100% { clip-path: ${FULL}; transform: none; opacity: 1 }
-    }`,
-  ).join('\n')
-  // An outline that follows the clipped panel shape
-  const outline = `drop-shadow(3px 0 0 ${ink}) drop-shadow(-3px 0 0 ${ink}) drop-shadow(0 3px 0 ${ink}) drop-shadow(0 -3px 0 ${ink})`
+  // Every panel flies in at its own moment and holds. Then all gutters close
+  // together, and the border closes with them because it is the ink shape
+  // showing around the page shape.
+  const keyframes = PANELS.map((p, i) => {
+    const start = i * 4
+    const close = 'animation-timing-function: cubic-bezier(.6, 0, .2, 1)'
+    const steps = (from: string, to: string) =>
+      `0%, 76% { clip-path: ${from}; ${close} } 96%, 100% { clip-path: ${to} }`
+    return `@keyframes panel-switch-fly-${i} {
+      0%, ${start}% { transform: ${p.from} scale(0.9); opacity: 0; animation-timing-function: cubic-bezier(.2, 1.1, .3, 1) }
+      ${start + 12}% { opacity: 1 }
+      ${start + 30}%, 100% { transform: none; opacity: 1 }
+    }
+    @keyframes panel-switch-ink-${i} { ${steps(shape(p.panel, 0), shape(p.tile, 0))} }
+    @keyframes panel-switch-page-${i} { ${steps(shape(p.panel, -border), shape(p.tile, 1))} }`
+  }).join('\n')
 
   return (
     <div
@@ -91,8 +115,7 @@ export default function PanelSwitch({
     >
       <style>{`@media (prefers-reduced-motion: reduce) { [data-pager] * { animation: none !important; transition: none !important } }
         ${keyframes}
-        @keyframes panel-switch-paper { 0% { opacity: 0 } 15%, 85% { opacity: 1 } 100% { opacity: 0 } }
-        @keyframes panel-switch-outline { 0%, 76% { filter: ${outline} } 90%, 100% { filter: none } }
+        @keyframes panel-switch-paper { 0% { opacity: 0 } 15%, 100% { opacity: 1 } }
         @keyframes panel-switch-lines { 0%, 10% { opacity: 0; transform: scale(1.3) } 25% { opacity: 0.35 } 60%, 100% { opacity: 0; transform: scale(1) } }
       `}</style>
       <div className="absolute inset-0">{pages[from ? from.page : index]}</div>
@@ -120,20 +143,21 @@ export default function PanelSwitch({
           {PANELS.map((_, i) => (
             <div
               key={`${from.id}-${i}`}
-              aria-hidden={i > 0}
+              aria-hidden
               inert
               className="absolute inset-0 z-20"
-              style={
-                {
-                  animation: `panel-switch-outline ${duration}ms linear ${i * 40}ms both`,
-                } as CSSProperties
-              }
+              style={{ animation: `panel-switch-fly-${i} ${duration}ms linear both` }}
             >
               <div
                 className="absolute inset-0"
                 style={{
-                  animation: `panel-switch-${i} ${duration}ms cubic-bezier(.2,1.1,.3,1) ${i * 40}ms both`,
+                  background: ink,
+                  animation: `panel-switch-ink-${i} ${duration}ms linear both`,
                 }}
+              />
+              <div
+                className="absolute inset-0"
+                style={{ animation: `panel-switch-page-${i} ${duration}ms linear both` }}
               >
                 {pages[index]}
               </div>
